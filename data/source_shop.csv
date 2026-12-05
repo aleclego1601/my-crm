@@ -1,0 +1,461 @@
+ticket_id,customer_email,sold_at,product,category,amount_eur
+TK-80001,David.gil@Example.com,2023-10-15 15:32,Rope toy,toys,7.50
+TK-80002,david.gil@example.com,2024-12-15 16:58,Grain-free dry food 12kg,food,64.90
+TK-80003,sofia.ramos@example.net,2023-10-28 17:21,Puppy food 3kg,food,27.50
+TK-80004,Sofia.ramos@Example.net,2025-04-30 20:36,Wet food pack x12,food,21.00
+TK-80005,Sofia.ramos@Example.net,2025-07-01 19:26,Dental sticks x28,hygiene,9.95
+TK-80006,david.castro@example.org,2023-03-05 10:30,Puppy food 3kg,food,27.50
+TK-80007,"  daniel.morales@example.org ",2025-12-09 17:10,Flea & tick pipettes,health,29.90
+TK-80008,daniel.morales@example.org,2026-01-08 12:50,Rope toy,toys,7.50
+TK-80009,DANIEL.MORALES@EXAMPLE.ORG,2026-03-09 18:04,Puppy food 3kg,food,27.50
+TK-80010,daniel.morales@example.org,2026-06-10 20:15,Anti-pull harness,accessories,34.50
+TK-80011,DANIEL.MORALES@EXAMPLE.ORG,2026-07-27 14:35,Anti-pull harness,accessories,34.50
+TK-80012,alejandro.nunez@example.com,2024-06-24 20:47,Leather leash,accessories,24.90
+TK-80013,"  alejandro.nunez@example.com ",2024-07-23 19:24,Puppy food 3kg,food,27.50
+TK-80014,Alejandro.nunez@Example.com,2024-09-20 13:14,Leather leash,accessories,24.90
+TK-80015,alejandro.nunez@example.com,2024-12-18 19:34,Anti-pull harness,accessories,34.50
+TK-80016,alejandro.nunez@example.com,2025-01-17 19:09,Oatmeal shampoo,hygiene,12.90
+TK-80017,Ruben.navarro@Example.org,2026-05-27 18:39,Flea & tick pipettes,health,29.90
+TK-80018,"  beatriz.gomez@example.net ",2024-01-24 16:01,Orthopedic bed,accessories,79.00
+TK-80019,"  beatriz.gomez@example.net ",2026-05-13 11:46,Leather leash,accessories,24.90
+TK-80020,beatriz.gomez@example.net,2026-09-29 12:59,Rope toy,toys,7.50
+TK-80021,claudia.suarez@example.net,2024-08-08 19:45,Treat-dispensing ball,toys,14.90
+TK-80022,pablo.vazquez@example.com,2024-09-02 16:34,Rope toy,toys,7.50
+TK-80023,pablo.vazquez@example.com,2025-01-12 11:57,Grain-free dry food 12kg,food,64.90
+TK-80024,pablo.vazquez@example.com,2025-04-11 16:01,Puppy food 3kg,food,27.50
+TK-80025,pablo.vazquez@example.com,2025-06-30 19:49,Anti-pull harness,accessories,34.50
+TK-80026,pablo.vazquez@example.com,2026-05-30 19:03,Treat-dispensing ball,toys,14.90
+TK-80027,teresa.rodriguez@example.org,2026-10-24 16:24,Puppy food 3kg,food,27.50
+TK-80028,lorena.rodriguez@example.net,2025-01-10 19:01,Wet food pack x12,food,21.00
+TK-80029,lorena.rodriguez@example.net,2026-06-26 13:17,Dental sticks x28,hygiene,9.95
+TK-80030,maria.hernandez+shop@example.net,2026-07-31 15:01,Orthopedic bed,accessories,79.00
+TK-80031,maria.hernandez@example.net,2026-08-10 10:49,Rope toy,toys,7.50
+TK-80032,maria.hernandez@example.net,2026-09-27 17:43,Treat-dispensing ball,toys,14.90
+TK-80033,maria.hernandez@example.net,2026-10-07 15:01,Wet food pack x12,food,21.00
+TK-80034,JAVIER.JIMENEZ@EXAMPLE.COM,2026-10-01 10:56,Grain-free dry food 12kg,food,64.90
+TK-80035,andres.alvarez@example.net,2026-02-28 15:54,Oatmeal shampoo,hygiene,12.90
+TK-80036,"  andres.alvarez@example.net ",2026-06-15 10:19,Grain-free dry food 12kg,food,64.90
+TK-80037,andres.alvarez@example.net,2026-08-02 18:47,Flea & tick pipettes,health,29.90
+TK-80038,"  andres.alvarez@example.net ",2026-11-29 18:25,Treat-dispensing ball,toys,14.90
+TK-80039,Victor.moreno@Example.org,2026-05-04 20:12,Leather leash,accessories,24.90
+TK-80040,victor.moreno@example.org,2026-05-12 17:39,Grain-free dry food 12kg,food,64.90
+TK-80041,victor.moreno@example.org,2026-05-13 13:34,Dental sticks x28,hygiene,9.95
+TK-80042,"  victor.moreno@example.org ",2026-06-13 14:08,Puppy food 3kg,food,27.50
+TK-80043,Javier.delgado@Example.com,2025-09-19 18:54,Wet food pack x12,food,21.00
+TK-80044,javier.delgado@example.com,2026-09-11 15:00,Oatmeal shampoo,hygiene,12.90
+TK-80045,raul.hernandez@example.org,2023-01-13 14:24,Treat-dispensing ball,toys,14.90
+TK-80046,raul.hernandez@example.org,2024-02-19 15:37,Flea & tick pipettes,health,29.90
+TK-80047,elena.blanco@example.net,2024-09-13 16:55,Flea & tick pipettes,health,29.90
+TK-80048,elena.blanco@example.net,2024-12-02 17:16,Puppy food 3kg,food,27.50
+TK-80049,elena.blanco@example.net,2025-07-21 15:07,Wet food pack x12,food,21.00
+TK-80050,Andrea.gonzalez@Example.net,2026-07-05 18:39,Orthopedic bed,accessories,79.00
+TK-80051,andrea.gonzalez@example.net,2026-07-23 19:34,Puppy food 3kg,food,27.50
+TK-80052,andrea.gonzalez@example.net,2026-09-14 17:21,Treat-dispensing ball,toys,14.90
+TK-80053,andrea.gonzalez@example.net,2026-09-15 18:35,Anti-pull harness,accessories,34.50
+TK-80054,"  andrea.gonzalez@example.net ",2026-09-30 20:13,Leather leash,accessories,24.90
+TK-80055,silvia.ortega+shop@example.com,2024-09-25 19:22,Rope toy,toys,7.50
+TK-80056,silvia.ortega@example.com,2024-12-11 14:20,Anti-pull harness,accessories,34.50
+TK-80057,silvia.ortega@example.com,2025-04-30 17:27,Anti-pull harness,accessories,34.50
+TK-80058,silvia.ortega@example.com,2025-06-24 12:08,Leather leash,accessories,24.90
+TK-80059,"  silvia.ortega@example.com ",2025-07-29 15:05,Dental sticks x28,hygiene,9.95
+TK-80060,SOFIA.MOLINA@EXAMPLE.ORG,2026-10-02 13:05,Wet food pack x12,food,21.00
+TK-80061,irene.moreno+shop@example.com,2025-11-05 17:19,Dental sticks x28,hygiene,9.95
+TK-80062,irene.moreno@example.com,2026-01-07 12:58,Dental sticks x28,hygiene,9.95
+TK-80063,irene.moreno@example.com,2026-08-15 10:59,Grain-free dry food 12kg,food,64.90
+TK-80064,"  marta.marin@example.org ",2025-10-15 17:23,Flea & tick pipettes,health,29.90
+TK-80065,diego.castro@example.net,2023-02-10 10:37,Leather leash,accessories,24.90
+TK-80066,diego.castro@example.net,2023-06-16 10:20,Anti-pull harness,accessories,34.50
+TK-80067,diego.castro@example.net,2023-09-10 17:22,Rope toy,toys,7.50
+TK-80068,diego.castro@example.net,2025-07-31 20:40,Flea & tick pipettes,health,29.90
+TK-80069,diego.castro@example.net,2026-07-18 20:08,Orthopedic bed,accessories,79.00
+TK-80070,alejandro.sanz@example.org,2025-12-01 19:37,Wet food pack x12,food,21.00
+TK-80071,elena.perez@example.com,2025-10-11 18:12,Leather leash,accessories,24.90
+TK-80072,elena.perez@example.com,2026-08-19 19:09,Wet food pack x12,food,21.00
+TK-80073,javier.ruiz@example.org,2024-08-01 12:36,Dental sticks x28,hygiene,9.95
+TK-80074,javier.ruiz@example.org,2025-04-02 20:13,Oatmeal shampoo,hygiene,12.90
+TK-80075,javier.ruiz@example.org,2025-04-27 18:10,Rope toy,toys,7.50
+TK-80076,javier.ruiz@example.org,2025-07-03 20:44,Treat-dispensing ball,toys,14.90
+TK-80077,lorena.serrano@example.net,2023-05-22 19:30,Treat-dispensing ball,toys,14.90
+TK-80078,lorena.serrano@example.net,2023-08-09 14:44,Puppy food 3kg,food,27.50
+TK-80079,lorena.serrano@example.net,2023-10-04 11:21,Treat-dispensing ball,toys,14.90
+TK-80080,lorena.serrano@example.net,2024-02-09 16:15,Treat-dispensing ball,toys,14.90
+TK-80081,"  lorena.serrano@example.net ",2025-09-15 15:37,Wet food pack x12,food,21.00
+TK-80082,ADRIAN.ORTIZ@EXAMPLE.ORG,2025-12-20 16:13,Puppy food 3kg,food,27.50
+TK-80083,adrian.ortiz@example.org,2026-09-01 19:08,Anti-pull harness,accessories,34.50
+TK-80084,raul.martin@example.net,2024-07-31 18:44,Rope toy,toys,7.50
+TK-80085,"  raul.martin@example.net ",2024-08-29 17:39,Rope toy,toys,7.50
+TK-80086,RAUL.MARTIN@EXAMPLE.NET,2024-11-10 19:43,Rope toy,toys,7.50
+TK-80087,patricia.ramos@example.com,2024-01-18 14:14,Oatmeal shampoo,hygiene,12.90
+TK-80088,Patricia.ramos@Example.com,2025-06-18 14:02,Orthopedic bed,accessories,79.00
+TK-80089,patricia.ramos@example.com,2025-06-21 15:56,Grain-free dry food 12kg,food,64.90
+TK-80090,patricia.ramos@example.com,2026-02-07 14:17,Rope toy,toys,7.50
+TK-80091,PATRICIA.RAMOS@EXAMPLE.COM,2026-05-21 20:20,Wet food pack x12,food,21.00
+TK-80092,lorena.munoz@example.org,2025-07-17 18:55,Anti-pull harness,accessories,34.50
+TK-80093,adrian.rodriguez@example.com,2023-10-14 12:01,Flea & tick pipettes,health,29.90
+TK-80094,adrian.rodriguez@example.com,2026-07-16 14:22,Anti-pull harness,accessories,34.50
+TK-80095,andrea.gil@example.org,2026-07-24 17:47,Flea & tick pipettes,health,29.90
+TK-80096,raquel.molina+shop@example.org,2023-06-10 20:12,Orthopedic bed,accessories,79.00
+TK-80097,raquel.molina@example.org,2025-06-10 13:55,Grain-free dry food 12kg,food,64.90
+TK-80098,elena.garcia@example.net,2025-08-27 12:06,Dental sticks x28,hygiene,9.95
+TK-80099,elena.garcia@example.net,2025-10-23 18:46,Leather leash,accessories,24.90
+TK-80100,elena.garcia@example.net,2025-11-20 17:34,Wet food pack x12,food,21.00
+TK-80101,elena.garcia@example.net,2026-06-25 18:09,Dental sticks x28,hygiene,9.95
+TK-80102,jorge.martin@example.net,2026-10-23 10:57,Treat-dispensing ball,toys,14.90
+TK-80103,Irene.dominguez@Example.com,2023-07-15 15:12,Treat-dispensing ball,toys,14.90
+TK-80104,"  david.martin@example.com ",2024-12-22 18:30,Puppy food 3kg,food,27.50
+TK-80105,david.martin@example.com,2025-11-09 17:02,Grain-free dry food 12kg,food,64.90
+TK-80106,david.martin@example.com,2026-04-26 18:15,Rope toy,toys,7.50
+TK-80107,DAVID.MARTIN@EXAMPLE.COM,2026-11-06 19:48,Oatmeal shampoo,hygiene,12.90
+TK-80108,noelia.ruiz@example.com,2025-10-10 14:54,Wet food pack x12,food,21.00
+TK-80109,noelia.ruiz@example.com,2026-01-29 15:49,Grain-free dry food 12kg,food,64.90
+TK-80110,noelia.ruiz@example.com,2026-09-15 17:13,Anti-pull harness,accessories,34.50
+TK-80111,"  patricia.jimenez@example.com ",2023-02-07 10:02,Wet food pack x12,food,21.00
+TK-80112,patricia.jimenez@example.com,2023-05-23 14:37,Orthopedic bed,accessories,79.00
+TK-80113,patricia.jimenez@example.com,2023-11-02 11:12,Anti-pull harness,accessories,34.50
+TK-80114,patricia.jimenez@example.com,2024-05-08 17:48,Oatmeal shampoo,hygiene,12.90
+TK-80115,patricia.jimenez@example.com,2024-11-13 19:51,Anti-pull harness,accessories,34.50
+TK-80116,martin.diaz+shop@example.net,2026-06-02 19:03,Dental sticks x28,hygiene,9.95
+TK-80117,martin.diaz@example.net,2026-05-31 18:00,Rope toy,toys,7.50
+TK-80118,martin.diaz@example.net,2026-05-31 16:59,Rope toy,toys,7.50
+TK-80119,MARTIN.DIAZ@EXAMPLE.NET,2026-05-28 12:57,Orthopedic bed,accessories,79.00
+TK-80120,noelia.diaz@example.net,2025-06-05 17:08,Rope toy,toys,7.50
+TK-80121,noelia.diaz@example.net,2025-08-04 20:29,Leather leash,accessories,24.90
+TK-80122,noelia.diaz@example.net,2026-06-05 11:04,Puppy food 3kg,food,27.50
+TK-80123,david.ruiz@example.net,2023-05-22 12:05,Oatmeal shampoo,hygiene,12.90
+TK-80124,david.ruiz@example.net,2025-07-08 14:28,Treat-dispensing ball,toys,14.90
+TK-80125,David.ruiz@Example.net,2026-06-22 17:07,Rope toy,toys,7.50
+TK-80126,laura.munoz@example.org,2023-08-28 13:44,Grain-free dry food 12kg,food,64.90
+TK-80127,laura.munoz@example.org,2023-11-02 15:41,Leather leash,accessories,24.90
+TK-80128,laura.munoz@example.org,2025-05-26 14:12,Treat-dispensing ball,toys,14.90
+TK-80129,marta.lopez@example.com,2023-11-30 13:07,Puppy food 3kg,food,27.50
+TK-80130,marta.lopez@example.com,2025-01-23 15:06,Rope toy,toys,7.50
+TK-80131,marta.lopez@example.com,2025-08-15 11:05,Anti-pull harness,accessories,34.50
+TK-80132,claudia.serrano@example.net,2023-03-07 16:57,Anti-pull harness,accessories,34.50
+TK-80133,claudia.serrano@example.net,2025-04-28 19:51,Leather leash,accessories,24.90
+TK-80134,claudia.serrano@example.net,2025-09-15 19:05,Flea & tick pipettes,health,29.90
+TK-80135,Claudia.vazquez@Example.com,2024-01-01 15:41,Oatmeal shampoo,hygiene,12.90
+TK-80136,ivan.garcia@example.net,2023-06-05 20:13,Grain-free dry food 12kg,food,64.90
+TK-80137,ivan.garcia@example.net,2024-08-10 16:58,Leather leash,accessories,24.90
+TK-80138,Ivan.garcia@Example.net,2025-07-01 17:19,Oatmeal shampoo,hygiene,12.90
+TK-80139,ivan.garcia@example.net,2026-11-15 12:13,Rope toy,toys,7.50
+TK-80140,"  ana.munoz@example.net ",2025-01-18 19:05,Grain-free dry food 12kg,food,64.90
+TK-80141,ana.munoz@example.net,2026-06-28 18:42,Leather leash,accessories,24.90
+TK-80142,beatriz.delgado@example.org,2023-02-01 18:41,Orthopedic bed,accessories,79.00
+TK-80143,beatriz.delgado@example.org,2024-02-17 15:56,Leather leash,accessories,24.90
+TK-80144,BEATRIZ.DELGADO@EXAMPLE.ORG,2026-10-19 10:57,Leather leash,accessories,24.90
+TK-80145,"  sergio.moreno@example.com ",2024-11-14 12:34,Grain-free dry food 12kg,food,64.90
+TK-80146,sergio.moreno@example.com,2025-07-24 13:02,Wet food pack x12,food,21.00
+TK-80147,sergio.moreno@example.com,2026-05-24 15:48,Anti-pull harness,accessories,34.50
+TK-80148,sergio.moreno@example.com,2026-09-18 14:52,Anti-pull harness,accessories,34.50
+TK-80149,paula.gomez@example.org,2023-05-09 17:22,Treat-dispensing ball,toys,14.90
+TK-80150,paula.gomez@example.org,2025-04-06 18:41,Dental sticks x28,hygiene,9.95
+TK-80151,ivan.garcia@example.com,2026-07-16 15:32,Anti-pull harness,accessories,34.50
+TK-80152,Ivan.garcia@Example.com,2026-09-05 15:22,Dental sticks x28,hygiene,9.95
+TK-80153,"  ivan.garcia@example.com ",2026-09-27 14:30,Orthopedic bed,accessories,79.00
+TK-80154,ivan.garcia@example.com,2026-10-21 17:40,Orthopedic bed,accessories,79.00
+TK-80155,ines.torres@example.net,2025-07-05 10:44,Wet food pack x12,food,21.00
+TK-80156,ines.torres@example.net,2026-04-20 11:45,Grain-free dry food 12kg,food,64.90
+TK-80157,ines.torres@example.net,2026-04-20 14:49,Oatmeal shampoo,hygiene,12.90
+TK-80158,ines.torres@example.net,2026-06-09 11:45,Oatmeal shampoo,hygiene,12.90
+TK-80159,ines.torres@example.net,2026-08-10 18:02,Wet food pack x12,food,21.00
+TK-80160,Silvia.sanz@Example.net,2023-04-30 20:20,Oatmeal shampoo,hygiene,12.90
+TK-80161,SILVIA.SANZ@EXAMPLE.NET,2025-02-03 17:55,Wet food pack x12,food,21.00
+TK-80162,carmen.perez@example.net,2023-08-01 18:35,Puppy food 3kg,food,27.50
+TK-80163,carmen.perez@example.net,2024-07-01 16:26,Leather leash,accessories,24.90
+TK-80164,carmen.perez@example.net,2025-08-01 14:17,Leather leash,accessories,24.90
+TK-80165,carmen.perez@example.net,2026-09-13 14:26,Anti-pull harness,accessories,34.50
+TK-80166,alejandro.delgado@example.com,2023-04-06 11:01,Puppy food 3kg,food,27.50
+TK-80167,oscar.castro@example.org,2023-03-23 12:33,Rope toy,toys,7.50
+TK-80168,"  oscar.castro@example.org ",2024-05-08 13:44,Orthopedic bed,accessories,79.00
+TK-80169,oscar.castro@example.org,2026-03-07 17:24,Leather leash,accessories,24.90
+TK-80170,oscar.castro@example.org,2026-07-21 20:40,Puppy food 3kg,food,27.50
+TK-80171,julia.ortiz@example.net,2026-07-02 18:51,Puppy food 3kg,food,27.50
+TK-80172,Julia.ortiz@Example.net,2026-08-04 19:35,Orthopedic bed,accessories,79.00
+TK-80173,julia.ortiz@example.net,2026-08-24 15:39,Grain-free dry food 12kg,food,64.90
+TK-80174,julia.ortiz@example.net,2026-09-04 20:28,Treat-dispensing ball,toys,14.90
+TK-80175,julia.ortiz@example.net,2026-11-14 15:55,Orthopedic bed,accessories,79.00
+TK-80176,gonzalo.romero@example.com,2026-09-21 17:18,Treat-dispensing ball,toys,14.90
+TK-80177,martin.moreno@example.com,2026-07-25 16:12,Flea & tick pipettes,health,29.90
+TK-80178,martin.moreno@example.com,2026-07-20 10:46,Wet food pack x12,food,21.00
+TK-80179,martin.moreno@example.com,2026-07-21 14:02,Rope toy,toys,7.50
+TK-80180,Martin.moreno@Example.com,2026-07-22 12:11,Oatmeal shampoo,hygiene,12.90
+TK-80181,martin.moreno@example.com,2026-07-11 18:45,Grain-free dry food 12kg,food,64.90
+TK-80182,paula.martin@example.net,2026-02-22 11:12,Grain-free dry food 12kg,food,64.90
+TK-80183,ALBA.CASTRO@EXAMPLE.NET,2024-08-06 14:36,Dental sticks x28,hygiene,9.95
+TK-80184,alba.castro@example.net,2026-08-06 17:03,Anti-pull harness,accessories,34.50
+TK-80185,gonzalo.ortega@example.org,2024-01-10 15:15,Anti-pull harness,accessories,34.50
+TK-80186,noelia.serrano@example.net,2024-01-15 15:59,Puppy food 3kg,food,27.50
+TK-80187,noelia.serrano@example.net,2025-03-31 13:59,Grain-free dry food 12kg,food,64.90
+TK-80188,Noelia.serrano@Example.net,2026-02-03 13:13,Anti-pull harness,accessories,34.50
+TK-80189,noelia.serrano@example.net,2026-10-23 10:15,Rope toy,toys,7.50
+TK-80190,daniel.gomez@example.net,2025-07-15 10:48,Rope toy,toys,7.50
+TK-80191,daniel.gomez@example.net,2025-09-01 12:59,Flea & tick pipettes,health,29.90
+TK-80192,daniel.gomez@example.net,2025-09-28 16:40,Orthopedic bed,accessories,79.00
+TK-80193,daniel.gomez@example.net,2026-05-19 10:29,Rope toy,toys,7.50
+TK-80194,Irene.serrano@Example.net,2025-11-08 13:55,Rope toy,toys,7.50
+TK-80195,irene.serrano@example.net,2025-12-23 13:07,Grain-free dry food 12kg,food,64.90
+TK-80196,irene.serrano@example.net,2026-06-16 19:46,Treat-dispensing ball,toys,14.90
+TK-80197,rocio.navarro@example.com,2026-05-25 13:11,Dental sticks x28,hygiene,9.95
+TK-80198,nuria.jimenez@example.org,2023-04-10 20:49,Wet food pack x12,food,21.00
+TK-80199,NURIA.JIMENEZ@EXAMPLE.ORG,2025-08-05 14:56,Flea & tick pipettes,health,29.90
+TK-80200,ruben.munoz@example.org,2023-07-13 10:17,Grain-free dry food 12kg,food,64.90
+TK-80201,Ruben.munoz@Example.org,2024-05-31 20:33,Treat-dispensing ball,toys,14.90
+TK-80202,ruben.munoz@example.org,2025-06-28 16:29,Anti-pull harness,accessories,34.50
+TK-80203,"  ruben.munoz@example.org ",2026-10-12 11:19,Dental sticks x28,hygiene,9.95
+TK-80204,raul.marin@example.net,2024-09-09 18:40,Dental sticks x28,hygiene,9.95
+TK-80205,"  jorge.garcia@example.com ",2026-06-21 14:48,Puppy food 3kg,food,27.50
+TK-80206,hugo.sanchez@example.org,2026-10-22 18:37,Treat-dispensing ball,toys,14.90
+TK-80207,ines.alvarez@example.com,2026-04-01 14:30,Wet food pack x12,food,21.00
+TK-80208,ines.moreno@example.org,2026-10-13 14:31,Dental sticks x28,hygiene,9.95
+TK-80209,teresa.rubio@example.com,2024-04-04 13:43,Wet food pack x12,food,21.00
+TK-80210,teresa.rubio@example.com,2024-06-03 15:27,Grain-free dry food 12kg,food,64.90
+TK-80211,Teresa.rubio@Example.com,2024-07-15 13:36,Flea & tick pipettes,health,29.90
+TK-80212,teresa.rubio@example.com,2024-07-28 12:54,Anti-pull harness,accessories,34.50
+TK-80213,"  teresa.rubio@example.com ",2024-08-23 13:37,Flea & tick pipettes,health,29.90
+TK-80214,victor.jimenez@example.com,2025-12-08 16:00,Treat-dispensing ball,toys,14.90
+TK-80215,Victor.jimenez@Example.com,2026-06-06 15:03,Orthopedic bed,accessories,79.00
+TK-80216,beatriz.navarro@example.com,2026-10-10 20:14,Rope toy,toys,7.50
+TK-80217,carmen.martin@example.net,2025-12-01 15:57,Leather leash,accessories,24.90
+TK-80218,victor.sanchez@example.org,2024-09-15 15:30,Wet food pack x12,food,21.00
+TK-80219,Victor.sanchez@Example.org,2026-08-02 19:59,Orthopedic bed,accessories,79.00
+TK-80220,SARA.TORRES@EXAMPLE.ORG,2024-12-14 17:01,Grain-free dry food 12kg,food,64.90
+TK-80221,sara.torres@example.org,2025-12-19 17:08,Orthopedic bed,accessories,79.00
+TK-80222,sara.torres@example.org,2026-10-31 12:02,Wet food pack x12,food,21.00
+TK-80223,irene.gil@example.net,2026-04-13 19:16,Rope toy,toys,7.50
+TK-80224,irene.gil@example.net,2026-05-14 17:28,Grain-free dry food 12kg,food,64.90
+TK-80225,irene.gil@example.net,2026-05-29 18:49,Anti-pull harness,accessories,34.50
+TK-80226,victor.dominguez@example.com,2024-08-18 17:52,Dental sticks x28,hygiene,9.95
+TK-80227,VICTOR.DOMINGUEZ@EXAMPLE.COM,2024-09-06 18:01,Flea & tick pipettes,health,29.90
+TK-80228,victor.dominguez@example.com,2024-12-09 12:38,Flea & tick pipettes,health,29.90
+TK-80229,victor.dominguez@example.com,2025-02-23 14:58,Leather leash,accessories,24.90
+TK-80230,"  raquel.suarez@example.net ",2024-04-10 11:01,Puppy food 3kg,food,27.50
+TK-80231,cristina.torres@example.com,2023-10-27 10:47,Grain-free dry food 12kg,food,64.90
+TK-80232,cristina.torres@example.com,2025-03-10 11:24,Wet food pack x12,food,21.00
+TK-80233,cristina.torres@example.com,2026-07-12 11:44,Oatmeal shampoo,hygiene,12.90
+TK-80234,victor.diaz@example.org,2023-12-08 12:37,Flea & tick pipettes,health,29.90
+TK-80235,victor.diaz@example.org,2024-06-13 14:12,Treat-dispensing ball,toys,14.90
+TK-80236,victor.diaz@example.org,2025-02-27 17:01,Oatmeal shampoo,hygiene,12.90
+TK-80237,victor.diaz@example.org,2025-09-28 13:51,Anti-pull harness,accessories,34.50
+TK-80238,"  andres.serrano@example.com ",2026-03-20 13:01,Treat-dispensing ball,toys,14.90
+TK-80239,Andres.serrano@Example.com,2026-06-19 10:42,Leather leash,accessories,24.90
+TK-80240,andres.serrano@example.com,2026-09-22 18:33,Leather leash,accessories,24.90
+TK-80241,ivan.rubio@example.org,2025-04-20 14:21,Dental sticks x28,hygiene,9.95
+TK-80242,ivan.rubio@example.org,2026-11-27 12:23,Leather leash,accessories,24.90
+TK-80243,sofia.rodriguez@example.org,2026-06-04 19:39,Flea & tick pipettes,health,29.90
+TK-80244,sofia.rodriguez@example.org,2026-05-18 11:06,Flea & tick pipettes,health,29.90
+TK-80245,julia.ortega@example.net,2023-07-26 17:31,Anti-pull harness,accessories,34.50
+TK-80246,"  julia.ortega@example.net ",2024-04-25 14:52,Flea & tick pipettes,health,29.90
+TK-80247,julia.ortega@example.net,2026-08-17 10:35,Orthopedic bed,accessories,79.00
+TK-80248,raul.ruiz@example.net,2023-11-04 17:21,Flea & tick pipettes,health,29.90
+TK-80249,Victor.rubio@Example.org,2026-01-07 16:22,Orthopedic bed,accessories,79.00
+TK-80250,victor.rubio@example.org,2026-06-04 17:36,Grain-free dry food 12kg,food,64.90
+TK-80251,juliaortiz@example.net,2026-10-23 16:26,Leather leash,accessories,24.90
+TK-80252,elena.alvarez@example.org,2025-09-27 19:09,Oatmeal shampoo,hygiene,12.90
+TK-80253,"  elena.alvarez@example.org ",2025-12-21 16:54,Rope toy,toys,7.50
+TK-80254,elena.alvarez@example.org,2025-12-26 14:41,Grain-free dry food 12kg,food,64.90
+TK-80255,Elena.alvarez@Example.org,2026-06-13 19:49,Rope toy,toys,7.50
+TK-80256,silvia.torres@example.net,2025-12-02 10:31,Wet food pack x12,food,21.00
+TK-80257,IRENE.CASTRO@EXAMPLE.NET,2026-10-15 15:11,Anti-pull harness,accessories,34.50
+TK-80258,claudia.morales@example.net,2024-04-21 13:34,Orthopedic bed,accessories,79.00
+TK-80259,claudia.morales@example.net,2025-11-02 13:58,Puppy food 3kg,food,27.50
+TK-80260,claudia.morales@example.net,2026-08-31 18:29,Rope toy,toys,7.50
+TK-80261,claudia.dominguez@example.net,2023-04-15 17:47,Anti-pull harness,accessories,34.50
+TK-80262,claudia.dominguez@example.net,2025-04-08 16:48,Dental sticks x28,hygiene,9.95
+TK-80263,CLAUDIA.DOMINGUEZ@EXAMPLE.NET,2025-06-29 15:26,Puppy food 3kg,food,27.50
+TK-80264,ana.vazquez@example.net,2026-04-28 11:09,Grain-free dry food 12kg,food,64.90
+TK-80265,ana.vazquez@example.net,2026-05-06 11:44,Puppy food 3kg,food,27.50
+TK-80266,ana.vazquez@example.net,2026-05-27 19:46,Puppy food 3kg,food,27.50
+TK-80267,ana.vazquez@example.net,2026-06-07 19:04,Grain-free dry food 12kg,food,64.90
+TK-80268,Javier.serrano@Example.net,2025-07-17 18:20,Puppy food 3kg,food,27.50
+TK-80269,javier.serrano@example.net,2026-06-24 10:32,Anti-pull harness,accessories,34.50
+TK-80270,sergio.castro@example.com,2023-11-10 19:31,Leather leash,accessories,24.90
+TK-80271,sergio.castro@example.com,2024-03-21 10:31,Oatmeal shampoo,hygiene,12.90
+TK-80272,sergio.castro@example.com,2024-04-03 18:13,Anti-pull harness,accessories,34.50
+TK-80273,sergio.castro@example.com,2024-05-04 17:23,Wet food pack x12,food,21.00
+TK-80274,Sergio.castro@Example.com,2024-08-27 18:13,Flea & tick pipettes,health,29.90
+TK-80275,carmen.molina@example.net,2026-10-27 12:50,Dental sticks x28,hygiene,9.95
+TK-80276,ruben.castro@example.org,2024-04-28 18:48,Grain-free dry food 12kg,food,64.90
+TK-80277,"  ruben.castro@example.org ",2026-07-11 11:13,Orthopedic bed,accessories,79.00
+TK-80278,Ruben.castro@Example.org,2026-10-22 16:32,Grain-free dry food 12kg,food,64.90
+TK-80279,Laura.sanchez@Example.com,2024-07-01 10:43,Orthopedic bed,accessories,79.00
+TK-80280,laura.sanchez@example.com,2026-11-10 14:18,Flea & tick pipettes,health,29.90
+TK-80281,raul.ramirez@example.org,2024-09-25 16:39,Dental sticks x28,hygiene,9.95
+TK-80282,raul.ramirez@example.org,2025-02-22 12:15,Dental sticks x28,hygiene,9.95
+TK-80283,Raul.ramirez@Example.org,2025-12-29 16:28,Rope toy,toys,7.50
+TK-80284,raul.ramirez@example.org,2026-02-20 19:30,Orthopedic bed,accessories,79.00
+TK-80285,raul.ramirez@example.org,2026-10-17 14:47,Leather leash,accessories,24.90
+TK-80286,elena.torres@example.org,2023-05-05 15:51,Leather leash,accessories,24.90
+TK-80287,elena.torres@example.org,2025-02-15 10:26,Oatmeal shampoo,hygiene,12.90
+TK-80288,Angel.diaz@Example.net,2025-02-02 19:55,Leather leash,accessories,24.90
+TK-80289,"  angel.diaz@example.net ",2025-05-20 15:38,Oatmeal shampoo,hygiene,12.90
+TK-80290,angel.diaz@example.net,2025-05-23 11:49,Leather leash,accessories,24.90
+TK-80291,ANGEL.DIAZ@EXAMPLE.NET,2026-10-02 10:07,Treat-dispensing ball,toys,14.90
+TK-80292,maria.perez@example.net,2025-12-23 10:09,Leather leash,accessories,24.90
+TK-80293,pablo.castro@example.com,2024-06-15 10:33,Flea & tick pipettes,health,29.90
+TK-80294,"  pablo.castro@example.com ",2025-05-22 18:15,Dental sticks x28,hygiene,9.95
+TK-80295,paula.lopez@example.org,2023-02-07 18:58,Anti-pull harness,accessories,34.50
+TK-80296,"  paula.lopez@example.org ",2024-12-03 10:28,Dental sticks x28,hygiene,9.95
+TK-80297,paula.lopez@example.org,2025-03-10 17:47,Orthopedic bed,accessories,79.00
+TK-80298,paula.lopez@example.org,2025-09-28 12:38,Treat-dispensing ball,toys,14.90
+TK-80299,mario.hernandez@example.org,2024-06-04 15:29,Oatmeal shampoo,hygiene,12.90
+TK-80300,victor.gutierrez@example.com,2024-08-13 18:00,Treat-dispensing ball,toys,14.90
+TK-80301,victor.gutierrez@example.com,2025-03-29 19:46,Rope toy,toys,7.50
+TK-80302,victor.gutierrez@example.com,2025-09-21 11:23,Anti-pull harness,accessories,34.50
+TK-80303,victor.gutierrez@example.com,2025-09-27 19:02,Treat-dispensing ball,toys,14.90
+TK-80304,victor.gutierrez@example.com,2026-09-04 14:56,Rope toy,toys,7.50
+TK-80305,gonzalo.moreno@example.com,2025-04-23 19:06,Anti-pull harness,accessories,34.50
+TK-80306,gonzalo.moreno@example.com,2026-09-10 20:15,Anti-pull harness,accessories,34.50
+TK-80307,elena.serrano@example.com,2026-10-31 17:46,Orthopedic bed,accessories,79.00
+TK-80308,pablo.sanz@example.com,2023-12-17 20:31,Leather leash,accessories,24.90
+TK-80309,Pablo.sanz@Example.com,2024-09-05 20:43,Treat-dispensing ball,toys,14.90
+TK-80310,"  pablo.sanz@example.com ",2026-02-23 11:23,Anti-pull harness,accessories,34.50
+TK-80311,pablo.sanz@example.com,2026-04-20 20:11,Wet food pack x12,food,21.00
+TK-80312,pablo.sanz@example.com,2026-09-27 11:52,Orthopedic bed,accessories,79.00
+TK-80313,ALVARO.RUBIO@EXAMPLE.ORG,2024-04-19 15:48,Wet food pack x12,food,21.00
+TK-80314,alvaro.rubio@example.org,2024-06-08 17:01,Dental sticks x28,hygiene,9.95
+TK-80315,alvaro.rubio@example.org,2024-09-01 15:50,Rope toy,toys,7.50
+TK-80316,alvaro.rubio@example.org,2024-09-16 16:10,Oatmeal shampoo,hygiene,12.90
+TK-80317,alvaro.rubio@example.org,2025-04-15 18:18,Dental sticks x28,hygiene,9.95
+TK-80318,alba.alonso@example.org,2024-07-28 14:00,Rope toy,toys,7.50
+TK-80319,"  alba.alonso@example.org ",2025-02-17 20:06,Dental sticks x28,hygiene,9.95
+TK-80320,"  alba.alonso@example.org ",2025-05-22 13:48,Grain-free dry food 12kg,food,64.90
+TK-80321,ana.jimenez@example.org,2025-02-21 18:53,Wet food pack x12,food,21.00
+TK-80322,ana.jimenez@example.org,2026-09-04 12:40,Oatmeal shampoo,hygiene,12.90
+TK-80323,raul.torres@example.net,2023-02-07 10:11,Anti-pull harness,accessories,34.50
+TK-80324,raul.torres@example.net,2023-06-08 12:40,Rope toy,toys,7.50
+TK-80325,raul.torres@example.net,2023-07-19 19:15,Rope toy,toys,7.50
+TK-80326,raul.torres@example.net,2023-08-01 16:10,Flea & tick pipettes,health,29.90
+TK-80327,raul.torres@example.net,2024-02-09 18:24,Leather leash,accessories,24.90
+TK-80328,irene.munoz@example.org,2024-05-29 11:57,Leather leash,accessories,24.90
+TK-80329,irene.munoz@example.org,2026-01-27 15:15,Orthopedic bed,accessories,79.00
+TK-80330,irene.munoz@example.org,2026-08-24 15:36,Treat-dispensing ball,toys,14.90
+TK-80331,Javier.martin@Example.net,2026-10-23 16:58,Treat-dispensing ball,toys,14.90
+TK-80332,"  angel.ramirez@example.org ",2023-04-25 11:55,Flea & tick pipettes,health,29.90
+TK-80333,angel.ramirez@example.org,2025-03-25 18:05,Puppy food 3kg,food,27.50
+TK-80334,angel.ramirez@example.org,2025-04-29 13:50,Orthopedic bed,accessories,79.00
+TK-80335,angel.ramirez@example.org,2026-07-27 14:14,Orthopedic bed,accessories,79.00
+TK-80336,"  victor.ramos@example.net ",2024-05-06 18:48,Treat-dispensing ball,toys,14.90
+TK-80337,victor.ramos@example.net,2024-07-14 19:55,Anti-pull harness,accessories,34.50
+TK-80338,victor.ramos@example.net,2024-07-24 13:43,Rope toy,toys,7.50
+TK-80339,victor.ramos@example.net,2024-10-30 19:22,Flea & tick pipettes,health,29.90
+TK-80340,victor.ramos@example.net,2024-11-05 15:21,Dental sticks x28,hygiene,9.95
+TK-80341,lorena.martinez@example.com,2024-11-28 14:29,Leather leash,accessories,24.90
+TK-80342,Lorena.martinez@Example.com,2025-08-13 12:50,Oatmeal shampoo,hygiene,12.90
+TK-80343,"  lorena.martinez@example.com ",2025-09-29 16:43,Leather leash,accessories,24.90
+TK-80344,lorena.martinez@example.com,2026-10-04 20:00,Flea & tick pipettes,health,29.90
+TK-80345,laura.suarez@example.net,2024-03-09 13:58,Rope toy,toys,7.50
+TK-80346,laura.suarez@example.net,2024-09-22 11:22,Treat-dispensing ball,toys,14.90
+TK-80347,laura.suarez@example.net,2024-12-31 15:41,Anti-pull harness,accessories,34.50
+TK-80348,laura.suarez@example.net,2025-12-31 15:28,Anti-pull harness,accessories,34.50
+TK-80349,Laura.suarez@Example.net,2026-06-18 17:41,Flea & tick pipettes,health,29.90
+TK-80350,Lorena.nunez@Example.org,2024-01-30 16:48,Orthopedic bed,accessories,79.00
+TK-80351,marta.blanco@example.org,2024-03-18 15:05,Flea & tick pipettes,health,29.90
+TK-80352,claudia.ortiz@example.org,2023-06-18 17:40,Rope toy,toys,7.50
+TK-80353,claudia.ortiz@example.org,2024-05-23 17:34,Treat-dispensing ball,toys,14.90
+TK-80354,claudia.ortiz@example.org,2024-07-16 16:28,Wet food pack x12,food,21.00
+TK-80355,claudia.ortiz@example.org,2024-09-04 18:38,Grain-free dry food 12kg,food,64.90
+TK-80356,claudia.ortiz@example.org,2025-10-13 14:06,Leather leash,accessories,24.90
+TK-80357,sofia.morales@example.org,2026-01-21 16:39,Treat-dispensing ball,toys,14.90
+TK-80358,sofia.morales@example.org,2026-11-19 10:27,Oatmeal shampoo,hygiene,12.90
+TK-80359,laura.gutierrez@example.com,2024-05-04 15:29,Anti-pull harness,accessories,34.50
+TK-80360,"  laura.gutierrez@example.com ",2025-01-21 18:18,Orthopedic bed,accessories,79.00
+TK-80361,laura.gutierrez@example.com,2025-12-13 16:06,Dental sticks x28,hygiene,9.95
+TK-80362,laura.gutierrez@example.com,2026-08-06 14:23,Wet food pack x12,food,21.00
+TK-80363,ALVARO.GIL@EXAMPLE.NET,2023-10-05 13:18,Orthopedic bed,accessories,79.00
+TK-80364,alvaro.gil@example.net,2024-01-30 13:31,Oatmeal shampoo,hygiene,12.90
+TK-80365,ALVARO.GIL@EXAMPLE.NET,2024-02-09 11:25,Puppy food 3kg,food,27.50
+TK-80366,alvaro.gil@example.net,2024-06-05 16:54,Flea & tick pipettes,health,29.90
+TK-80367,alvaro.gil@example.net,2025-06-26 15:04,Flea & tick pipettes,health,29.90
+TK-80368,diego.ramirez@example.org,2023-04-01 16:24,Grain-free dry food 12kg,food,64.90
+TK-80369,diego.ramirez@example.org,2023-09-17 11:05,Puppy food 3kg,food,27.50
+TK-80370,diego.ramirez@example.org,2023-12-28 14:43,Flea & tick pipettes,health,29.90
+TK-80371,diego.ramirez@example.org,2024-01-17 20:01,Flea & tick pipettes,health,29.90
+TK-80372,diego.ramirez@example.org,2024-10-31 14:17,Rope toy,toys,7.50
+TK-80373,elenagarcia@example.net,2024-09-04 13:18,Anti-pull harness,accessories,34.50
+TK-80374,ELENAGARCIA@EXAMPLE.NET,2025-01-19 16:07,Puppy food 3kg,food,27.50
+TK-80375,"  elenagarcia@example.net ",2025-11-08 10:35,Flea & tick pipettes,health,29.90
+TK-80376,elenagarcia@example.net,2026-09-13 13:43,Oatmeal shampoo,hygiene,12.90
+TK-80377,Anajimenez@Example.org,2024-03-26 18:40,Wet food pack x12,food,21.00
+TK-80378,ANAJIMENEZ@EXAMPLE.ORG,2024-05-10 11:24,Leather leash,accessories,24.90
+TK-80379,anajimenez@example.org,2024-06-09 17:28,Treat-dispensing ball,toys,14.90
+TK-80380,anajimenez@example.org,2024-07-03 12:59,Puppy food 3kg,food,27.50
+TK-80381,INES.MARTINEZ@EXAMPLE.COM,2023-12-01 10:33,Oatmeal shampoo,hygiene,12.90
+TK-80382,Ines.martinez@Example.com,2024-05-18 10:58,Orthopedic bed,accessories,79.00
+TK-80383,Ines.martinez@Example.com,2024-12-01 10:17,Puppy food 3kg,food,27.50
+TK-80384,ines.martinez@example.com,2026-11-09 17:39,Leather leash,accessories,24.90
+TK-80385,andrea.marin@example.com,2023-04-12 11:42,Wet food pack x12,food,21.00
+TK-80386,"  andrea.marin@example.com ",2026-07-27 14:29,Leather leash,accessories,24.90
+TK-80387,jorge.jimenez@example.com,2025-08-08 10:59,Puppy food 3kg,food,27.50
+TK-80388,jorge.jimenez@example.com,2026-02-19 12:59,Puppy food 3kg,food,27.50
+TK-80389,jorge.jimenez@example.com,2026-02-21 17:59,Treat-dispensing ball,toys,14.90
+TK-80390,jorge.jimenez@example.com,2026-10-22 16:47,Orthopedic bed,accessories,79.00
+TK-80391,daniel.romero@example.net,2024-02-14 11:33,Treat-dispensing ball,toys,14.90
+TK-80392,INIGO.GIL@EXAMPLE.COM,2026-06-26 10:20,Grain-free dry food 12kg,food,64.90
+TK-80393,inigo.gil@example.com,2026-07-17 16:02,Grain-free dry food 12kg,food,64.90
+TK-80394,"  inigo.gil@example.com ",2026-07-22 14:01,Wet food pack x12,food,21.00
+TK-80395,inigo.gil@example.com,2026-09-17 16:11,Orthopedic bed,accessories,79.00
+TK-80396,silvia.hernandez@example.net,2025-12-25 12:37,Orthopedic bed,accessories,79.00
+TK-80397,silvia.hernandez@example.net,2026-06-22 10:33,Rope toy,toys,7.50
+TK-80398,sofia.lopez@example.net,2024-10-03 17:49,Flea & tick pipettes,health,29.90
+TK-80399,"  sofia.lopez@example.net ",2026-04-03 11:45,Rope toy,toys,7.50
+TK-80400,sofia.lopez@example.net,2026-07-14 12:09,Anti-pull harness,accessories,34.50
+TK-80401,ruben.diaz@example.net,2024-05-15 12:52,Rope toy,toys,7.50
+TK-80402,Ruben.diaz@Example.net,2025-09-04 11:43,Grain-free dry food 12kg,food,64.90
+TK-80403,ruben.diaz@example.net,2025-11-27 16:59,Treat-dispensing ball,toys,14.90
+TK-80404,Ruben.diaz@Example.net,2026-03-15 11:28,Puppy food 3kg,food,27.50
+TK-80405,Ruben.diaz@Example.net,2026-06-28 19:21,Flea & tick pipettes,health,29.90
+TK-80406,teresa.morales@example.com,2023-09-24 20:28,Orthopedic bed,accessories,79.00
+TK-80407,victor.castro@example.org,2023-06-09 15:06,Treat-dispensing ball,toys,14.90
+TK-80408,"  victor.castro@example.org ",2026-10-07 12:10,Flea & tick pipettes,health,29.90
+TK-80409,miguel.molina@example.com,2025-12-31 20:33,Treat-dispensing ball,toys,14.90
+TK-80410,Javier.ramos@Example.org,2023-02-06 19:49,Rope toy,toys,7.50
+TK-80411,JAVIER.RAMOS@EXAMPLE.ORG,2026-09-24 17:39,Puppy food 3kg,food,27.50
+TK-80412,marta.ramos@example.com,2023-12-08 13:14,Anti-pull harness,accessories,34.50
+TK-80413,alba.gonzalez@example.net,2025-10-22 17:45,Wet food pack x12,food,21.00
+TK-80414,alba.gonzalez@example.net,2026-08-15 13:16,Orthopedic bed,accessories,79.00
+TK-80415,angel.martin@example.net,2024-01-09 14:25,Wet food pack x12,food,21.00
+TK-80416,angel.martin@example.net,2024-02-28 20:09,Puppy food 3kg,food,27.50
+TK-80417,angel.martin@example.net,2025-05-17 13:26,Grain-free dry food 12kg,food,64.90
+TK-80418,angel.martin@example.net,2026-06-22 14:27,Dental sticks x28,hygiene,9.95
+TK-80419,daniel.serrano@example.org,2026-07-21 17:22,Leather leash,accessories,24.90
+TK-80420,angel.rodriguez@example.org,2024-11-03 14:55,Rope toy,toys,7.50
+TK-80421,angel.rodriguez@example.org,2024-12-26 14:43,Rope toy,toys,7.50
+TK-80422,angel.rodriguez@example.org,2025-08-22 10:20,Oatmeal shampoo,hygiene,12.90
+TK-80423,angel.rodriguez@example.org,2026-08-09 13:26,Grain-free dry food 12kg,food,64.90
+TK-80424,alvaro.diaz@example.net,2025-04-15 15:37,Leather leash,accessories,24.90
+TK-80425,andrea.torres@example.net,2026-04-22 19:07,Dental sticks x28,hygiene,9.95
+TK-80426,andrea.torres@example.net,2026-07-19 10:39,Treat-dispensing ball,toys,14.90
+TK-80427,lucia.diaz@example.com,2023-02-06 18:26,Flea & tick pipettes,health,29.90
+TK-80428,lucia.diaz@example.com,2024-02-09 14:46,Wet food pack x12,food,21.00
+TK-80429,martin.romero@example.org,2025-11-08 16:58,Puppy food 3kg,food,27.50
+TK-80430,martin.romero@example.org,2026-05-20 13:02,Leather leash,accessories,24.90
+TK-80431,claudia.suarez@example.com,2025-02-02 13:59,Puppy food 3kg,food,27.50
+TK-80432,claudia.suarez@example.com,2025-10-21 11:59,Treat-dispensing ball,toys,14.90
+TK-80433,claudia.suarez@example.com,2025-12-15 16:01,Flea & tick pipettes,health,29.90
+TK-80434,claudia.suarez@example.com,2026-01-14 13:32,Rope toy,toys,7.50
+TK-80435,claudia.suarez@example.com,2026-10-16 20:23,Wet food pack x12,food,21.00
+TK-80436,"  cristina.martin@example.net ",2026-10-19 16:19,Oatmeal shampoo,hygiene,12.90
+TK-80437,patricia.gutierrez@example.net,2026-06-20 14:12,Wet food pack x12,food,21.00
+TK-80438,Patricia.gutierrez@Example.net,2026-06-06 17:04,Dental sticks x28,hygiene,9.95
+TK-80439,carmen.alvarez@example.net,2023-03-27 12:01,Leather leash,accessories,24.90
+TK-80440,Carmen.alvarez@Example.net,2024-02-15 15:59,Leather leash,accessories,24.90
+TK-80441,carmen.alvarez@example.net,2026-08-22 20:34,Orthopedic bed,accessories,79.00
+TK-80442,angel.alonso@example.com,2024-11-01 20:53,Anti-pull harness,accessories,34.50
+TK-80443,angel.alonso@example.com,2026-11-20 11:30,Anti-pull harness,accessories,34.50
+TK-80444,sergio.moreno@example.org,2023-12-07 10:49,Orthopedic bed,accessories,79.00
+TK-80445,alejandro.ramos@example.org,2024-06-21 13:37,Dental sticks x28,hygiene,9.95
+TK-80446,alejandro.ramos@example.org,2026-09-17 12:16,Anti-pull harness,accessories,34.50
+TK-80447,alejandro.ramos@example.org,2026-11-22 17:34,Dental sticks x28,hygiene,9.95
+TK-80448,lucia.serrano@example.net,2024-03-24 18:11,Orthopedic bed,accessories,79.00
+TK-80449,ines.dominguez@example.net,2024-08-22 19:35,Oatmeal shampoo,hygiene,12.90
+TK-80450,ines.dominguez@example.net,2024-10-22 10:44,Leather leash,accessories,24.90
+TK-80451,ines.dominguez@example.net,2026-07-12 18:55,Rope toy,toys,7.50
+TK-80452,inigo.vazquez@example.net,2025-06-09 18:46,Leather leash,accessories,24.90
+TK-80453,inigo.vazquez@example.net,2025-08-06 18:07,Rope toy,toys,7.50
+TK-80454,inigo.vazquez@example.net,2026-09-02 17:14,Flea & tick pipettes,health,29.90
+TK-80455,nuria.alonso@example.org,2023-09-14 16:56,Leather leash,accessories,24.90
+TK-80456,carmen.perez@example.net,2026-09-13 14:26,Anti-pull harness,accessories,34.50
+TK-80457,"  alba.alonso@example.org ",2025-05-22 13:48,Grain-free dry food 12kg,food,64.90
+TK-80458,angel.rodriguez@example.org,2024-11-03 14:55,Rope toy,toys,7.50
+TK-80459,"  silvia.ortega@example.com ",2025-07-29 15:05,Dental sticks x28,hygiene,9.95
+TK-80460,victor.gutierrez@example.com,2025-09-21 11:23,Anti-pull harness,accessories,34.50
