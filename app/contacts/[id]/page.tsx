@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { supabase } from "@/lib/supabase/server";
-import { loadInteractions, loadPersons, loadReferenceDate, loadSegments } from "@/lib/data";
+import { loadCampaigns, loadInteractions, loadPersons, loadReferenceDate, loadSegments } from "@/lib/data";
 import { evaluateTrigger } from "@/lib/trigger";
 import { matchesBehaviour, unreachableReasons, type Criteria } from "@/lib/segments";
 import { SOURCE_BY_NAME, type SourceName } from "@/lib/sources";
@@ -32,12 +32,13 @@ type Loaded = {
   merges: { survivor_id: string; merged_id: string; reason: string; merged_at: string; undone_at: string | null }[];
   interactions: Awaited<ReturnType<typeof loadInteractions>>;
   segments: Awaited<ReturnType<typeof loadSegments>>;
+  messages: (Awaited<ReturnType<typeof loadCampaigns>>["messages"][number] & { campaign?: Awaited<ReturnType<typeof loadCampaigns>>["campaigns"][number] })[];
   ref: string;
 };
 
 async function load(id: string): Promise<Loaded | null> {
   const sb = supabase();
-  const [persons, allInteractions, segments, ref] = await Promise.all([loadPersons(), loadInteractions(), loadSegments(), loadReferenceDate()]);
+  const [persons, allInteractions, segments, ref, camp] = await Promise.all([loadPersons(), loadInteractions(), loadSegments(), loadReferenceDate(), loadCampaigns()]);
   const person = persons.find((p) => p.person_id === id);
   if (!person) return null;
   const [dogs, links, consents, merges] = await Promise.all([
@@ -61,6 +62,7 @@ async function load(id: string): Promise<Loaded | null> {
     consents: (consents.data ?? []) as Loaded["consents"],
     merges: (merges.data ?? []) as Loaded["merges"],
     interactions: allInteractions,
+    messages: camp.messages.filter((m) => m.person_id === id).map((m) => ({ ...m, campaign: camp.campaigns.find((c) => c.campaign_id === m.campaign_id) })),
   };
 }
 
@@ -72,7 +74,7 @@ async function PersonDetail({ params, searchParams }: { params: PageProps<"/cont
   const r = await load(id).catch((e: unknown) => e as Error);
   if (r instanceof Error) return <ErrorBox message={r.message} />;
   if (!r) notFound();
-  const { person: p, dogs, links, consents, merges, interactions, segments, ref, persons } = r;
+  const { person: p, dogs, links, consents, merges, interactions, segments, ref, persons, messages } = r;
 
   if (p.merged_into_person_id) {
     // follow the chain to the active survivor
@@ -286,6 +288,24 @@ async function PersonDetail({ params, searchParams }: { params: PageProps<"/cont
           <label className="col-span-2"><span className="label">detail</span><input name="detail" placeholder="Full groom" className="input w-full" /></label>
           <div className="col-span-2 flex items-end gap-2"><Button>Add</Button></div>
         </form>
+      </Card>
+
+      <Card title={`Messages from the CRM (${messages.length})`} className="mt-6">
+        {messages.length ? (
+          <Table head={["When", "Campaign", "Subject", "Channel", "Status"]} dense>
+            {messages.map((m) => (
+              <tr key={m.message_id}>
+                <Td className="whitespace-nowrap text-xs">{dateTime(m.sent_at)}</Td>
+                <Td><Link href={`/segments/campaigns/${m.campaign_id}`} className="link">{m.campaign?.name ?? m.campaign_id}</Link></Td>
+                <Td className="text-xs">{m.campaign?.subject}</Td>
+                <Td>{m.channel}</Td>
+                <Td><Badge tone={m.status === "held_out" ? "amber" : m.status === "failed" ? "red" : "green"}>{m.status === "held_out" ? "held out (control)" : m.status === "logged" ? "recorded" : m.status}</Badge></Td>
+              </tr>
+            ))}
+          </Table>
+        ) : (
+          <p className="text-sm text-slate-500">No messages yet. Campaigns are sent from Segments &amp; Activation, only to people who can be contacted.</p>
+        )}
       </Card>
 
       <Card title="Raw source rows linked to this person" className="mt-6">

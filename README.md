@@ -17,7 +17,8 @@ A dog daycare, grooming salon and dog hotel needs a single source of truth becau
                              review_status               ├──▶ dog          (dog_id D-001 → person_id)
                                                          ├──▶ interaction  (lead / grooming / daycare / hotel)
                                                          ├──▶ consent_event (every answer, latest wins)
-                                                         └──▶ suppression, merge_log
+                                                         ├──▶ suppression, merge_log
+                                                         └──▶ campaign_message (what we sent, or held_out)
  VIEW person = person_core + live derived attributes + lifecycle + consent + is_reachable
  segment (JSON rule) ──evaluated live──▶ Segments & Activation · journey trigger (lib/trigger.ts)
 ```
@@ -30,6 +31,7 @@ A dog daycare, grooming salon and dog hotel needs a single source of truth becau
 | Ingest: raw row → person, dog, link, interaction, consent | `lib/pipeline.ts` (used by `npm run ingest` **and** by the app) |
 | Segments and trigger (pure, tested) | `lib/segments.ts`, `lib/trigger.ts` |
 | Every write (server only, secret key) | `app/actions.ts` |
+| Campaigns: recipients, templates, email delivery | `lib/campaigns.ts`, `app/segments/send`, `app/segments/campaigns` |
 | Synthetic data | `scripts/generate-data.ts` → `data/*.csv` |
 
 The app has exactly five tabs: **Overview**, **Contacts & Dogs**, **Identity & Sources**, **Segments & Activation**, **Interactions**.
@@ -60,6 +62,17 @@ Result on the synthetic data: **47 raw rows → 17 person_ids** (25 exact_email,
 
 **Trigger: post first stay or daycare with no second booking (day 21).** Event: a daycare/hotel interaction becomes completed. Entry on day 21 if reachable, exactly 1 completed stay, no second booking, no future booking. Excluded: unreachable, merged, already booked again. Control: 20 % (person_id number divisible by 5). Success: second-booking rate within 30 days, activated vs control. Full plan: [`docs/ACTIVATION_PLAN.md`](docs/ACTIVATION_PLAN.md).
 
+## Sending messages from the CRM
+
+Every segment and the journey have a **Write & send** button. The CRM proposes a text that matches the segment's action, personalises it (`{first_name}`, `{dog_name}`), and sends it only to people who can be contacted, each on their consented channel. Every message is stored in `campaign_message` and shown in the customer's profile; the journey's control group is stored as `held_out` and never contacted.
+
+| Delivery | How |
+|---|---|
+| Demo mode (default) | Nothing leaves the CRM: the data is invented. Messages are recorded per person. |
+| Test inbox | Set `RESEND_API_KEY` and `EMAIL_TEST_RECIPIENT` in Vercel. Emails are really sent through Resend, always to your own inbox, with the intended customer in the subject. A public demo without login must never email arbitrary addresses. |
+| Outlook / mail app | "Open in Outlook" opens your mail app with the audience in BCC. |
+| WhatsApp | Each WhatsApp/SMS recipient gets a click-to-chat link with the text ready. |
+
 ## Run it
 
 ```bash
@@ -68,7 +81,7 @@ cp env.example .env.local      # fill in the Supabase URL and keys
 # Supabase > SQL Editor: paste supabase/schema.sql and Run
 npm run generate               # writes data/*.csv (already included)
 npm run ingest                 # loads the CSVs and resolves identities
-npm test                       # normalisation, identity rule, segments, trigger
+npm test                       # normalisation, identity rule, segments, trigger, campaigns
 npm run dev                    # http://localhost:3000
 ```
 

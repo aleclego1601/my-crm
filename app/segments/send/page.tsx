@@ -1,0 +1,121 @@
+import { Suspense } from "react";
+import Link from "next/link";
+import { connection } from "next/server";
+import { loadCampaigns, loadDogs, loadInteractions, loadPersons, loadReferenceDate, loadSegments } from "@/lib/data";
+import { evaluate, type Criteria } from "@/lib/segments";
+import { awaitingMessage, evaluateTrigger, TRIGGER } from "@/lib/trigger";
+import { defaultTemplate, deliveryMode, toRecipients } from "@/lib/campaigns";
+import { Button, Card, ErrorBox, Flash, Loading, PageHeader } from "@/components/ui";
+import { Composer } from "@/components/Composer";
+import { sendCampaign } from "../../actions";
+
+export default function SendPage(props: PageProps<"/segments/send">) {
+  return (
+    <Suspense fallback={<Loading />}>
+      <SendData searchParams={props.searchParams} />
+    </Suspense>
+  );
+}
+
+const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? "";
+
+async function SendData({ searchParams }: { searchParams: PageProps<"/segments/send">["searchParams"] }) {
+  await connection();
+  const sp = await searchParams;
+  const journey = one(sp.journey) === "1";
+  const segmentId = one(sp.segment);
+  const loaded = await Promise.all([loadPersons(), loadDogs(), loadSegments(), loadInteractions(), loadReferenceDate(), loadCampaigns()]).catch((e: unknown) => e as Error);
+  if (loaded instanceof Error) return <ErrorBox message={loaded.message} />;
+  const [persons, dogs, segments, interactions, ref, { campaigns, messages }] = loaded;
+
+  let title: string;
+  let why: string;
+  let template;
+  let targets;
+  let heldOut = 0;
+  let excluded = 0;
+  if (journey) {
+    const journeyIds = new Set(campaigns.filter((c) => c.kind === "journey").map((c) => c.campaign_id));
+    const done = new Set(messages.filter((m) => journeyIds.has(m.campaign_id)).map((m) => m.person_id));
+    const due = awaitingMessage(evaluateTrigger(persons, interactions, ref), done);
+    targets = due.activated.map((r) => r.person);
+    heldOut = due.control.length;
+    title = `Journey message: ${TRIGGER.name}`;
+    why = "These customers reached day 21 after their first daycare day or hotel stay, have not booked again, and are still inside the 30-day measuring window. Only the activated group (80 %) gets the message; the control group (20 %) is recorded but receives nothing, so you can see whether the message really brings second bookings.";
+    template = defaultTemplate("journey");
+  } else {
+    const seg = segments.find((s) => String(s.segment_id) === segmentId);
+    if (!seg) return <ErrorBox message="Segment not found. Go back to Segments & Activation and pick one." />;
+    const r = evaluate(persons, seg.criteria as Criteria);
+    targets = r.reachable;
+    excluded = r.excluded.length;
+    title = `Campaign to ${seg.name}`;
+    why = `${seg.description ?? ""} Recommended action: ${seg.action ?? "—"}`;
+    template = defaultTemplate(seg.name);
+  }
+  const recipients = toRecipients(targets, dogs);
+  const mode = deliveryMode();
+  const byChannel = (c: string) => recipients.filter((r) => r.channel === c).length;
+
+  return (
+    <>
+      <PageHeader title={title} subtitle={why}>
+        <Link href="/segments" className="link text-sm">← Back to Segments &amp; Activation</Link>
+      </PageHeader>
+      <Flash msg={sp.msg} />
+
+      <Card title="Who will receive it" className="mb-6">
+        <div className="grid gap-3 text-center text-sm sm:grid-cols-5">
+          <Box n={recipients.length} label="Recipients (reachable)" tone="bg-emerald-50" />
+          <Box n={byChannel("email")} label="by email" tone="bg-slate-50" />
+          <Box n={byChannel("whatsapp_sms")} label="by WhatsApp / SMS" tone="bg-slate-50" />
+          <Box n={byChannel("social_ads")} label="via social ads audience" tone="bg-slate-50" />
+          {journey ? <Box n={heldOut} label="Control: held out, nothing sent" tone="bg-amber-50" /> : <Box n={excluded} label="Excluded (no consent / suppressed)" tone="bg-rose-50" />}
+        </div>
+        <p className="mt-3 text-xs text-slate-500">
+          Each person is contacted only on the channel they agreed to. People without consent, suppressed or merged are never on this list. The list is recalculated when you press
+          Send, so it is always current.
+        </p>
+      </Card>
+
+      {recipients.length === 0 ? (
+        <Card><p className="text-sm text-slate-600">Nobody to message right now{journey && heldOut ? " (only control-group people, who are recorded when you send to the next activated group)" : ""}.</p></Card>
+      ) : (
+        <form action={sendCampaign}>
+          <input type="hidden" name="kind" value={journey ? "journey" : "segment"} />
+          <input type="hidden" name="segment_id" value={segmentId} />
+          <Card title="Write the message">
+            <Composer
+              subject={template.subject}
+              body={template.body}
+              recipients={recipients.map((r) => ({ personId: r.person.person_id, fullName: r.person.full_name ?? "", channel: r.channel, address: r.address, firstName: r.firstName, dogName: r.dogName }))}
+            />
+          </Card>
+          <Card title="Send from the CRM" className="mt-6">
+            <div className="text-sm text-slate-700">
+              {mode === "demo_log" ? (
+                <p>
+                  <strong>Demo mode.</strong> The customers are invented, so no email leaves the CRM: each message is recorded per person (status <em>logged</em>) and appears in their
+                  profile. To receive the emails in your own inbox, set <code>RESEND_API_KEY</code> and <code>EMAIL_TEST_RECIPIENT</code> in Vercel (see README).
+                </p>
+              ) : (
+                <p>
+                  <strong>Test inbox mode.</strong> Every email is really sent through Resend, but to <em>your</em> test inbox, with the intended customer in the subject. WhatsApp and
+                  ad-audience people are recorded; open their WhatsApp links on the next page.
+                </p>
+              )}
+            </div>
+            <div className="mt-3 flex items-center gap-3">
+              <Button>Send to {recipients.length} {recipients.length === 1 ? "person" : "people"}</Button>
+              {journey && heldOut > 0 && <span className="text-xs text-slate-500">+ {heldOut} control {heldOut === 1 ? "person" : "people"} recorded as held out</span>}
+            </div>
+          </Card>
+        </form>
+      )}
+    </>
+  );
+}
+
+const Box = ({ n, label, tone }: { n: number; label: string; tone: string }) => (
+  <div className={`rounded p-3 ${tone}`}><div className="text-2xl font-semibold">{n}</div><div className="text-xs text-slate-500">{label}</div></div>
+);

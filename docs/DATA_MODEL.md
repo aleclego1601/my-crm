@@ -24,6 +24,8 @@ If booking_status is empty it is inferred from the date against the reference da
 | `suppression` | serial | by person, email or phone; lifted_at keeps history |
 | `merge_log` | serial | survivor, merged id, reason, survivor's record before the merge, undone_at |
 | `segment` | serial | name, description, action, criteria JSON |
+| `campaign` | serial | a message sent from the CRM: segment or journey, subject, body, delivery mode |
+| `campaign_message` | serial | one row per person: channel, address, status (sent / logged / failed / held_out). Follows the person on merge and undo |
 | `crm_settings` | id = 1 | reference_date |
 | `postal_area` | postal_code | district_or_city |
 

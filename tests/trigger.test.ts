@@ -1,7 +1,7 @@
 /** Journey trigger and segment rules on hand-made persons. Run: npm test */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { evaluateTrigger, isControl } from "../lib/trigger";
+import { awaitingMessage, evaluateTrigger, isControl } from "../lib/trigger";
 import { evaluate } from "../lib/segments";
 import type { Interaction, Person } from "../lib/types";
 
@@ -71,4 +71,13 @@ test("segments: unreachable people match the rule but are excluded from the audi
   const c = P({ person_id: "P-003", grooming_count: 3, daycare_hotel_count: 1, recency_days: 10 }); // 3 is not > 3
   const r = evaluate([a, b, c], champions);
   assert.deepEqual([r.gross.length, r.reachable.length, r.excluded.length], [2, 1, 1]);
+});
+
+test("journey message goes only to entered people still inside the window, never twice", () => {
+  const p = P({ person_id: "P-001" });
+  const rows = evaluateTrigger([p], [I("P-001", { occurred_at: "2026-11-12T08:00:00Z", ended_at: "2026-11-12T18:00:00Z" })], REF);
+  assert.equal(awaitingMessage(rows, new Set()).activated.length, 1);
+  assert.equal(awaitingMessage(rows, new Set(["P-001"])).activated.length, 0);
+  const old = evaluateTrigger([p], [I("P-001", { occurred_at: "2026-09-01T08:00:00Z", ended_at: "2026-09-20T18:00:00Z" })], REF);
+  assert.equal(awaitingMessage(old, new Set()).activated.length, 0); // window closed: too late to send
 });

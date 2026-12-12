@@ -16,7 +16,7 @@ On the synthetic data: Champions 2 reachable of 3 (Carmen has no consent), Loyal
 - **Entry (day 21 after check-out):** is_reachable, exactly 1 completed daycare/hotel stay, no second booking made, has_future_booking = false.
 - **Excluded:** not reachable (no consent, suppressed, no valid address for the channel), merged person_ids, anyone who booked again before day 21.
 - **Control:** 20 % held out (person_id number divisible by 5: deterministic, nobody changes group), 80 % activated.
-- **Message:** "How did {dog} enjoy their first stay? Book the next one" in the consented channel.
+- **Message:** "How did {dog_name} enjoy the stay?" in the consented channel, sent from Segments & Activation > Send to activated people. Only people still inside the 30-day window and without a second booking get it, and nobody gets it twice. Control people are recorded as `held_out`.
 - **Success:** second-booking rate within 30 days of entry, activated vs control. The difference is the lift.
 
 On the synthetic data (reference date 12 Dec 2026): 4 entered (3 activated, 1 control), 1 waiting, 2 excluded (Hugo booked again, Laura no consent). Activated 2/2 converted, control 0/1. With so few people this only proves the mechanics; a real test needs a few hundred entrants per group before reading the difference.

@@ -123,3 +123,12 @@ export function triggerSummary(rows: TriggerRow[]) {
     control: g("control"),
   };
 }
+
+/**
+ * Who should get the journey message NOW: entered, measurement window still open, no second
+ * booking yet, and not messaged (or held out) before. Returns activated and control separately.
+ */
+export function awaitingMessage(rows: TriggerRow[], alreadyHandled: Set<string>) {
+  const open = rows.filter((r) => r.state === "entered" && r.converted === null && !alreadyHandled.has(r.person.person_id));
+  return { activated: open.filter((r) => r.group === "activated"), control: open.filter((r) => r.group === "control") };
+}

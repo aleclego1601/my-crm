@@ -9,11 +9,21 @@
 --   attributes, computed live from the data: nothing derived is typed by hand.
 -- =====================================================================
 
+-- leftovers of the first version (dog shelter / vet / shop): removed for good
+drop view if exists audience_email, audience_sms, contact_consent, contact_dog, contact_profile, identity_pass_summary, shelter_dog_view cascade;
+do $$ declare f record; begin
+  for f in select oid::regprocedure as sig from pg_proc where proname in ('merge_contacts', 'unmerge_contact') and pronamespace = 'public'::regnamespace loop
+    execute 'drop function ' || f.sig || ' cascade';
+  end loop;
+end $$;
+drop table if exists review_queue, contact_identifier, consent_record, contact_source_link, shelter_dog,
+  source_adoptions, source_bookings, source_shop, source_vet cascade;
+drop table if exists contact cascade;
 drop view if exists dq_summary, identity_summary, person, person_consent, person_suppression cascade;
 drop function if exists merge_persons(text, text, text) cascade;
 drop function if exists move_source_row(text, text, text, text, text, text) cascade;
 drop function if exists unmerge_person(text) cascade;
-drop table if exists segment, merge_log, suppression, consent_event, interaction, person_source_link, dog,
+drop table if exists campaign_message, campaign, segment, merge_log, suppression, consent_event, interaction, person_source_link, dog,
   person_core, postal_area, crm_settings, source_grooming, source_daycare_hotel, source_web_lead cascade;
 drop sequence if exists person_seq, dog_seq, interaction_seq, link_seq;
 
@@ -227,6 +237,35 @@ insert into segment (name, description, action, criteria, is_preset) values
  'Reactivation after a one-off first visit.',
  '{"totalVisitsEq":1,"recencyDaysGt":270,"hasFutureBooking":false}', true);
 
+-- ---------------------------------------------------------------------
+-- CAMPAIGNS: every message sent from the CRM, per person. Control-group
+-- people of the journey are recorded as held_out (they get nothing).
+-- ---------------------------------------------------------------------
+create table campaign (
+  campaign_id  bigserial primary key,
+  name         text not null,
+  kind         text not null check (kind in ('segment', 'journey')),
+  segment_id   bigint references segment(segment_id) on delete set null,
+  subject      text not null,
+  body         text not null,
+  delivery     text not null check (delivery in ('demo_log', 'resend_test_inbox')),
+  created_at   timestamptz not null default now()
+);
+
+create table campaign_message (
+  message_id         bigserial primary key,
+  campaign_id        bigint not null references campaign(campaign_id) on delete cascade,
+  person_id          text not null references person_core(person_id),
+  original_person_id text not null references person_core(person_id),
+  channel            text not null check (channel in ('email', 'whatsapp_sms', 'social_ads')),
+  to_address         text,
+  status             text not null check (status in ('sent', 'logged', 'failed', 'held_out')),
+  error              text,
+  sent_at            timestamptz not null default now(),
+  unique (campaign_id, person_id)
+);
+create index on campaign_message (person_id);
+
 -- =====================================================================
 -- MERGE: one person_id survives; the other stays, pointing at it.
 -- =====================================================================
@@ -257,6 +296,7 @@ begin
   update person_source_link  set person_id = p_survivor where person_id = p_loser;
   update consent_event       set person_id = p_survivor where person_id = p_loser;
   update suppression         set person_id = p_survivor where person_id = p_loser;
+  update campaign_message    set person_id = p_survivor where person_id = p_loser;
   update person_source_link  set candidate_person_id = p_survivor where candidate_person_id = p_loser;
   insert into merge_log (survivor_id, merged_id, reason, survivor_before)
     select p_survivor, p_loser, p_reason, to_jsonb(s) from person_core s where s.person_id = p_survivor;
@@ -291,6 +331,7 @@ begin
   update interaction        set person_id = p_loser  where original_person_id = p_loser and person_id = v_survivor;
   update consent_event      set person_id = p_loser  where original_person_id = p_loser and person_id = v_survivor;
   update suppression        set person_id = p_loser  where original_person_id = p_loser and person_id = v_survivor;
+  update campaign_message   set person_id = p_loser  where original_person_id = p_loser and person_id = v_survivor;
   -- point the loser's interactions at the loser's own dogs again (same dog name)
   update interaction i set dog_id = d2.dog_id
     from dog d1, dog d2
@@ -447,7 +488,7 @@ do $$
 declare t text;
 begin
   foreach t in array array['crm_settings','postal_area','source_grooming','source_daycare_hotel','source_web_lead',
-    'person_core','dog','person_source_link','interaction','consent_event','suppression','merge_log','segment']
+    'person_core','dog','person_source_link','interaction','consent_event','suppression','merge_log','segment','campaign','campaign_message']
   loop
     execute format('alter table %I enable row level security', t);
     execute format('create policy "public read" on %I for select to anon, authenticated using (true)', t);

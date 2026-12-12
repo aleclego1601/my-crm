@@ -51,3 +51,31 @@ export async function loadRaw(table: string, idColumn: string): Promise<Record<s
   const sb = supabase();
   return fetchAll<Record<string, string | null>>((a, b) => sb.from(table).select("*").order(idColumn).range(a, b));
 }
+
+export interface Campaign {
+  campaign_id: number;
+  name: string;
+  kind: "segment" | "journey";
+  segment_id: number | null;
+  subject: string;
+  body: string;
+  delivery: "demo_log" | "resend_test_inbox";
+  created_at: string;
+}
+export interface CampaignMessage {
+  message_id: number;
+  campaign_id: number;
+  person_id: string;
+  channel: "email" | "whatsapp_sms" | "social_ads";
+  to_address: string | null;
+  status: "sent" | "logged" | "failed" | "held_out";
+  error: string | null;
+  sent_at: string;
+}
+
+export async function loadCampaigns(): Promise<{ campaigns: Campaign[]; messages: CampaignMessage[] }> {
+  const sb = supabase();
+  const campaigns = await fetchAll<Campaign>((a, b) => sb.from("campaign").select("*").order("created_at", { ascending: false }).range(a, b));
+  const messages = await fetchAll<CampaignMessage>((a, b) => sb.from("campaign_message").select("*").order("message_id").range(a, b));
+  return { campaigns: campaigns.map((c) => ({ ...c, campaign_id: Number(c.campaign_id) })), messages: messages.map((m) => ({ ...m, campaign_id: Number(m.campaign_id) })) };
+}

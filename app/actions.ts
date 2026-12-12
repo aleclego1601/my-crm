@@ -10,7 +10,11 @@ import { supabaseDb } from "@/lib/db-supabase";
 import { ingestRow, loadKnownPersons, referenceDate } from "@/lib/pipeline";
 import { RAW_COLUMNS, SOURCE_BY_NAME, toNormRow, type SourceName } from "@/lib/sources";
 import { normalizeAmount, normalizeDate, normalizeDogName } from "@/lib/normalize";
-import { criteriaFromForm } from "@/lib/segments";
+import { criteriaFromForm, evaluate, type Criteria } from "@/lib/segments";
+import { deliveryMode, personalize, sendViaResend, toRecipients, withFooter } from "@/lib/campaigns";
+import { awaitingMessage, evaluateTrigger, TRIGGER } from "@/lib/trigger";
+import { loadDogs, loadInteractions, loadPersons, loadReferenceDate, loadSegments } from "@/lib/data";
+import type { Person } from "@/lib/types";
 
 const str = (f: FormData, k: string) => {
   const v = f.get(k);
@@ -255,4 +259,79 @@ export async function deleteSegment(f: FormData) {
   const { error } = await supabaseAdmin().from("segment").delete().eq("segment_id", Number(str(f, "segment_id"))).eq("is_preset", false);
   if (error) go(back, error.message);
   go(back, "Custom segment deleted (the three brief segments cannot be deleted).");
+}
+
+// ------------------------------------------------------------------ campaigns (send from the CRM)
+export async function sendCampaign(f: FormData) {
+  const kind = str(f, "kind") === "journey" ? "journey" : "segment";
+  const segmentId = str(f, "segment_id");
+  const back = kind === "journey" ? "/segments/send?journey=1" : `/segments/send?segment=${segmentId}`;
+  const subject = str(f, "subject");
+  const body = str(f, "body");
+  if (!subject || !body) go(back, "Write a subject and a message.");
+
+  // recipients are recomputed here from live data: the browser cannot add anyone
+  const [persons, dogs, segments, interactions, ref] = await Promise.all([loadPersons(), loadDogs(), loadSegments(), loadInteractions(), loadReferenceDate()]);
+  const sb = supabaseAdmin();
+  let name: string;
+  let targets: Person[];
+  let heldOut: Person[] = [];
+  if (kind === "journey") {
+    const { data: journeys } = await sb.from("campaign").select("campaign_id").eq("kind", "journey");
+    const ids = new Set((journeys ?? []).map((c) => Number(c.campaign_id)));
+    const { data: prior } = await sb.from("campaign_message").select("person_id,campaign_id");
+    // nobody gets the journey message twice (control people stay control)
+    const done = new Set((prior ?? []).filter((m) => ids.has(Number(m.campaign_id))).map((m) => m.person_id as string));
+    const due = awaitingMessage(evaluateTrigger(persons, interactions, ref), done);
+    targets = due.activated.map((r) => r.person);
+    heldOut = due.control.map((r) => r.person);
+    name = `Journey: ${TRIGGER.name}`;
+  } else {
+    const seg = segments.find((s) => String(s.segment_id) === segmentId);
+    if (!seg) go("/segments", "Segment not found.");
+    targets = evaluate(persons, seg!.criteria as Criteria).reachable;
+    name = `Segment: ${seg!.name}`;
+  }
+  if (!targets.length && !heldOut.length) go(back, "Nobody to send to right now.");
+
+  const mode = deliveryMode();
+  const { data: camp, error } = await sb
+    .from("campaign")
+    .insert({ name, kind, segment_id: kind === "segment" ? Number(segmentId) : null, subject, body, delivery: mode })
+    .select()
+    .single();
+  if (error || !camp) go(back, error?.message ?? "Could not create the campaign.");
+
+  const counts = { sent: 0, logged: 0, failed: 0, held_out: 0 };
+  for (const r of toRecipients(targets, dogs)) {
+    const subj = personalize(subject!, r);
+    const text = withFooter(personalize(body!, r));
+    let status: "sent" | "logged" | "failed" = "logged";
+    let err: string | null = null;
+    if (r.channel === "email" && mode === "resend_test_inbox" && r.address) {
+      const res = await sendViaResend(r.address, subj, text);
+      status = res.ok ? "sent" : "failed";
+      if (!res.ok) err = res.error;
+      await new Promise((ok) => setTimeout(ok, 600)); // stay under the provider's rate limit
+    }
+    counts[status]++;
+    await sb.from("campaign_message").insert({
+      campaign_id: camp!.campaign_id, person_id: r.person.person_id, original_person_id: r.person.person_id,
+      channel: r.channel, to_address: r.address, status, error: err,
+    });
+  }
+  for (const p of heldOut) {
+    counts.held_out++;
+    await sb.from("campaign_message").insert({
+      campaign_id: camp!.campaign_id, person_id: p.person_id, original_person_id: p.person_id,
+      channel: p.consent_channel === "whatsapp_sms" ? "whatsapp_sms" : p.consent_channel === "social_ads" ? "social_ads" : "email",
+      to_address: null, status: "held_out",
+    });
+  }
+  revalidatePath("/", "layout");
+  redirect(
+    `/segments/campaigns/${camp!.campaign_id}?msg=${encodeURIComponent(
+      `Campaign saved. ${counts.sent} emailed to your test inbox, ${counts.logged} recorded${mode === "demo_log" ? " (demo mode: nothing left the CRM)" : ""}, ${counts.failed} failed, ${counts.held_out} held out as control.`,
+    )}`,
+  );
 }

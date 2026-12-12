@@ -1,12 +1,12 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { connection } from "next/server";
-import { loadInteractions, loadPersons, loadReferenceDate, loadSegments } from "@/lib/data";
+import { loadCampaigns, loadInteractions, loadPersons, loadReferenceDate, loadSegments, type Campaign, type CampaignMessage } from "@/lib/data";
 import { CRITERIA_FIELDS, describe, evaluate, type Criteria } from "@/lib/segments";
-import { evaluateTrigger, triggerSummary, TRIGGER, type TriggerRow } from "@/lib/trigger";
+import { awaitingMessage, evaluateTrigger, triggerSummary, TRIGGER, type TriggerRow } from "@/lib/trigger";
 import type { Person } from "@/lib/types";
 import { Badge, Button, Card, ErrorBox, Flash, LifecycleBadge, Loading, PageHeader, Table, Td } from "@/components/ui";
-import { units, CONSENT_CHANNEL_LABEL, date, LIFECYCLE_LABEL, LIFECYCLE_ORDER, pct, TYPE_LABEL } from "@/lib/format";
+import { units, CONSENT_CHANNEL_LABEL, date, dateTime, LIFECYCLE_LABEL, LIFECYCLE_ORDER, pct, TYPE_LABEL } from "@/lib/format";
 import { deleteSegment, saveSegment } from "../actions";
 
 export default function SegmentsPage(props: PageProps<"/segments">) {
@@ -14,8 +14,9 @@ export default function SegmentsPage(props: PageProps<"/segments">) {
     <>
       <PageHeader
         title="Segments & Activation"
-        subtitle="Segments are stored as rules, not lists: the counts below are recomputed from the data on every visit. Only reachable persons are ever activated."
+        subtitle="Find the right customers automatically, send them the right message from here, and measure whether it worked."
       />
+      <HowItWorks />
       <Suspense fallback={<Loading />}>
         <SegmentsData searchParams={props.searchParams} />
       </Suspense>
@@ -23,13 +24,40 @@ export default function SegmentsPage(props: PageProps<"/segments">) {
   );
 }
 
+function HowItWorks() {
+  const steps = [
+    ["1", "The CRM finds the people", "Each segment is a rule (for example \"groomed more than 3 times and used the hotel\"). Nobody is added by hand: the lists update by themselves every time a booking, consent or merge changes."],
+    ["2", "Only people you may contact", "A person appears in an audience only if they said yes to marketing, are not unsubscribed and we have a valid email or phone for their channel. The others still show, in red, with the reason."],
+    ["3", "You send the message from here", "Press \"Write & send\": the CRM proposes a text that matches the segment's goal, personalises it with each customer's and dog's name, and records who got it. You can also open it in Outlook or WhatsApp."],
+    ["4", "The journey measures itself", "The trigger below picks first-time daycare/hotel customers on day 21. 80 % get the message, 20 % get nothing (control). Comparing how many of each group book again tells you if the message works."],
+  ];
+  return (
+    <Card title="How this page works" className="mb-6">
+      <ol className="grid gap-3 md:grid-cols-4">
+        {steps.map(([n, t, d]) => (
+          <li key={n} className="rounded bg-slate-50 p-3">
+            <div className="flex items-center gap-2"><span className="flex h-6 w-6 items-center justify-center rounded-full bg-amber-600 text-xs font-bold text-white">{n}</span><strong className="text-sm">{t}</strong></div>
+            <p className="mt-2 text-xs leading-5 text-slate-600">{d}</p>
+          </li>
+        ))}
+      </ol>
+      <dl className="mt-4 grid gap-2 text-xs text-slate-600 md:grid-cols-3">
+        <div><dt className="inline font-semibold text-slate-800">Match the rule:</dt> <dd className="inline">everyone whose history fits, whether or not we may contact them.</dd></div>
+        <div><dt className="inline font-semibold text-emerald-700">Can be contacted:</dt> <dd className="inline">the real audience. Only these people receive messages or appear in exports.</dd></div>
+        <div><dt className="inline font-semibold text-rose-700">Cannot be contacted:</dt> <dd className="inline">fit the rule but have no consent, unsubscribed, or no address for their channel. They keep their history.</dd></div>
+      </dl>
+    </Card>
+  );
+}
+
 async function SegmentsData({ searchParams }: { searchParams: PageProps<"/segments">["searchParams"] }) {
   await connection();
   const { msg } = await searchParams;
-  const loaded = await Promise.all([loadPersons(), loadSegments(), loadInteractions(), loadReferenceDate()]).catch((e: unknown) => e as Error);
+  const loaded = await Promise.all([loadPersons(), loadSegments(), loadInteractions(), loadReferenceDate(), loadCampaigns()]).catch((e: unknown) => e as Error);
   if (loaded instanceof Error) return <ErrorBox message={loaded.message} />;
-  const [persons, segments, interactions, ref] = loaded;
+  const [persons, segments, interactions, ref, { campaigns, messages }] = loaded;
   const trigger = evaluateTrigger(persons, interactions, ref);
+  const lastSent = (segmentId: number) => campaigns.find((c) => c.kind === "segment" && Number(c.segment_id) === segmentId);
 
   return (
     <>
@@ -37,17 +65,23 @@ async function SegmentsData({ searchParams }: { searchParams: PageProps<"/segmen
       <div className="space-y-6">
         {segments.map((s) => {
           const r = evaluate(persons, s.criteria as Criteria);
+          const last = lastSent(s.segment_id);
           return (
             <Card
               key={s.segment_id}
               title={<span id={`seg-${s.segment_id}`}>{s.name}{!s.is_preset && " · custom"}</span>}
               actions={
-                <div className="flex gap-2">
+                <div className="flex flex-wrap gap-2">
+                  {r.reachable.length > 0 && (
+                    <Link href={`/segments/send?segment=${s.segment_id}`} className="rounded-md bg-amber-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-amber-700">
+                      ✉️ Write &amp; send to {r.reachable.length}
+                    </Link>
+                  )}
                   <a href={`/api/segments/${s.segment_id}/export`} className="rounded-md bg-white px-3 py-1.5 text-sm font-medium text-slate-700 ring-1 ring-inset ring-slate-300 hover:bg-slate-50">
-                    Export reachable (CSV)
+                    Download list (CSV)
                   </a>
                   {!s.is_preset && (
-                    <form action={deleteSegment} className="flex gap-1">
+                    <form action={deleteSegment}>
                       <input type="hidden" name="segment_id" value={s.segment_id} />
                       <Button tone="danger">Delete</Button>
                     </form>
@@ -56,21 +90,22 @@ async function SegmentsData({ searchParams }: { searchParams: PageProps<"/segmen
               }
             >
               <div className="grid gap-4 lg:grid-cols-4">
-                <div className="lg:col-span-3">
-                  <p className="text-sm text-slate-700">{s.description}</p>
-                  <p className="mt-2 font-mono text-xs text-slate-600">{describe(s.criteria as Criteria).join("  AND  ")}</p>
-                  {s.action && <p className="mt-2 text-sm"><strong>Action:</strong> {s.action}</p>}
+                <div className="space-y-1 text-sm lg:col-span-3">
+                  <p><span className="font-semibold text-slate-800">Who:</span> {s.description}</p>
+                  {s.action && <p><span className="font-semibold text-slate-800">What to do:</span> {s.action}</p>}
+                  <p className="font-mono text-xs text-slate-500">Rule: {describe(s.criteria as Criteria).join("  AND  ")}</p>
+                  {last && <p className="text-xs text-slate-500">Last campaign: <Link href={`/segments/campaigns/${last.campaign_id}`} className="link">{dateTime(last.created_at)}</Link></p>}
                 </div>
                 <dl className="grid grid-cols-3 gap-2 text-center">
-                  <div className="rounded bg-slate-50 p-2"><dt className="text-xs text-slate-500">Gross</dt><dd className="text-xl font-semibold">{r.gross.length}</dd></div>
-                  <div className="rounded bg-emerald-50 p-2"><dt className="text-xs text-slate-500">Reachable</dt><dd className="text-xl font-semibold">{r.reachable.length}</dd></div>
-                  <div className="rounded bg-rose-50 p-2"><dt className="text-xs text-slate-500">Excluded</dt><dd className="text-xl font-semibold">{r.excluded.length}</dd></div>
+                  <Count n={r.gross.length} label="Match the rule" tone="bg-slate-50" />
+                  <Count n={r.reachable.length} label="Can be contacted" tone="bg-emerald-50" />
+                  <Count n={r.excluded.length} label="Cannot be contacted" tone="bg-rose-50" />
                 </dl>
               </div>
               <div className="mt-4 grid gap-4 lg:grid-cols-2">
-                <PeopleTable title="In the audience" people={r.reachable} />
+                <PeopleTable title="Can be contacted" people={r.reachable} />
                 <div>
-                  <h3 className="mb-1 text-xs font-semibold uppercase text-slate-500">Match the rule but excluded</h3>
+                  <h3 className="mb-1 text-xs font-semibold uppercase text-slate-500">Match the rule but cannot be contacted</h3>
                   {r.excluded.length ? (
                     <ul className="space-y-1 text-sm">
                       {r.excluded.map(({ person, reasons }) => (
@@ -88,18 +123,23 @@ async function SegmentsData({ searchParams }: { searchParams: PageProps<"/segmen
         })}
       </div>
 
-      <TriggerCard rows={trigger} refDate={ref} />
+      <TriggerCard rows={trigger} refDate={ref} campaigns={campaigns} messages={messages} />
+      <CampaignHistory campaigns={campaigns} messages={messages} />
       <Builder />
     </>
   );
 }
+
+const Count = ({ n, label, tone }: { n: number; label: string; tone: string }) => (
+  <div className={`rounded p-2 ${tone}`}><dd className="text-xl font-semibold">{n}</dd><dt className="text-[11px] leading-4 text-slate-500">{label}</dt></div>
+);
 
 function PeopleTable({ title, people }: { title: string; people: Person[] }) {
   return (
     <div>
       <h3 className="mb-1 text-xs font-semibold uppercase text-slate-500">{title}</h3>
       {people.length ? (
-        <Table head={["person_id", "Name", "Stage", "Groom.", "D/H", "Recency", "Channel"]} dense>
+        <Table head={["person_id", "Name", "Stage", "Grooming visits", "Daycare / hotel", "Last visit", "Channel"]} dense>
           {people.map((p) => (
             <tr key={p.person_id}>
               <Td><Link href={`/contacts/${p.person_id}`} className="link font-mono">{p.person_id}</Link></Td>
@@ -107,7 +147,7 @@ function PeopleTable({ title, people }: { title: string; people: Person[] }) {
               <Td><LifecycleBadge stage={p.lifecycle_stage} /></Td>
               <Td className="tabular-nums">{p.grooming_count}</Td>
               <Td className="tabular-nums">{p.daycare_hotel_count}</Td>
-              <Td className="tabular-nums">{p.recency_days ?? "—"} d</Td>
+              <Td className="tabular-nums">{p.recency_days == null ? "never" : `${p.recency_days} days ago`}</Td>
               <Td>{CONSENT_CHANNEL_LABEL[p.consent_channel]}</Td>
             </tr>
           ))}
@@ -117,50 +157,116 @@ function PeopleTable({ title, people }: { title: string; people: Person[] }) {
   );
 }
 
-function TriggerCard({ rows, refDate }: { rows: TriggerRow[]; refDate: string }) {
+function TriggerCard({ rows, refDate, campaigns, messages }: { rows: TriggerRow[]; refDate: string; campaigns: Campaign[]; messages: CampaignMessage[] }) {
   const s = triggerSummary(rows);
-  const rate = (x: { rate: number | null; converted: number; measured: number }) => (x.rate == null ? "not measurable yet" : `${x.converted}/${x.measured} = ${pct(x.converted, x.measured)}`);
+  const journeyIds = new Set(campaigns.filter((c) => c.kind === "journey").map((c) => c.campaign_id));
+  const jm = new Map(messages.filter((m) => journeyIds.has(m.campaign_id)).map((m) => [m.person_id, m]));
+  const pendingActivated = awaitingMessage(rows, new Set(jm.keys())).activated.length;
+  const rate = (x: { rate: number | null; converted: number; measured: number }) => (x.rate == null ? "not measurable yet" : `${x.converted} of ${x.measured} booked again (${pct(x.converted, x.measured)})`);
+
   return (
-    <Card title={<span id="trigger">Journey trigger</span>} className="mt-6">
+    <Card
+      title={<span id="trigger">Journey trigger (automatic)</span>}
+      className="mt-6"
+      actions={
+        pendingActivated > 0 ? (
+          <Link href="/segments/send?journey=1" className="rounded-md bg-amber-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-amber-700">
+            ✉️ Send to {pendingActivated} activated {pendingActivated === 1 ? "person" : "people"}
+          </Link>
+        ) : (
+          <span className="text-xs text-slate-500">Nobody waiting for the message</span>
+        )
+      }
+    >
       <h3 className="text-lg font-semibold text-slate-900">{TRIGGER.name}</h3>
+      <p className="mt-1 text-sm text-slate-600">
+        <strong>Goal:</strong> turn a first-time daycare or hotel customer into a repeat one. Many people try us once and forget to book again; a friendly message three weeks
+        later reminds them. Nobody has to build the list: the CRM checks every customer each time this page opens.
+      </p>
       <div className="mt-3 grid gap-3 text-sm md:grid-cols-2 lg:grid-cols-5">
-        <Spec title="Event">A <code>daycare</code> or <code>hotel</code> interaction becomes <code>completed</code> (the person&apos;s first stay).</Spec>
-        <Spec title="Who enters">On day {TRIGGER.waitDays} after check-out: <code>is_reachable = true</code>, exactly 1 completed daycare/hotel stay, no second booking and <code>has_future_booking = false</code>.</Spec>
-        <Spec title="Excluded">Not reachable (no consent, suppressed, no valid address for the channel), merged person_ids, anyone who already booked again or has a future booking.</Spec>
-        <Spec title="Control group">{Math.round(TRIGGER.controlShare * 100)}% of entrants get nothing (person_id number divisible by 5: fixed, so nobody switches group). {100 - Math.round(TRIGGER.controlShare * 100)}% get the message.</Spec>
-        <Spec title="Success">Second-booking rate within {TRIGGER.windowDays} days of entering, activated vs control. The difference is the effect of the message.</Spec>
+        <Spec title="1 · What starts it">A customer&apos;s <strong>first</strong> daycare day or hotel stay is marked <em>completed</em>.</Spec>
+        <Spec title="2 · Who gets in">On <strong>day {TRIGGER.waitDays}</strong> after check-out, if they can be contacted, have exactly one stay, and have not booked anything else.</Spec>
+        <Spec title="3 · Who is left out">People we may not contact, merged duplicates, and anyone who already booked again (they do not need a reminder).</Spec>
+        <Spec title="4 · Activated vs control">Of those who get in, <strong>80 % receive the message</strong> and <strong>20 % receive nothing</strong> (control). The split is fixed by the person_id number, so nobody changes group.</Spec>
+        <Spec title="5 · How we know it works">We count who books a second time in the <strong>{TRIGGER.windowDays} days</strong> after day 21. If the activated group books more than the control group, the message works.</Spec>
       </div>
 
       <div className="mt-4 grid gap-3 md:grid-cols-4">
-        <Box label="Entered" value={s.entered} tone="bg-emerald-50" />
+        <Box label="Got in (day 21 reached)" value={s.entered} tone="bg-emerald-50" />
         <Box label="Waiting for day 21" value={s.waiting} tone="bg-slate-50" />
-        <Box label="Excluded" value={s.excluded} tone="bg-rose-50" />
+        <Box label="Left out" value={s.excluded} tone="bg-rose-50" />
         <div className="rounded bg-amber-50 p-3 text-sm">
-          <div>Activated ({s.activated.entered}): <strong>{rate(s.activated)}</strong></div>
-          <div>Control ({s.control.entered}): <strong>{rate(s.control)}</strong></div>
+          <div className="text-xs font-semibold uppercase text-slate-500">Result so far</div>
+          <div>With message ({s.activated.entered}): <strong>{rate(s.activated)}</strong></div>
+          <div>Control, no message ({s.control.entered}): <strong>{rate(s.control)}</strong></div>
         </div>
       </div>
 
-      <Table head={["person_id", "Name", "First stay", "Ended", "Day 21", "State", "Group", "Second booking", "Result", "Why"]} dense>
-        {rows.map((r) => (
-          <tr key={r.person.person_id}>
-            <Td><Link href={`/contacts/${r.person.person_id}`} className="link font-mono">{r.person.person_id}</Link></Td>
-            <Td>{r.person.full_name}</Td>
-            <Td>{TYPE_LABEL[r.stay.type]} · {units(r.stay.type, r.stay.duration_units)}</Td>
-            <Td className="whitespace-nowrap">{date(r.stayEnd)}</Td>
-            <Td className="whitespace-nowrap">{date(r.entryDate)}</Td>
-            <Td><Badge tone={r.state === "entered" ? "green" : r.state === "waiting" ? "blue" : "red"}>{r.state}{r.state === "waiting" ? ` (day ${r.daysSinceStay})` : ""}</Badge></Td>
-            <Td>{r.group ? <Badge tone={r.group === "control" ? "slate" : "amber"}>{r.group}</Badge> : "—"}</Td>
-            <Td className="whitespace-nowrap text-xs">{r.secondBooking ? `${TYPE_LABEL[r.secondBooking.type]} booked ${date(r.secondBooking.booked_at)}` : "—"}</Td>
-            <Td>{r.converted === true ? <Badge tone="green">converted</Badge> : r.converted === false ? <Badge>no 2nd booking</Badge> : r.state === "entered" ? <span className="text-xs text-slate-500">window open until {date(r.windowEnd)}</span> : "—"}</Td>
-            <Td className="text-xs text-rose-700">{r.reasons.join("; ")}</Td>
-          </tr>
-        ))}
+      <details className="mt-4 rounded border border-slate-200 p-3 text-xs text-slate-600" open>
+        <summary className="cursor-pointer font-semibold text-slate-700">How to read the table</summary>
+        <ul className="mt-2 grid gap-1 md:grid-cols-2">
+          <li><strong>First stay / Ended:</strong> the stay that started the journey and its check-out date.</li>
+          <li><strong>Day 21:</strong> the date the customer enters (or entered) the journey.</li>
+          <li><strong>State:</strong> <Badge tone="blue">waiting</Badge> not yet day 21 · <Badge tone="green">entered</Badge> got in · <Badge tone="red">excluded</Badge> left out (see Why).</li>
+          <li><strong>Group:</strong> <Badge tone="amber">activated</Badge> gets the message · <Badge>control</Badge> gets nothing, on purpose.</li>
+          <li><strong>Message:</strong> when the CRM sent it, &quot;held out&quot; for the control group, &quot;to send&quot; if it is waiting for you, or &quot;before CRM sending&quot; for older invented history.</li>
+          <li><strong>Second booking:</strong> the next booking they made after day 21, if any.</li>
+          <li><strong>Result:</strong> <Badge tone="green">booked again</Badge> within {TRIGGER.windowDays} days · <Badge>did not book</Badge> the {TRIGGER.windowDays} days ended without one · &quot;still measuring&quot; while the window is open.</li>
+        </ul>
+      </details>
+
+      <Table head={["person_id", "Name", "First stay", "Ended", "Day 21", "State", "Group", "Message", "Second booking", "Result", "Why"]} dense>
+        {rows.map((r) => {
+          const m = jm.get(r.person.person_id);
+          return (
+            <tr key={r.person.person_id}>
+              <Td><Link href={`/contacts/${r.person.person_id}`} className="link font-mono">{r.person.person_id}</Link></Td>
+              <Td>{r.person.full_name}</Td>
+              <Td>{TYPE_LABEL[r.stay.type]} · {units(r.stay.type, r.stay.duration_units)}</Td>
+              <Td className="whitespace-nowrap">{date(r.stayEnd)}</Td>
+              <Td className="whitespace-nowrap">{date(r.entryDate)}</Td>
+              <Td><Badge tone={r.state === "entered" ? "green" : r.state === "waiting" ? "blue" : "red"}>{r.state}{r.state === "waiting" ? ` (day ${r.daysSinceStay})` : ""}</Badge></Td>
+              <Td>{r.group ? <Badge tone={r.group === "control" ? "slate" : "amber"}>{r.group}</Badge> : "—"}</Td>
+              <Td className="whitespace-nowrap text-xs">
+                {m ? (m.status === "held_out" ? "held out" : <Link href={`/segments/campaigns/${m.campaign_id}`} className="link">sent {date(m.sent_at)}</Link>) : r.state === "entered" ? (r.converted === null ? <span className="text-amber-700">to send</span> : <span className="text-slate-400">before CRM sending</span>) : "—"}
+              </Td>
+              <Td className="whitespace-nowrap text-xs">{r.secondBooking ? `${TYPE_LABEL[r.secondBooking.type]} booked ${date(r.secondBooking.booked_at)}` : "—"}</Td>
+              <Td>{r.converted === true ? <Badge tone="green">booked again</Badge> : r.converted === false ? <Badge>did not book</Badge> : r.state === "entered" ? <span className="text-xs text-slate-500">still measuring until {date(r.windowEnd)}</span> : "—"}</Td>
+              <Td className="text-xs text-rose-700">{r.reasons.join("; ")}</Td>
+            </tr>
+          );
+        })}
       </Table>
       <p className="mt-2 text-xs text-slate-500">
-        Lists first stays that ended in the {TRIGGER.lookbackDays} days before the reference date ({date(refDate)}). Mark a scheduled daycare/hotel booking as completed in a
-        person&apos;s timeline to fire the event. With a handful of synthetic people the rates only show the mechanics; a real test needs a few hundred entrants per group.
+        Shows first stays that ended in the {TRIGGER.lookbackDays} days before the reference date ({date(refDate)}). To see the trigger fire, open a customer, add a daycare or
+        hotel booking and press Complete. With a handful of invented customers the percentages only show how it works; a real test needs a few hundred people per group.
       </p>
+    </Card>
+  );
+}
+
+function CampaignHistory({ campaigns, messages }: { campaigns: Campaign[]; messages: CampaignMessage[] }) {
+  return (
+    <Card title={<span id="campaigns">Campaigns sent from the CRM</span>} className="mt-6">
+      {!campaigns.length ? (
+        <p className="text-sm text-slate-500">None yet. Use &quot;Write &amp; send&quot; on a segment or on the journey.</p>
+      ) : (
+        <Table head={["When", "Campaign", "Subject", "Contacted", "Held out", "Mode"]} dense>
+          {campaigns.map((c) => {
+            const m = messages.filter((x) => x.campaign_id === c.campaign_id);
+            return (
+              <tr key={c.campaign_id}>
+                <Td className="whitespace-nowrap text-xs">{dateTime(c.created_at)}</Td>
+                <Td><Link href={`/segments/campaigns/${c.campaign_id}`} className="link">{c.name}</Link></Td>
+                <Td className="text-xs">{c.subject}</Td>
+                <Td className="tabular-nums">{m.filter((x) => x.status !== "held_out").length}</Td>
+                <Td className="tabular-nums">{m.filter((x) => x.status === "held_out").length}</Td>
+                <Td className="text-xs">{c.delivery === "demo_log" ? "demo (recorded)" : "test inbox"}</Td>
+              </tr>
+            );
+          })}
+        </Table>
+      )}
     </Card>
   );
 }
@@ -174,11 +280,12 @@ const Box = ({ label, value, tone }: { label: string; value: number; tone: strin
 
 function Builder() {
   return (
-    <Card title={<span id="builder">Build a custom segment</span>} className="mt-6">
+    <Card title={<span id="builder">Create your own segment</span>} className="mt-6">
+      <p className="mb-3 text-sm text-slate-600">Fill only the conditions you need; empty fields are ignored. &quot;Can be contacted&quot; is always added, so you can never target someone without consent.</p>
       <form action={saveSegment} className="grid gap-3 md:grid-cols-4">
         <label className="md:col-span-2"><span className="label">Name</span><input name="name" required className="input w-full" placeholder="Big spenders in Retiro" /></label>
-        <label className="md:col-span-2"><span className="label">Action</span><input name="action" className="input w-full" placeholder="What the business will do with them" /></label>
-        <label className="md:col-span-4"><span className="label">Description</span><input name="description" className="input w-full" /></label>
+        <label className="md:col-span-2"><span className="label">What to do with them</span><input name="action" className="input w-full" placeholder="Invite them to the summer hotel pre-sale" /></label>
+        <label className="md:col-span-4"><span className="label">Who they are (one sentence)</span><input name="description" className="input w-full" /></label>
         {CRITERIA_FIELDS.map((f) => (
           <label key={f.key}>
             <span className="label font-mono">{f.label}</span>
@@ -192,10 +299,7 @@ function Builder() {
             )}
           </label>
         ))}
-        <div className="flex items-end gap-2 md:col-span-4">
-          <span className="text-xs text-slate-500">is_reachable = true is always added. Leave a field empty to ignore it.</span>
-          <Button>Save segment</Button>
-        </div>
+        <div className="md:col-span-4"><Button>Save segment</Button></div>
       </form>
     </Card>
   );
