@@ -81,12 +81,6 @@ export function Flash({ msg }: { msg?: string | string[] }) {
   return <div className="mb-6 rounded-lg border border-sky-200 bg-sky-50 p-3 text-sm text-sky-900">{msg}</div>;
 }
 
-/** Only rendered when the site owner set ADMIN_PASSCODE: then every write needs it. */
-export function PasscodeField() {
-  if (!process.env.ADMIN_PASSCODE) return null;
-  return <input name="passcode" type="password" required placeholder="Passcode" className="input w-28" />;
-}
-
 export function Button({ children, tone = "primary", ...rest }: { children: ReactNode; tone?: "primary" | "secondary" | "danger" } & ButtonHTMLAttributes<HTMLButtonElement>) {
   const cls = {
     primary: "bg-amber-600 text-white hover:bg-amber-700",

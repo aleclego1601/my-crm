@@ -5,7 +5,7 @@ import { loadInteractions, loadPersons, loadReferenceDate, loadSegments } from "
 import { CRITERIA_FIELDS, describe, evaluate, type Criteria } from "@/lib/segments";
 import { evaluateTrigger, triggerSummary, TRIGGER, type TriggerRow } from "@/lib/trigger";
 import type { Person } from "@/lib/types";
-import { Badge, Button, Card, ErrorBox, Flash, LifecycleBadge, Loading, PageHeader, PasscodeField, Table, Td } from "@/components/ui";
+import { Badge, Button, Card, ErrorBox, Flash, LifecycleBadge, Loading, PageHeader, Table, Td } from "@/components/ui";
 import { units, CONSENT_CHANNEL_LABEL, date, LIFECYCLE_LABEL, LIFECYCLE_ORDER, pct, TYPE_LABEL } from "@/lib/format";
 import { deleteSegment, saveSegment } from "../actions";
 
@@ -49,7 +49,6 @@ async function SegmentsData({ searchParams }: { searchParams: PageProps<"/segmen
                   {!s.is_preset && (
                     <form action={deleteSegment} className="flex gap-1">
                       <input type="hidden" name="segment_id" value={s.segment_id} />
-                      <PasscodeField />
                       <Button tone="danger">Delete</Button>
                     </form>
                   )}
@@ -195,7 +194,6 @@ function Builder() {
         ))}
         <div className="flex items-end gap-2 md:col-span-4">
           <span className="text-xs text-slate-500">is_reachable = true is always added. Leave a field empty to ignore it.</span>
-          <PasscodeField />
           <Button>Save segment</Button>
         </div>
       </form>

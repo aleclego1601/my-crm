@@ -6,7 +6,7 @@ import { loadInteractions, loadLinks, loadPersons, loadReferenceDate, loadSegmen
 import { evaluate, type Criteria } from "@/lib/segments";
 import { evaluateTrigger, triggerSummary, TRIGGER } from "@/lib/trigger";
 import { SSOT_PARAGRAPH } from "@/lib/ssot";
-import { Bar, Button, Card, ErrorBox, Flash, Loading, PageHeader, PasscodeField, Stat } from "@/components/ui";
+import { Bar, Button, Card, ErrorBox, Flash, Loading, PageHeader, Stat } from "@/components/ui";
 import { date, eur, LIFECYCLE_LABEL, LIFECYCLE_ORDER, num, pct } from "@/lib/format";
 import { setReferenceDate } from "./actions";
 
@@ -45,6 +45,10 @@ async function OverviewData({ searchParams }: { searchParams: PageProps<"/">["se
   const reachable = active.filter((p) => p.is_reachable);
   const revenue = active.reduce((s, p) => s + p.total_spend_eur, 0);
   const newPersonRows = links.filter((l) => l.match_method === "new_person").length;
+  // a probable_name_dog row mints its own person_id until a human confirms the merge
+  const reviewProbable = links.filter((l) => l.review_status === "needs_review" && l.match_method === "probable_name_dog").length;
+  const reviewCross = links.filter((l) => l.review_status === "needs_review" && l.match_method === "cross_check_review").length;
+  const provisional = links.filter((l) => l.match_method === "probable_name_dog" && l.review_status === "needs_review").length;
   const trig = triggerSummary(evaluateTrigger(persons, interactions, ref));
   const stages = LIFECYCLE_ORDER.map((s) => ({ s, n: active.filter((p) => p.lifecycle_stage === s).length }));
   const maxStage = Math.max(1, ...stages.map((x) => x.n));
@@ -62,15 +66,19 @@ async function OverviewData({ searchParams }: { searchParams: PageProps<"/">["se
     <>
       <Flash msg={msg} />
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-5">
-        <Stat label="Active unique persons" value={num(active.length)} hint={`from ${num(dq.raw_rows)} raw rows in 3 sources`} />
+        <Stat
+          label="Active unique persons"
+          value={num(active.length)}
+          hint={`from ${num(dq.raw_rows)} raw rows in 3 sources${provisional ? ` · includes ${provisional} provisional person (probable match awaiting review)` : ""}`}
+        />
         <Stat
           label="Raw rows resolved"
           value={`${num(links.length)} / ${num(dq.raw_rows)}`}
-          hint={`${num(newPersonRows)} new_person · ${num(dq.rows_collapsed)} duplicates · ${num(dq.persons_merged)} merged ids`}
+          hint={`${num(newPersonRows)} new_person + ${num(provisional)} provisional = ${num(newPersonRows + provisional)} person_ids · ${num(dq.rows_collapsed)} rows joined an existing person · ${num(dq.persons_merged)} merged ids`}
         />
         <Stat label="Reachable" value={num(reachable.length)} hint={`${pct(reachable.length, active.length)} of active persons`} />
         <Stat label="Total revenue" value={eur(revenue)} hint="completed services only" />
-        <Stat label="Needs review" value={num(dq.rows_in_review)} hint={<Link href="/identity#review" className="link">open the queue</Link>} />
+        <Stat label="Needs review" value={num(dq.rows_in_review)} hint={<>{reviewProbable} probable_name_dog · {reviewCross} cross_check_review · <Link href="/identity#review" className="link">open the queue</Link></>} />
       </div>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-3">
@@ -142,7 +150,6 @@ async function OverviewData({ searchParams }: { searchParams: PageProps<"/">["se
         <form action={setReferenceDate} className="mt-3 flex flex-wrap items-center gap-2">
           <input type="hidden" name="back" value="/" />
           <input type="date" name="reference_date" defaultValue={ref} className="input" />
-          <PasscodeField />
           <Button>Set date</Button>
           <Button tone="secondary" name="today" value="true">Use today</Button>
         </form>

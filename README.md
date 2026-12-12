@@ -78,7 +78,7 @@ All derived numbers use a **reference date** (default 12 Dec 2026, editable on t
 
 - `.env.local` is never committed. The secret / service role key is only read in `lib/supabase/admin.ts` (marked `server-only`).
 - Pages read with the public key, which Row Level Security limits to SELECT. Writes go through server actions.
-- Optional `ADMIN_PASSCODE`: if set, every write asks for it.
+- No login and no passcode: anyone can try every action (the data is synthetic). If you set `ADMIN_PASSCODE` in Vercel for the old version, you can delete it: it is no longer read.
 
 ## More
 

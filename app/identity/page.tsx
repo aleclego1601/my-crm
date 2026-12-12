@@ -2,10 +2,10 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { connection } from "next/server";
 import { supabase } from "@/lib/supabase/server";
-import { loadDogs, loadLinks, loadPersons, loadRaw } from "@/lib/data";
+import { loadDogs, loadInteractions, loadLinks, loadPersons, loadRaw } from "@/lib/data";
 import { RAW_COLUMNS, SOURCES, SOURCE_BY_NAME, type SourceName } from "@/lib/sources";
 import type { Dog, Link as SourceLink, Person } from "@/lib/types";
-import { Badge, Button, Card, ErrorBox, Flash, Loading, MethodBadge, PageHeader, PasscodeField, ReachBadge, ReviewBadge, Table, Td } from "@/components/ui";
+import { Badge, Button, Card, ErrorBox, Flash, Loading, MethodBadge, PageHeader, ReachBadge, ReviewBadge, Table, Td } from "@/components/ui";
 import { dateTime, eur, num, SOURCE_LABEL } from "@/lib/format";
 import { confirmLink, mergePersons, reopenLink, separateLink, undoMerge } from "../actions";
 
@@ -73,14 +73,15 @@ async function IdentityData({ searchParams }: { searchParams: PageProps<"/identi
   const sp = await searchParams;
   const source = (SOURCES.find((s) => s.name === one(sp.source))?.name ?? "source_grooming") as SourceName;
   const loaded = await (async () => {
-    const [persons, links, dogs] = await Promise.all([loadPersons(), loadLinks(), loadDogs()]);
+    const [persons, links, dogs, interactions] = await Promise.all([loadPersons(), loadLinks(), loadDogs(), loadInteractions()]);
     const raws = Object.fromEntries(await Promise.all(SOURCES.map(async (s) => [s.name, await loadRaw(s.name, s.idColumn)] as const))) as Record<SourceName, Raw[]>;
     const { data: merges, error } = await supabase().from("merge_log").select("*").order("merged_at", { ascending: false });
     if (error) throw new Error(error.message);
-    return { persons, links, dogs, raws, merges: (merges ?? []) as MergeLog[] };
+    return { persons, links, dogs, interactions, raws, merges: (merges ?? []) as MergeLog[] };
   })().catch((e: unknown) => e as Error);
   if (loaded instanceof Error) return <ErrorBox message={loaded.message} />;
-  const { persons, links, dogs, raws, merges } = loaded;
+  const { persons, links, dogs, interactions, raws, merges } = loaded;
+  const dogOfRow = new Map(interactions.map((i) => [`${i.source_name}:${i.source_row_id}`, i.dog_id] as const));
 
   const personBy = new Map(persons.map((p) => [p.person_id, p]));
   const rawOf = (l: SourceLink) => raws[l.source_name as SourceName]?.find((r) => r[SOURCE_BY_NAME[l.source_name as SourceName].idColumn] === l.source_row_id) ?? {};
@@ -119,7 +120,7 @@ async function IdentityData({ searchParams }: { searchParams: PageProps<"/identi
         {!queue.length && <p className="text-sm text-slate-500">Nothing waiting. Add a raw row with an existing phone and another name to create one.</p>}
         <div className="space-y-4">
           {queue.map((l) => (
-            <ReviewCase key={l.link_id} link={l} raw={rawOf(l)} person={personBy.get(l.person_id)} candidate={l.candidate_person_id ? personBy.get(l.candidate_person_id) : undefined} dogs={dogs} />
+            <ReviewCase key={l.link_id} link={l} raw={rawOf(l)} dogId={dogOfRow.get(`${l.source_name}:${l.source_row_id}`) ?? null} person={personBy.get(l.person_id)} candidate={l.candidate_person_id ? personBy.get(l.candidate_person_id) : undefined} dogs={dogs} />
           ))}
         </div>
         {decided.length > 0 && (
@@ -137,7 +138,6 @@ async function IdentityData({ searchParams }: { searchParams: PageProps<"/identi
                   <Td>
                     <form action={reopenLink} className="flex gap-1">
                       <input type="hidden" name="link_id" value={l.link_id} />
-                      <PasscodeField />
                       <Button tone="secondary">Undo</Button>
                     </form>
                   </Td>
@@ -153,11 +153,12 @@ async function IdentityData({ searchParams }: { searchParams: PageProps<"/identi
       <Card title={`person_source_link (${links.length})`} className="mt-6">
         <details>
           <summary className="cursor-pointer text-sm text-slate-600">Show every link</summary>
-          <Table head={["link_id", "person_id", "source_name", "source_row_id", "match_method", "review_status", "resolved_at", "note"]} dense>
+          <Table head={["link_id", "person_id", "dog_id", "source_name", "source_row_id", "match_method", "review_status", "resolved_at", "note"]} dense>
             {links.map((l) => (
               <tr key={l.link_id}>
                 <Td className="font-mono text-xs">{l.link_id}</Td>
                 <Td><Link href={`/contacts/${l.person_id}`} className="link font-mono">{l.person_id}</Link></Td>
+                <Td className="font-mono text-xs">{dogOfRow.get(`${l.source_name}:${l.source_row_id}`) ?? "—"}</Td>
                 <Td className="text-xs">{l.source_name}</Td>
                 <Td className="font-mono text-xs">{l.source_row_id}</Td>
                 <Td><MethodBadge method={l.match_method} /></Td>
@@ -179,7 +180,7 @@ async function IdentityData({ searchParams }: { searchParams: PageProps<"/identi
             </Link>
           ))}
         </div>
-        <Table head={[...RAW_COLUMNS[source], "→ person_id"]} dense>
+        <Table head={[...RAW_COLUMNS[source], "→ person_id", "→ dog_id"]} dense>
           {raws[source].map((r) => {
             const id = r[SOURCE_BY_NAME[source].idColumn]!;
             const l = linkOf.get(`${source}:${id}`);
@@ -189,6 +190,7 @@ async function IdentityData({ searchParams }: { searchParams: PageProps<"/identi
                   <Td key={c} className="whitespace-pre font-mono text-xs">{r[c] == null ? <span className="text-slate-300">∅</span> : `"${r[c]}"`}</Td>
                 ))}
                 <Td>{l ? <Link href={`/contacts/${l.person_id}`} className="link font-mono text-xs">{l.person_id}</Link> : <Badge tone="red">unlinked</Badge>}</Td>
+                <Td className="font-mono text-xs">{dogOfRow.get(`${source}:${id}`) ?? "—"}</Td>
               </tr>
             );
           })}
@@ -201,7 +203,7 @@ async function IdentityData({ searchParams }: { searchParams: PageProps<"/identi
 
 function PersonMini({ p, dogs, label }: { p?: Person; dogs: Dog[]; label: string }) {
   if (!p) return <div className="text-sm text-slate-500">{label}: —</div>;
-  const own = dogs.filter((d) => d.person_id === p.person_id && !d.merged_into_dog_id).map((d) => d.dog_name);
+  const own = dogs.filter((d) => d.person_id === p.person_id && !d.merged_into_dog_id).map((d) => `${d.dog_name} (${d.dog_id})`);
   return (
     <div className="rounded bg-slate-50 p-3 text-sm">
       <div className="text-xs font-semibold uppercase text-slate-500">{label}</div>
@@ -212,7 +214,7 @@ function PersonMini({ p, dogs, label }: { p?: Person; dogs: Dog[]; label: string
   );
 }
 
-function ReviewCase({ link: l, raw, person, candidate, dogs }: { link: SourceLink; raw: Raw; person?: Person; candidate?: Person; dogs: Dog[] }) {
+function ReviewCase({ link: l, raw, dogId, person, candidate, dogs }: { link: SourceLink; raw: Raw; dogId: string | null; person?: Person; candidate?: Person; dogs: Dog[] }) {
   const def = SOURCE_BY_NAME[l.source_name as SourceName];
   const cross = l.match_method === "cross_check_review";
   return (
@@ -227,6 +229,7 @@ function ReviewCase({ link: l, raw, person, candidate, dogs }: { link: SourceLin
         <div className="rounded border border-slate-200 p-3 font-mono text-xs">
           <div className="mb-1 font-sans text-xs font-semibold uppercase text-slate-500">Raw row as it arrived</div>
           {[def.nameColumn, "email", "phone", "dog_name", "breed"].map((c) => <div key={c}>{c}: {raw[c] ? `"${raw[c]}"` : "∅"}</div>)}
+          <div className="mt-1 text-slate-500">→ linked dog_id: {dogId ?? "—"}</div>
         </div>
         <PersonMini p={person} dogs={dogs} label={cross ? "Linked provisionally to" : "New person created for the row"} />
         {cross ? (
@@ -241,12 +244,10 @@ function ReviewCase({ link: l, raw, person, candidate, dogs }: { link: SourceLin
       <div className="mt-3 flex flex-wrap gap-2">
         <form action={confirmLink} className="flex gap-2">
           <input type="hidden" name="link_id" value={l.link_id} />
-          <PasscodeField />
           <Button>{cross ? "Confirm link" : `Confirm: merge into ${l.candidate_person_id}`}</Button>
         </form>
         <form action={separateLink} className="flex gap-2">
           <input type="hidden" name="link_id" value={l.link_id} />
-          <PasscodeField />
           <Button tone="secondary">{cross ? "Separate crossed data" : "Different people: keep apart"}</Button>
         </form>
         {!cross && l.candidate_person_id && (
@@ -297,7 +298,6 @@ function MergeTool({ persons, a, b, dogs, merges }: { persons: Person[]; a: stri
             <input type="hidden" name="survivor" value={a} />
             <input type="hidden" name="loser" value={b} />
             <input name="reason" placeholder="Reason (e.g. same customer, confirmed by phone)" className="input w-80" />
-            <PasscodeField />
             <Button>Merge {b} into {a}</Button>
           </form>
         </div>
@@ -330,7 +330,6 @@ function MergeTool({ persons, a, b, dogs, merges }: { persons: Person[]; a: stri
                 {!m.undone_at && (
                   <form action={undoMerge} className="flex gap-1">
                     <input type="hidden" name="merged_id" value={m.merged_id} />
-                    <PasscodeField />
                     <Button tone="secondary">Undo</Button>
                   </form>
                 )}

@@ -9,7 +9,7 @@ import { matchesBehaviour, unreachableReasons, type Criteria } from "@/lib/segme
 import { SOURCE_BY_NAME, type SourceName } from "@/lib/sources";
 import type { Dog, Link as SourceLink, Person } from "@/lib/types";
 import {
-  Badge, Button, Card, ErrorBox, Flash, LifecycleBadge, Loading, MethodBadge, PageHeader, PasscodeField, ReachBadge, ReviewBadge, StatusBadge, Table, Td,
+  Badge, Button, Card, ErrorBox, Flash, LifecycleBadge, Loading, MethodBadge, PageHeader, ReachBadge, ReviewBadge, StatusBadge, Table, Td,
 } from "@/components/ui";
 import { units, CHANNEL_LABEL, CONSENT_CHANNEL_LABEL, date, dateTime, eur, num, SOURCE_LABEL, TYPE_ICON } from "@/lib/format";
 import { addInteraction, setInteractionStatus, suppressPerson, updateConsent, updateDog } from "../../actions";
@@ -103,13 +103,20 @@ async function PersonDetail({ params, searchParams }: { params: PageProps<"/cont
   const inSegments = segments.filter((s) => matchesBehaviour(p, s.criteria as Criteria));
   const reasons = unreachableReasons(p);
   const back = `/contacts/${p.person_id}`;
+  const nSources = new Set(links.map((l) => l.source_name)).size;
 
   return (
     <>
-      <PageHeader title={`${p.full_name ?? "Unnamed"} · ${p.person_id}`} subtitle={`${p.district_or_city ?? "Unknown zone"} ${p.postal_code ?? ""} · seen in ${links.length} raw rows from ${new Set(links.map((l) => l.source_name)).size} sources`}>
+      <PageHeader title={`${p.full_name ?? "Unnamed"} · ${p.person_id}`} subtitle={`${p.district_or_city ?? "Unknown zone"} ${p.postal_code ?? ""} · seen in ${links.length} raw ${links.length === 1 ? "row" : "rows"} from ${nSources} ${nSources === 1 ? "source" : "sources"}`}>
         <div className="flex gap-2"><LifecycleBadge stage={p.lifecycle_stage} /><ReachBadge reachable={p.is_reachable} /></div>
       </PageHeader>
       <Flash msg={msg} />
+      {links.filter((l) => l.review_status === "needs_review").map((l) => (
+        <div key={l.link_id} className="mb-6 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
+          <strong>Needs review ({l.match_method}, raw row {l.source_row_id}):</strong> {l.review_note}{" "}
+          <Link href="/identity#review" className="link">Decide in Identity &amp; Sources</Link>
+        </div>
+      ))}
 
       <div className="grid gap-6 lg:grid-cols-3">
         <Card title="Normalised identity">
@@ -178,7 +185,6 @@ async function PersonDetail({ params, searchParams }: { params: PageProps<"/cont
               <option value="whatsapp_sms">whatsapp_sms</option>
               <option value="social_ads">social_ads</option>
             </select>
-            <PasscodeField />
             <Button tone="secondary">Record answer</Button>
           </form>
           <form action={suppressPerson} className="mt-2 flex flex-wrap items-center gap-2">
@@ -186,13 +192,11 @@ async function PersonDetail({ params, searchParams }: { params: PageProps<"/cont
             {p.suppressed_flag ? (
               <>
                 <input type="hidden" name="lift" value="true" />
-                <PasscodeField />
                 <Button tone="secondary">Lift suppression</Button>
               </>
             ) : (
               <>
                 <input name="reason" placeholder="Reason (e.g. unsubscribed)" className="input w-48" />
-                <PasscodeField />
                 <Button tone="danger">Suppress</Button>
               </>
             )}
@@ -227,7 +231,7 @@ async function PersonDetail({ params, searchParams }: { params: PageProps<"/cont
                   </label>
                 ))}
               </div>
-              <div className="mt-2 flex justify-end gap-2"><PasscodeField /><Button tone="secondary">Save notes</Button></div>
+              <div className="mt-2 flex justify-end gap-2"><Button tone="secondary">Save notes</Button></div>
             </form>
           ))}
           {!dogs.length && <p className="text-sm text-slate-500">No dog recorded yet.</p>}
@@ -255,7 +259,6 @@ async function PersonDetail({ params, searchParams }: { params: PageProps<"/cont
                   <form action={setInteractionStatus} className="flex gap-1">
                     <input type="hidden" name="interaction_id" value={i.interaction_id} />
                     <input type="hidden" name="back" value={`${back}#timeline`} />
-                    <PasscodeField />
                     <Button tone="secondary" name="status" value="completed">Complete</Button>
                     <Button tone="danger" name="status" value="cancelled">Cancel</Button>
                   </form>
@@ -281,20 +284,23 @@ async function PersonDetail({ params, searchParams }: { params: PageProps<"/cont
           <label><span className="label">channel</span>
             <select name="channel" className="input w-full"><option value="reception_tpv">reception_tpv</option><option value="phone_whatsapp">phone_whatsapp</option><option value="web_form">web_form</option></select></label>
           <label className="col-span-2"><span className="label">detail</span><input name="detail" placeholder="Full groom" className="input w-full" /></label>
-          <div className="col-span-2 flex items-end gap-2"><PasscodeField /><Button>Add</Button></div>
+          <div className="col-span-2 flex items-end gap-2"><Button>Add</Button></div>
         </form>
       </Card>
 
       <Card title="Raw source rows linked to this person" className="mt-6">
-        <Table head={["link_id", "Source row", "As it arrived (name · email · phone · dog)", "match_method", "review_status"]} dense>
+        <Table head={["link_id", "Source row", "As it arrived (name · email · phone · dog)", "→ dog_id", "→ interaction_id", "match_method", "review_status"]} dense>
           {links.map((l) => {
             const row = r.raw[l.link_id] ?? {};
             const def = SOURCE_BY_NAME[l.source_name as SourceName];
+            const ia = mine.find((i) => i.source_name === l.source_name && i.source_row_id === l.source_row_id);
             return (
               <tr key={l.link_id}>
                 <Td className="font-mono text-xs">{l.link_id}</Td>
                 <Td>{SOURCE_LABEL[l.source_name]} <span className="font-mono text-xs">{l.source_row_id}</span></Td>
                 <Td className="font-mono text-xs">{[row[def.nameColumn], row.email, row.phone, row.dog_name].map((v) => (v ? `"${v}"` : "∅")).join(" · ")}</Td>
+                <Td className="font-mono text-xs">{ia?.dog_id ? `${ia.dog_id} (${dogName.get(ia.dog_id) ?? "moved"})` : "—"}</Td>
+                <Td className="font-mono text-xs">{ia?.interaction_id ?? "—"}</Td>
                 <Td><MethodBadge method={l.match_method} /></Td>
                 <Td><ReviewBadge status={l.review_status} /></Td>
               </tr>

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { loadDogs, loadPersons } from "@/lib/data";
 import { stripAccents } from "@/lib/normalize";
-import { Badge, Button, Card, ErrorBox, Flash, LifecycleBadge, Loading, PageHeader, PasscodeField, ReachBadge, Table, Td } from "@/components/ui";
+import { Badge, Button, Card, ErrorBox, Flash, LifecycleBadge, Loading, PageHeader, ReachBadge, Table, Td } from "@/components/ui";
 import { eur, LIFECYCLE_LABEL, LIFECYCLE_ORDER, num } from "@/lib/format";
 import { addRawRecord } from "../actions";
 
@@ -35,7 +35,7 @@ async function ContactsData({ searchParams }: { searchParams: PageProps<"/contac
   const dogsBy = new Map<string, string[]>();
   for (const d of dogs) {
     if (d.merged_into_dog_id) continue;
-    dogsBy.set(d.person_id, [...(dogsBy.get(d.person_id) ?? []), d.dog_name]);
+    dogsBy.set(d.person_id, [...(dogsBy.get(d.person_id) ?? []), `${d.dog_name} (${d.dog_id})`]);
   }
   const zones = [...new Set(persons.map((p) => p.district_or_city).filter(Boolean) as string[])].sort();
   const needle = fold(q);
@@ -95,7 +95,7 @@ async function ContactsData({ searchParams }: { searchParams: PageProps<"/contac
               <Td>
                 {p.full_name ?? "—"}
                 {p.merged_into_person_id && <div className="text-xs text-slate-500">merged into {p.merged_into_person_id}</div>}
-                {p.open_reviews > 0 && <div><Badge tone="amber">in review</Badge></div>}
+                {p.open_reviews > 0 && <div><Badge tone="amber">needs_review</Badge></div>}
               </Td>
               <Td>{(dogsBy.get(p.person_id) ?? []).join(", ") || "—"}</Td>
               <Td>{p.district_or_city ?? "—"}<div className="text-xs text-slate-500">{p.postal_code}</div></Td>
@@ -156,7 +156,7 @@ function AddRawRecord() {
             {field("booking_status", "booking_status", { options: ["", "completed", "scheduled", "cancelled", "no_show"] })}
             {field("postal_code", "postal_code")}
             {consent}
-            <div className="col-span-2 flex gap-2"><PasscodeField /><Button>Store &amp; resolve</Button></div>
+            <div className="col-span-2 flex gap-2"><Button>Store &amp; resolve</Button></div>
           </form>
         </details>
         <details className="rounded border border-slate-200 p-3" open>
@@ -177,7 +177,7 @@ function AddRawRecord() {
             {field("booking_status", "booking_status", { options: ["", "completed", "scheduled", "cancelled", "no_show"] })}
             {field("postal_code", "postal_code")}
             {consent}
-            <div className="col-span-2 flex gap-2"><PasscodeField /><Button>Store &amp; resolve</Button></div>
+            <div className="col-span-2 flex gap-2"><Button>Store &amp; resolve</Button></div>
           </form>
         </details>
         <details className="rounded border border-slate-200 p-3" open>
@@ -193,7 +193,7 @@ function AddRawRecord() {
             {field("submitted_at", "submitted_at", { type: "datetime-local" })}
             {field("consent_given", "consent_given", { options: ["", "yes", "no"] })}
             {field("consent_channel", "consent_channel", { options: ["", "email", "whatsapp", "social_ads"] })}
-            <div className="col-span-2 flex gap-2"><PasscodeField /><Button>Store &amp; resolve</Button></div>
+            <div className="col-span-2 flex gap-2"><Button>Store &amp; resolve</Button></div>
           </form>
         </details>
       </div>

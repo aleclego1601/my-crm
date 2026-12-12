@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { connection } from "next/server";
 import { loadDogs, loadInteractions, loadPersons } from "@/lib/data";
-import { Button, Card, ErrorBox, Flash, Loading, PageHeader, PasscodeField, StatusBadge, Table, Td } from "@/components/ui";
+import { Button, Card, ErrorBox, Flash, Loading, PageHeader, StatusBadge, Table, Td } from "@/components/ui";
 import { CHANNEL_LABEL, dateTime, eur, SOURCE_LABEL, STATUS_LABEL, TYPE_ICON, TYPE_LABEL } from "@/lib/format";
 import { setInteractionStatus } from "../actions";
 
@@ -76,7 +76,6 @@ async function InteractionsData({ searchParams }: { searchParams: PageProps<"/in
                   <form action={setInteractionStatus} className="flex gap-1">
                     <input type="hidden" name="interaction_id" value={i.interaction_id} />
                     <input type="hidden" name="back" value={back} />
-                    <PasscodeField />
                     <Button tone="secondary" name="status" value="completed">Complete</Button>
                   </form>
                 )}

@@ -1,11 +1,11 @@
 "use server";
 /**
  * Every write the app can do. They run on the server with the SECRET key (never in the browser).
- * If ADMIN_PASSCODE is set in the environment, every form must send it.
+ * The brief asks for a CRM anyone can open and try, so there is no login and no passcode.
  */
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { checkPasscode, supabaseAdmin } from "@/lib/supabase/admin";
+import { supabaseAdmin } from "@/lib/supabase/admin";
 import { supabaseDb } from "@/lib/db-supabase";
 import { ingestRow, loadKnownPersons, referenceDate } from "@/lib/pipeline";
 import { RAW_COLUMNS, SOURCE_BY_NAME, toNormRow, type SourceName } from "@/lib/sources";
@@ -23,11 +23,6 @@ function go(path: string, msg: string): never {
   redirect(`${base}${base.includes("?") ? "&" : "?"}msg=${encodeURIComponent(msg)}${hash ? `#${hash}` : ""}`);
 }
 
-function guard(f: FormData, back: string) {
-  const denied = checkPasscode(f.get("passcode"));
-  if (denied) go(back, denied);
-}
-
 const db = () => supabaseDb(supabaseAdmin());
 
 /** "Now" as Madrid wall-clock time, stored the same way as every typed date (see lib/format.ts). */
@@ -37,7 +32,6 @@ const nowLocal = () => new Date().toLocaleString("sv-SE", { timeZone: "Europe/Ma
 export async function addInteraction(f: FormData) {
   const personId = str(f, "person_id")!;
   const back = `/contacts/${personId}#timeline`;
-  guard(f, back);
   const type = str(f, "type") as "grooming" | "daycare" | "hotel" | "lead";
   const occurred = normalizeDate(str(f, "occurred_at"));
   if (!occurred) go(back, "The service date is required.");
@@ -72,7 +66,6 @@ export async function addInteraction(f: FormData) {
 
 export async function setInteractionStatus(f: FormData) {
   const back = str(f, "back") ?? "/interactions";
-  guard(f, back);
   const status = str(f, "status");
   const id = str(f, "interaction_id");
   const { error } = await supabaseAdmin().from("interaction").update({ status }).eq("interaction_id", id);
@@ -84,7 +77,6 @@ export async function setInteractionStatus(f: FormData) {
 export async function addRawRecord(f: FormData) {
   const source = str(f, "source") as SourceName;
   const back = "/contacts#add-raw";
-  guard(f, back);
   const def = SOURCE_BY_NAME[source];
   if (!def) go(back, "Unknown source.");
   const d = db();
@@ -118,7 +110,6 @@ const decided = (status: string, extra: Record<string, unknown> = {}) => ({ revi
 /** Confirm: the row IS that person. Probable matches are merged into the candidate (the new id stays, pointing at it). */
 export async function confirmLink(f: FormData) {
   const back = "/identity#review";
-  guard(f, back);
   const l = await getLink(str(f, "link_id"));
   const sb = supabaseAdmin();
   if (l.match_method === "probable_name_dog" && l.candidate_person_id) {
@@ -134,7 +125,6 @@ export async function confirmLink(f: FormData) {
 /** Separate: the row is somebody else. Cross-checks get their own new person; probable matches stay apart. */
 export async function separateLink(f: FormData) {
   const back = "/identity#review";
-  guard(f, back);
   const l = await getLink(str(f, "link_id"));
   const sb = supabaseAdmin();
   if (l.match_method === "cross_check_review") {
@@ -157,7 +147,6 @@ export async function separateLink(f: FormData) {
 /** Undo a review decision and put the link back in the queue. */
 export async function reopenLink(f: FormData) {
   const back = "/identity#review";
-  guard(f, back);
   const l = await getLink(str(f, "link_id"));
   const sb = supabaseAdmin();
   if (l.match_method === "probable_name_dog" && l.review_status === "confirmed_match") {
@@ -178,7 +167,6 @@ export async function mergePersons(f: FormData) {
   const survivor = str(f, "survivor")?.toUpperCase();
   const loser = str(f, "loser")?.toUpperCase();
   const back = `/identity?a=${survivor ?? ""}&b=${loser ?? ""}#merge`;
-  guard(f, back);
   if (!survivor || !loser) go(back, "Choose both persons.");
   const { error } = await supabaseAdmin().rpc("merge_persons", { p_survivor: survivor, p_loser: loser, p_reason: str(f, "reason") ?? "Manual merge" });
   if (error) go(back, error.message);
@@ -187,7 +175,6 @@ export async function mergePersons(f: FormData) {
 
 export async function undoMerge(f: FormData) {
   const back = "/identity#merge";
-  guard(f, back);
   const loser = str(f, "merged_id");
   const sb = supabaseAdmin();
   const { error } = await sb.rpc("unmerge_person", { p_loser: loser });
@@ -202,7 +189,6 @@ export async function undoMerge(f: FormData) {
 export async function updateConsent(f: FormData) {
   const personId = str(f, "person_id")!;
   const back = `/contacts/${personId}#consent`;
-  guard(f, back);
   const yes = str(f, "consent_marketing") === "true";
   const channel = yes ? str(f, "consent_channel") ?? "email" : "none";
   const { error } = await supabaseAdmin().from("consent_event").insert({
@@ -216,7 +202,6 @@ export async function updateConsent(f: FormData) {
 export async function suppressPerson(f: FormData) {
   const personId = str(f, "person_id")!;
   const back = `/contacts/${personId}#consent`;
-  guard(f, back);
   const sb = supabaseAdmin();
   if (str(f, "lift") === "true") {
     const { data: p } = await sb.from("person_core").select("email_norm,phone_norm").eq("person_id", personId).single();
@@ -237,7 +222,6 @@ export async function suppressPerson(f: FormData) {
 export async function updateDog(f: FormData) {
   const personId = str(f, "person_id")!;
   const back = `/contacts/${personId}#dogs`;
-  guard(f, back);
   const patch: Record<string, string | null> = {};
   for (const k of ["breed", "size_or_age", "care_notes", "grooming_notes", "vaccine_status"]) patch[k] = str(f, k);
   const { error } = await supabaseAdmin().from("dog").update(patch).eq("dog_id", str(f, "dog_id"));
@@ -248,7 +232,6 @@ export async function updateDog(f: FormData) {
 // ------------------------------------------------------------------ settings and segments
 export async function setReferenceDate(f: FormData) {
   const back = str(f, "back") ?? "/";
-  guard(f, back);
   const v = str(f, "today") === "true" ? new Date().toISOString().slice(0, 10) : str(f, "reference_date");
   if (!v || !/^\d{4}-\d{2}-\d{2}$/.test(v)) go(back, "Pick a valid date.");
   const { error } = await supabaseAdmin().from("crm_settings").update({ reference_date: v }).eq("id", 1);
@@ -258,7 +241,6 @@ export async function setReferenceDate(f: FormData) {
 
 export async function saveSegment(f: FormData) {
   const back = "/segments#builder";
-  guard(f, back);
   const name = str(f, "name");
   if (!name) go(back, "Give the segment a name.");
   const criteria = criteriaFromForm(f);
@@ -270,7 +252,6 @@ export async function saveSegment(f: FormData) {
 
 export async function deleteSegment(f: FormData) {
   const back = "/segments";
-  guard(f, back);
   const { error } = await supabaseAdmin().from("segment").delete().eq("segment_id", Number(str(f, "segment_id"))).eq("is_preset", false);
   if (error) go(back, error.message);
   go(back, "Custom segment deleted (the three brief segments cannot be deleted).");
