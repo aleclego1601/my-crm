@@ -55,20 +55,33 @@ export function stripAccents(s: string): string {
  * Returns null when the field does not contain a name
  * (e.g. a phone number typed into the name field).
  */
+const TITLES = /^(sr|sra|srta|dr|dra|d|dna|don|dona|mr|mrs|ms)\.?\s+/;
+
 export function normalizeName(raw: string | null | undefined): string | null {
   if (raw == null) return null;
-  const v = stripAccents(raw).trim().replace(/\s+/g, " ").toLowerCase();
+  let v = stripAccents(raw).trim().replace(/\s+/g, " ").toLowerCase();
+  // drop courtesy titles: "Sra. Lucía Romero" -> "lucia romero"
+  while (TITLES.test(v)) v = v.replace(TITLES, "");
   if (v === "") return null;
   if (/\d/.test(v)) return null; // digits in a name = wrong field
   if (!/^[a-z' -]+$/.test(v)) return null;
   return v;
 }
 
-/** Name for DISPLAY: keeps accents, fixes casing and spacing. */
+/** Dog name for comparison: same rules as a person's name, without titles. */
+export function normalizeDogName(raw: string | null | undefined): string | null {
+  if (raw == null) return null;
+  const v = stripAccents(raw).trim().replace(/\s+/g, " ").toLowerCase();
+  if (v === "" || /\d/.test(v) || !/^[a-z' -]+$/.test(v)) return null;
+  return v;
+}
+
+/** Name for DISPLAY: keeps accents, drops titles, fixes casing and spacing. */
 export function displayName(raw: string | null | undefined): string | null {
   if (normalizeName(raw) == null) return null;
   return raw!
     .trim()
+    .replace(/^((sr|sra|srta|dr|dra|don|doña|dña)\.?\s+)+/i, "")
     .replace(/\s+/g, " ")
     .toLowerCase()
     .split(" ")
@@ -95,7 +108,7 @@ function isValidDate(y: number, m: number, d: number): boolean {
 export function normalizeDate(raw: string | null | undefined): string | null {
   if (raw == null) return null;
   const v = raw.trim();
-  let m = v.match(/^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2}))?$/);
+  let m = v.match(/^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2})(?::\d{2}(?:\.\d+)?Z?)?)?$/);
   if (m) {
     const [y, mo, d] = [Number(m[1]), Number(m[2]), Number(m[3])];
     if (!isValidDate(y, mo, d)) return null;
@@ -104,11 +117,14 @@ export function normalizeDate(raw: string | null | undefined): string | null {
     if (hh > 23 || mm > 59) return null;
     return new Date(Date.UTC(y, mo - 1, d, hh, mm)).toISOString();
   }
-  m = v.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+  m = v.match(/^(\d{2})\/(\d{2})\/(\d{4})(?: (\d{2}):(\d{2}))?$/);
   if (m) {
     const [d, mo, y] = [Number(m[1]), Number(m[2]), Number(m[3])];
     if (!isValidDate(y, mo, d)) return null;
-    return new Date(Date.UTC(y, mo - 1, d, 12, 0)).toISOString();
+    const hh = m[4] ? Number(m[4]) : 12;
+    const mm = m[5] ? Number(m[5]) : 0;
+    if (hh > 23 || mm > 59) return null;
+    return new Date(Date.UTC(y, mo - 1, d, hh, mm)).toISOString();
   }
   return null;
 }

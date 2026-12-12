@@ -1,17 +1,16 @@
 {
-  "name": "my-crm",
+  "name": "barkwell-crm",
   "version": "0.1.0",
   "private": true,
   "scripts": {
-  "dev": "next dev",
-  "build": "next build",
-  "start": "next start",
-  "lint": "eslint",
-  "generate": "tsx scripts/generate-data.ts",
-  "ingest": "tsx --env-file=.env.local scripts/ingest.ts",
-  "evaluate": "tsx scripts/evaluate.ts",
-  "test": "tsx --test tests/*.test.ts"
-},
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "generate": "tsx scripts/generate-data.ts",
+    "ingest": "tsx --env-file=.env.local scripts/ingest.ts",
+    "test": "tsx --test tests/*.test.ts"
+  },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.0",
     "csv-parse": "^7.0.3",

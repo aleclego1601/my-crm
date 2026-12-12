@@ -1,41 +1,22 @@
 # Activation plan
 
-Both segments are saved in the `segment` table as criteria (JSON) and run live on the **Segments** page.
-Consent is enforced in the `audience_email` / `audience_sms` views, so it is not a criterion anyone can untick.
+## Segments (rules, counted live; is_reachable is always required)
 
-## Segment 1 · Cross-sell: “Groomed with us, never seen by our vets”
+| Segment | Rule | Why | Action | Channel |
+|---|---|---|---|---|
+| Champions | grooming_count > 3 AND daycare_hotel_count ≥ 1 AND recency_days ≤ 180 | Use two services and came recently: the most valuable families | Priority booking / early access to Christmas and summer hotel dates. **No discount** (they already pay full price) | Their consented channel |
+| Loyals | grooming_count > 2 AND daycare_hotel_count = 0 AND recency_days ≤ 180 | Trust us with grooming but never tried daycare or hotel | Service expansion: a first daycare day or hotel night offer | Their consented channel |
+| At Risk | total_visits = 1 AND recency_days > 270 AND has_future_booking = false | One visit, then nothing for 9 months | Reactivation message after the one-off visit | Their consented channel |
 
-- **Data condition:** lifecycle new customer or repeat · has used grooming · has never used the vet · email consent + usable email.
-- **Why:** “Care + vet” and “Full-service” families have the highest lifetime value; this audience is one step away.
-- **Play:** first check-up offer, bookable on the same day as the dog's next grooming.
-- **Success:** share with a vet visit within 90 days, vs. a 10% hold-out (contact_id ending in 0).
+On the synthetic data: Champions 2 reachable of 3 (Carmen has no consent), Loyals 2 of 3 (Sergio unsubscribed), At Risk 2 of 2.
 
-## Segment 2 · Reactivation: “No visit in 9 months”
+## Journey trigger: post first stay or daycare with no second booking (day 21)
 
-- **Data condition:** no interaction of any kind in the last 270 days · email consent + usable email.
-- **Play:** two emails maximum, personalised with the dog's name. **Stop rule:** anyone who ignores both is suppressed for 6 months.
-- **Success:** any paid visit within 60 days, vs. hold-out.
+- **Event:** a daycare or hotel interaction becomes `completed` and it is the person's first one.
+- **Entry (day 21 after check-out):** is_reachable, exactly 1 completed daycare/hotel stay, no second booking made, has_future_booking = false.
+- **Excluded:** not reachable (no consent, suppressed, no valid address for the channel), merged person_ids, anyone who booked again before day 21.
+- **Control:** 20 % held out (person_id number divisible by 5: deterministic, nobody changes group), 80 % activated.
+- **Message:** "How did {dog} enjoy their first stay? Book the next one" in the consented channel.
+- **Success:** second-booking rate within 30 days of entry, activated vs control. The difference is the lift.
 
-## Journey trigger · Second-visit onboarding
-
-| | |
-|---|---|
-| **Event that starts it** | A contact's first paid interaction (grooming, boarding, daycare, vet or shop) |
-| **Who enters** | 30 days after that first visit, if there is no second paid visit yet, with email consent and a usable email |
-| **Who is excluded** | No email consent (view) · anyone who books a second visit (exits immediately) · merged identifiers · shelter applicants who never paid (adoption journey instead) · anyone who already went through it |
-| **Control group** | 10% hold-out, deterministic: `contact_id % 10 = 0`. They receive nothing |
-| **Messages** | Day 30: “How was {dog}'s first visit?” + booking link · Day 45: a service the family has not tried · stop at day 60 |
-| **How we know it worked** | Second paid visit within 60 days of entry: treatment rate minus control rate. If the difference is not positive, the journey is switched off |
-
-## Other plays available as live segments
-
-- **Vaccination due in the next 30 days** (SMS): reminder timed to the dog's real due date.
-- **Adoption applicants who never bought** (email): new-adopter welcome pack, the one place a discount is justified.
-- **VIP top 10% by value**: priority booking at Christmas and summer, no discount.
-- **Re-permission**: email consent older than 24 months and never confirmed.
-
-## Export
-
-`/api/segments/export` produces a CSV with **contact_id, first_name and the channel address only**. No surname,
-city, spend, dog or health data leaves the CRM: the campaign does not need them, and every extra field exported is
-risk without benefit. The CSV row count equals the on-screen count because both run the same rule on the same view.
+On the synthetic data (reference date 12 Dec 2026): 4 entered (3 activated, 1 control), 1 waiting, 2 excluded (Hugo booked again, Laura no consent). Activated 2/2 converted, control 0/1. With so few people this only proves the mechanics; a real test needs a few hundred entrants per group before reading the difference.

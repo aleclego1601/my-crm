@@ -1,0 +1,30 @@
+raw_grooming_id,client_name,phone,email,dog_name,breed,service_detail,requested_at,appointment_at,amount_eur,channel,booking_status,postal_code,marketing_consent,consent_channel
+G-0001,Sra. Lucía Romero,612 345 101,lucia.romero@example.com,Bruno,Golden Retriever,Full groom,2026-01-10 21:05,2026-01-16 10:00,55,Reception,,28009,yes,email
+G-0002,LUCIA ROMERO,+34 612-345-101, Lucia.Romero@EXAMPLE.com ,Bruno,Golden Retriever,Bath & brush,2026-04-10 10:12,2026-04-16 11:30,40,web,,28009,,
+G-0003,Lucia  Romero,,lucia.romero@example.com,Nala,Cocker Spaniel,Full groom + nail trim,19/06/2026 10:12,25/06/2026 16:15,48,Reception,,28009,,
+G-0004,Sra. Lucía Romero,612 345 101,lucia.romero@example.com,Bruno,Golden Retriever,Full groom,2026-10-07 10:12,2026-10-13 09:30,55,Reception,,28009,yes,email
+G-0005,LUCIA ROMERO,+34 612-345-101, Lucia.Romero@EXAMPLE.com ,Nala,Cocker Spaniel,Bath & brush,2026-11-22 23:41,2026-11-28 12:00,35,web,,28009,,
+G-0006,Sra. Lucía Romero,612 345 101,lucia.romero@example.com,Bruno,Golden Retriever,Christmas full groom,2026-11-30 10:12,2026-12-20 10:30,55,Reception,scheduled,28009,yes,email
+G-0007,Javier Moreno,0034 622 111 202,javi.moreno@example.com,Rocky,Border Collie,Bath & brush,2026-02-09 10:12,2026-02-15 17:00,45,WhatsApp,,28010,yes,whatsapp
+G-0008,javier moreno,622111202,,Rocky,Border Collie,Bath & brush,2026-07-09 22:47,2026-07-15 18:30,45,WhatsApp,,28010,,
+G-0009,javier moreno,622111202,,Rocky,Border Collie,Bath & brush,2026-10-22 10:12,2026-10-28 17:30,45,phone,,28010,,
+G-0010,Javier Moreno,0034 622 111 202,javi.moreno@example.com,Rocky,Border Collie,Full groom + deshedding,2026-11-16 10:12,2026-11-22 09:00,60,Reception,,28010,yes,whatsapp
+G-0011,Ana Moreno,622-111-202,,Kira,Pomeranian,Puppy bath,2026-11-03 08:02,2026-11-09 13:00,30,WhatsApp,,28010,,
+G-0012,Carmen Ruiz,633 400 303,carmen.ruiz@example.com,Toby,Shih Tzu,Full groom,2026-03-01 10:12,2026-03-07 10:45,50,Reception,,28006,no,
+G-0013,Carmen Ruiz,633 400 303,carmen.ruiz@example.com,Toby,Shih Tzu,Full groom,2026-05-20 10:12,2026-05-26 11:00,50,Reception,,28006,no,
+G-0014,Carmen Ruiz,633 400 303,carmen.ruiz@example.com,Toby,Shih Tzu,Full groom,2026-08-28 10:12,2026-09-03 10:15,50,Reception,,28006,no,
+G-0015,Carmen Ruiz,633 400 303,carmen.ruiz@example.com,Toby,Shih Tzu,Bath & brush,2026-11-06 10:12,2026-11-12 12:30,35,Reception,,28006,no,
+G-0016,Pablo Herrero,644 500 404,PABLO.HERRERO@example.com,Luna,West Highland Terrier,Bath & brush,2026-06-29 10:12,2026-07-05 09:15,42,Reception,,28015,yes,email
+G-0017,Pablo Herrero,644 500 404,pablo.herrero@example.com,Luna,Westie,Bath & brush,2026-08-18 10:12,2026-08-24 09:45,42,web,,28015,yes,email
+G-0018,Pablo Herrero,644 500 404,PABLO.HERRERO@example.com,Luna,West Highland Terrier,Bath & brush,12/10/2026 10:12,18/10/2026 16:00,42,Reception,,28015,yes,email
+G-0019,Pablo Herrero,644 500 404,PABLO.HERRERO@example.com,Luna,West Highland Terrier,Bath & brush,2026-11-27 10:12,2026-12-03 10:30,42,Reception,,28015,yes,email
+G-0020,Pablo Herrero,644 500 404,PABLO.HERRERO@example.com,Luna,West Highland Terrier,Bath & brush,2026-11-11 10:12,2026-11-17 11:00,42,Reception,no_show,28015,yes,email
+G-0021,Elena Navarro,655 600 505,elena.navarro@example.com,Coco,Toy Poodle,Full groom,2026-07-19 10:12,2026-07-25 15:30,48,web,,28036,yes,instagram
+G-0022,Elena Navarro,655 600 505,elena.navarro@example.com,Coco,Toy Poodle,Full groom,2026-09-07 10:12,2026-09-13 15:30,48,web,,28036,yes,instagram
+G-0023,Elena Navarro,655 600 505,elena.navarro@example.com,Coco,Toy Poodle,Full groom,2026-11-01 00:15,2026-11-07 16:45,48,web,,28036,yes,instagram
+G-0024,Elena Navarro,655 600 505,elena.navarro@example.com,Coco,Toy Poodle,Full groom,2026-12-21 10:12,2026-12-27 15:30,48,web,cancelled,28036,yes,instagram
+G-0025,Sergio Castillo,666 700 606,sergio.castillo@example.com,Thor,Miniature Schnauzer,Bath & brush,2026-06-19 10:12,2026-06-25 12:00,44,Reception,,28020,yes,email
+G-0026,Sergio Castillo,666 700 606,sergio.castillo@example.com,Thor,Miniature Schnauzer,Bath & brush,2026-08-28 10:12,2026-09-03 12:00,44,Reception,,28020,yes,email
+G-0027,Sergio Castillo,666 700 606,sergio.castillo@example.com,Thor,Miniature Schnauzer,Bath & brush,2026-10-27 10:12,2026-11-02 12:15,44,Reception,,28020,yes,email
+G-0028,Marta Gil,677 800 707,marta.gil@example.com,Lola,French Bulldog,Bath & brush,2026-02-09 10:12,2026-02-15 18:00,35,Reception,,28043,yes,email
+G-0029,Sofía Marín,644 040 912,sofia.marin@example.com,Nala,Border Collie,Bath & brush,2026-11-02 09:05,2026-11-13 10:00,45,web,,28007,yes,email

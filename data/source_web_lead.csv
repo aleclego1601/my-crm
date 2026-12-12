@@ -1,0 +1,3 @@
+raw_lead_id,contact_name,phone,email,dog_name,interest_service,postal_code,submitted_at,consent_given,consent_channel
+W-0001,Marta Gil,699 123 707,marta.gil.home@example.com,Lola,hotel,28043,2026-11-24 21:34,yes,email
+W-0002,Tomás Rey,6123,tomas.rey@example.com,Chispa,daycare,28108,2026-12-07 11:58,yes,email

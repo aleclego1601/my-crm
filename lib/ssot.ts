@@ -1,0 +1,3 @@
+/** The single-source-of-truth statement (also in README.md). */
+export const SSOT_PARAGRAPH =
+  "A dog daycare, grooming salon and dog hotel needs a single source of truth because the same family books one-off baths, single daycare days and multi-night stays through different channels (reception/POS, the web form or WhatsApp/bookings), typing their name or phone number differently each time. Without it, the business believes it has more customers than it really has, cannot see which grooming customers have never tried the hotel or daycare, sends communications without being clear about consent or the valid channel, and loses key context about the dog (such as vaccines, allergies, reactivity or grooming preferences) when the dog changes service or staff member.";

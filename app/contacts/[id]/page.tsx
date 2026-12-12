@@ -1,239 +1,307 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { notFound, unstable_rethrow } from "next/navigation";
+import { notFound } from "next/navigation";
+import { connection } from "next/server";
 import { supabase } from "@/lib/supabase/server";
-import { Badge, Card, ConsentBadge, ErrorBox, LifecycleBadge, Loading, Table, Td } from "@/components/ui";
-import { date, eur, num, METHOD_LABEL, SOURCE_LABEL, WEEKDAYS } from "@/lib/format";
-import { SOURCES } from "@/lib/sources";
+import { loadInteractions, loadPersons, loadReferenceDate, loadSegments } from "@/lib/data";
+import { evaluateTrigger } from "@/lib/trigger";
+import { matchesBehaviour, unreachableReasons, type Criteria } from "@/lib/segments";
+import { SOURCE_BY_NAME, type SourceName } from "@/lib/sources";
+import type { Dog, Link as SourceLink, Person } from "@/lib/types";
+import {
+  Badge, Button, Card, ErrorBox, Flash, LifecycleBadge, Loading, MethodBadge, PageHeader, PasscodeField, ReachBadge, ReviewBadge, StatusBadge, Table, Td,
+} from "@/components/ui";
+import { units, CHANNEL_LABEL, CONSENT_CHANNEL_LABEL, date, dateTime, eur, num, SOURCE_LABEL, TYPE_ICON } from "@/lib/format";
+import { addInteraction, setInteractionStatus, suppressPerson, updateConsent, updateDog } from "../../actions";
 
-export default function ContactPage(props: PageProps<"/contacts/[id]">) {
+export default function PersonPage(props: PageProps<"/contacts/[id]">) {
   return (
     <Suspense fallback={<Loading />}>
-      <ContactDetail params={props.params} />
+      <PersonDetail params={props.params} searchParams={props.searchParams} />
     </Suspense>
   );
 }
 
-// the identity columns of each source, shown exactly as they arrived
-const RAW_IDENTITY_COLUMNS: Record<string, string[]> = {
-  bookings: ["owner_name", "email", "phone", "city"],
-  vet: ["owner_full_name", "mobile", "city", "microchip"],
-  shop: ["customer_email"],
-  adoptions: ["applicant_name", "email", "phone", "city"],
+type Loaded = {
+  person: Person;
+  persons: Person[];
+  dogs: Dog[];
+  links: SourceLink[];
+  raw: Record<string, Record<string, string | null>>;
+  consents: { consent_marketing: boolean; consent_channel: string; captured_at: string; source_name: string }[];
+  merges: { survivor_id: string; merged_id: string; reason: string; merged_at: string; undone_at: string | null }[];
+  interactions: Awaited<ReturnType<typeof loadInteractions>>;
+  segments: Awaited<ReturnType<typeof loadSegments>>;
+  ref: string;
 };
 
-const TYPE_ICON: Record<string, string> = {
-  boarding: "🏨", grooming: "✂️", daycare: "🎾", vet_visit: "🩺", shop_purchase: "🛍️", adoption_application: "🏠",
-};
-
-async function ContactDetail({ params }: { params: PageProps<"/contacts/[id]">["params"] }) {
-  const { id: idParam } = await params;
-  const id = Number(idParam);
-  if (!Number.isInteger(id) || id <= 0) notFound();
-
-  const r = await loadContact(id).catch((e: unknown) => e as Error);
-  if (r instanceof Error) {
-    unstable_rethrow(r);
-    return <ErrorBox message={r.message} />;
+async function load(id: string): Promise<Loaded | null> {
+  const sb = supabase();
+  const [persons, allInteractions, segments, ref] = await Promise.all([loadPersons(), loadInteractions(), loadSegments(), loadReferenceDate()]);
+  const person = persons.find((p) => p.person_id === id);
+  if (!person) return null;
+  const [dogs, links, consents, merges] = await Promise.all([
+    sb.from("dog").select("*").eq("person_id", id).is("merged_into_dog_id", null).order("dog_id"),
+    sb.from("person_source_link").select("*").eq("person_id", id).order("link_id"),
+    sb.from("consent_event").select("consent_marketing,consent_channel,captured_at,source_name").eq("person_id", id).order("captured_at", { ascending: false }),
+    sb.from("merge_log").select("*").or(`survivor_id.eq.${id},merged_id.eq.${id}`).order("merged_at", { ascending: false }),
+  ]);
+  for (const r of [dogs, links, consents, merges]) if (r.error) throw new Error(r.error.message);
+  const raw: Loaded["raw"] = {};
+  for (const l of (links.data ?? []) as SourceLink[]) {
+    const def = SOURCE_BY_NAME[l.source_name as SourceName];
+    const { data } = await sb.from(l.source_name).select("*").eq(def.idColumn, l.source_row_id).single();
+    if (data) raw[l.link_id] = data as Record<string, string | null>;
   }
-  if (r.kind === "merged") {
-    const { contact, survivor, log } = r;
+  return {
+    person, persons, ref, segments,
+    dogs: (dogs.data ?? []) as Dog[],
+    links: (links.data ?? []) as SourceLink[],
+    raw,
+    consents: (consents.data ?? []) as Loaded["consents"],
+    merges: (merges.data ?? []) as Loaded["merges"],
+    interactions: allInteractions,
+  };
+}
+
+async function PersonDetail({ params, searchParams }: { params: PageProps<"/contacts/[id]">["params"]; searchParams: PageProps<"/contacts/[id]">["searchParams"] }) {
+  await connection();
+  const { id: raw } = await params;
+  const { msg } = await searchParams;
+  const id = decodeURIComponent(raw).toUpperCase();
+  const r = await load(id).catch((e: unknown) => e as Error);
+  if (r instanceof Error) return <ErrorBox message={r.message} />;
+  if (!r) notFound();
+  const { person: p, dogs, links, consents, merges, interactions, segments, ref, persons } = r;
+
+  if (p.merged_into_person_id) {
+    // follow the chain to the active survivor
+    let target = p.merged_into_person_id;
+    for (let i = 0; i < 10; i++) {
+      const next = persons.find((x) => x.person_id === target)?.merged_into_person_id;
+      if (!next) break;
+      target = next;
+    }
     return (
-      <Card title={`Contact #${id} is a merged identifier`}>
-        <p className="text-sm text-slate-700">
-          This identifier was merged into{" "}
-          <Link href={`/contacts/${survivor}`} className="font-semibold text-amber-700 underline">contact #{survivor}</Link>{" "}
-          on {date(contact.merged_at)}. It is kept, pointing at the survivor, so anything that still references #{id} keeps working.
-        </p>
-        {log?.[0] && <p className="mt-2 text-sm text-slate-600">Reason: {log[0].reason} (pass {log[0].match_pass ?? "manual"}).</p>}
-      </Card>
+      <>
+        <PageHeader title={`${p.person_id} · ${p.full_name ?? "Unnamed"}`} subtitle="Merged identifier" />
+        <Flash msg={msg} />
+        <Card>
+          <p className="text-sm text-slate-700">
+            {p.person_id} was merged into <Link href={`/contacts/${target}`} className="link">{target}</Link>. It is not deleted: it keeps
+            merged_into_person_id = {p.merged_into_person_id}, so any old reference still resolves to the right person. Its rows, dogs and consent now live on {target}.
+          </p>
+          {merges[0] && <p className="mt-2 text-sm text-slate-500">Reason: {merges[0].reason} ({dateTime(merges[0].merged_at)}). Undo it from <Link href="/identity#merge" className="link">Identity &amp; Sources</Link>.</p>}
+        </Card>
+      </>
     );
   }
-  const { contact, p, interactions, links, rawByKey, consents, dogs, merges, reviews } = r;
-  const name = [contact.first_name, contact.last_name].filter(Boolean).join(" ") || "No name captured";
+
+  const mine = interactions.filter((i) => i.person_id === p.person_id).sort((a, b) => b.occurred_at.localeCompare(a.occurred_at));
+  const dogName = new Map(dogs.map((d) => [d.dog_id, d.dog_name]));
+  const trig = evaluateTrigger([p], mine, ref)[0];
+  const inSegments = segments.filter((s) => matchesBehaviour(p, s.criteria as Criteria));
+  const reasons = unreachableReasons(p);
+  const back = `/contacts/${p.person_id}`;
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-start justify-between gap-4 border-b border-slate-200 pb-4">
-        <div>
-          <Link href="/contacts" className="text-sm text-slate-500 hover:underline">← Contacts</Link>
-          <h1 className="mt-1 text-2xl font-semibold text-slate-900">{name}</h1>
-          <div className="mt-1 flex flex-wrap items-center gap-2 text-sm text-slate-600">
-            <span className="font-mono">CRM id #{contact.contact_id}</span>
-            <LifecycleBadge stage={p?.lifecycle_stage ?? null} />
-            {p?.value_cluster && <Badge tone="blue">{p.value_cluster}</Badge>}
-            {p?.service_persona && <Badge>{p.service_persona}</Badge>}
-            {p?.is_adopter && <Badge tone="violet">Adopted from our shelter</Badge>}
-            {links.some((l) => l.flagged) && <Badge tone="amber">Flagged identity</Badge>}
-          </div>
-        </div>
-        <div className="flex gap-2">
-          <ConsentBadge channel="email" status={p?.consent_email ?? null} reachable={contact.email_norm != null} />
-          <ConsentBadge channel="sms" status={p?.consent_sms ?? null} reachable={contact.phone_norm != null} />
-        </div>
-      </div>
+    <>
+      <PageHeader title={`${p.full_name ?? "Unnamed"} · ${p.person_id}`} subtitle={`${p.district_or_city ?? "Unknown zone"} ${p.postal_code ?? ""} · seen in ${links.length} raw rows from ${new Set(links.map((l) => l.source_name)).size} sources`}>
+        <div className="flex gap-2"><LifecycleBadge stage={p.lifecycle_stage} /><ReachBadge reachable={p.is_reachable} /></div>
+      </PageHeader>
+      <Flash msg={msg} />
 
       <div className="grid gap-6 lg:grid-cols-3">
-        <Card title="Golden record">
-          <dl className="grid grid-cols-3 gap-y-2 text-sm">
-            <dt className="text-slate-500">Email</dt><dd className="col-span-2 break-all">{contact.email_norm ?? "—"}</dd>
-            <dt className="text-slate-500">Phone</dt><dd className="col-span-2">{contact.phone_norm ?? "—"}</dd>
-            <dt className="text-slate-500">City</dt><dd className="col-span-2">{contact.city ?? "—"}</dd>
-            <dt className="text-slate-500">First seen</dt><dd className="col-span-2">{date(p?.first_seen_at)} via {SOURCE_LABEL[p?.acquisition_source] ?? "—"}</dd>
-            <dt className="text-slate-500">Created</dt><dd className="col-span-2">{date(contact.created_at)}</dd>
-          </dl>
-          <p className="mt-3 text-xs text-slate-500">Values are normalised. What each source actually typed is in the table below.</p>
-        </Card>
-        <Card title="Derived attributes (computed, never typed)">
-          <dl className="grid grid-cols-2 gap-y-2 text-sm">
-            <dt className="text-slate-500">Days since last visit</dt><dd className="tabular-nums">{num(p?.days_since_last_interaction)}</dd>
-            <dt className="text-slate-500">Paid visits (all time)</dt><dd className="tabular-nums">{num(p?.paid_count)}</dd>
-            <dt className="text-slate-500">Paid visits (12 m)</dt><dd className="tabular-nums">{num(p?.frequency_12m)}</dd>
-            <dt className="text-slate-500">Lifetime value</dt><dd className="tabular-nums">{eur(p?.total_value_eur)}</dd>
-            <dt className="text-slate-500">Value, last 12 m</dt><dd className="tabular-nums">{eur(p?.value_12m_eur)}</dd>
-            <dt className="text-slate-500">RFM score</dt><dd className="tabular-nums">{p?.r_score ? `R${p.r_score} F${p.f_score} M${p.m_score}` : "—"}</dd>
-            <dt className="text-slate-500">Value decile</dt><dd>{p?.value_decile ? `${p.value_decile} of 10` : "—"}</dd>
-            <dt className="text-slate-500">Usual grooming day</dt><dd>{p?.grooming_weekday ? WEEKDAYS[Number(p.grooming_weekday)] : "—"}</dd>
-            <dt className="text-slate-500">Next vaccination due</dt><dd>{date(p?.next_vet_due)}</dd>
+        <Card title="Normalised identity">
+          <dl className="grid grid-cols-[auto,1fr] gap-x-4 gap-y-1 text-sm">
+            <dt className="text-slate-500">person_id</dt><dd className="font-mono">{p.person_id}</dd>
+            <dt className="text-slate-500">full_name</dt><dd>{p.full_name ?? "—"}</dd>
+            <dt className="text-slate-500">name_norm</dt><dd className="font-mono">{p.name_norm ?? "—"}</dd>
+            <dt className="text-slate-500">email_norm</dt><dd className="font-mono break-all">{p.email_norm ?? "—"}</dd>
+            <dt className="text-slate-500">phone_norm</dt><dd className="font-mono">{p.phone_norm ?? "—"}</dd>
+            <dt className="text-slate-500">postal_code</dt><dd>{p.postal_code ?? "—"}</dd>
+            <dt className="text-slate-500">district_or_city</dt><dd>{p.district_or_city ?? "—"}</dd>
+            <dt className="text-slate-500">merged ids</dt>
+            <dd>{merges.filter((m) => m.survivor_id === p.person_id && !m.undone_at).map((m) => <Link key={m.merged_id} href={`/contacts/${m.merged_id}`} className="link mr-2">{m.merged_id}</Link>)}{!merges.some((m) => m.survivor_id === p.person_id && !m.undone_at) && "—"}</dd>
           </dl>
         </Card>
-        <Card title="Dogs">
-          {dogs.length === 0 && <p className="text-sm text-slate-500">No dog recorded yet.</p>}
-          <ul className="space-y-2 text-sm">
-            {dogs.map((d) => (
-              <li key={d.dog_name} className="flex justify-between gap-2">
-                <span>🐶 <strong>{d.dog_name}</strong> <span className="text-slate-500">{d.breed ?? ""}</span></span>
-                <span className="text-xs text-slate-500">{d.visits} visits{d.microchip ? ` · chip …${String(d.microchip).slice(-4)}` : ""}</span>
-              </li>
+
+        <Card title="Derived attributes">
+          <dl className="grid grid-cols-2 gap-3 text-sm">
+            {[
+              ["grooming_count", p.grooming_count],
+              ["daycare_hotel_count", p.daycare_hotel_count],
+              ["total_visits", p.total_visits],
+              ["total_spend_eur", eur(p.total_spend_eur)],
+              ["recency_days", p.recency_days == null ? "—" : num(p.recency_days)],
+              ["has_future_booking", p.has_future_booking ? "true" : "false"],
+            ].map(([k, v]) => (
+              <div key={String(k)} className="rounded bg-slate-50 p-2">
+                <dt className="font-mono text-xs text-slate-500">{k}</dt>
+                <dd className="text-lg font-semibold tabular-nums">{v}</dd>
+              </div>
             ))}
-          </ul>
-          <div className="mt-4 border-t border-slate-100 pt-3">
-            <h3 className="mb-2 text-xs font-semibold uppercase text-slate-500">Consent history</h3>
-            <ul className="space-y-1 text-xs">
-              {consents.map((c) => (
-                <li key={c.consent_id}>
-                  {date(c.captured_at)} · {c.channel.toUpperCase()} <strong className={c.status === "granted" ? "text-emerald-700" : "text-rose-700"}>{c.status}</strong> via {SOURCE_LABEL[c.source_name]}
-                  {c.confirmed_at ? " · confirmed" : ""}
-                </li>
-              ))}
-              {consents.length === 0 && <li className="text-slate-500">Never asked. Not reachable for marketing.</li>}
-            </ul>
+          </dl>
+          <p className="mt-2 text-xs text-slate-500">Computed from completed interactions (leads are not visits). Recency to the reference date {date(ref)}.</p>
+          <div className="mt-3 text-sm">
+            <span className="text-slate-500">Segment rules matched: </span>
+            {inSegments.length ? inSegments.map((s) => <Badge key={s.segment_id} tone={p.is_reachable ? "green" : "slate"}>{s.name}{p.is_reachable ? "" : " (excluded)"}</Badge>) : "none"}
           </div>
+          {trig && (
+            <div className="mt-2 text-sm">
+              <span className="text-slate-500">Journey trigger: </span>
+              <Badge tone={trig.state === "entered" ? "green" : trig.state === "waiting" ? "blue" : "red"}>{trig.state}{trig.group ? ` · ${trig.group}` : ""}</Badge>
+              {trig.reasons.length > 0 && <span className="ml-1 text-xs text-slate-500">{trig.reasons.join("; ")}</span>}
+            </div>
+          )}
+        </Card>
+
+        <Card title="Consent & reachability">
+          <div id="consent" />
+          <dl className="grid grid-cols-[auto,1fr] gap-x-4 gap-y-1 text-sm">
+            <dt className="text-slate-500">consent_marketing</dt><dd>{String(p.consent_marketing)}</dd>
+            <dt className="text-slate-500">consent_channel</dt><dd>{CONSENT_CHANNEL_LABEL[p.consent_channel]}</dd>
+            <dt className="text-slate-500">consent_updated_at</dt><dd>{dateTime(p.consent_updated_at)}</dd>
+            <dt className="text-slate-500">suppressed_flag</dt><dd>{String(p.suppressed_flag)}</dd>
+            <dt className="text-slate-500">suppression_reason</dt><dd>{p.suppression_reason ?? "—"}</dd>
+            <dt className="text-slate-500">is_reachable</dt><dd><ReachBadge reachable={p.is_reachable} /></dd>
+          </dl>
+          {reasons.length > 0 && <p className="mt-2 text-xs text-rose-700">Why not: {reasons.join("; ")}.</p>}
+          <form action={updateConsent} className="mt-3 flex flex-wrap items-center gap-2">
+            <input type="hidden" name="person_id" value={p.person_id} />
+            <select name="consent_marketing" className="input" defaultValue={String(p.consent_marketing)}>
+              <option value="true">Consent: yes</option>
+              <option value="false">Consent: no</option>
+            </select>
+            <select name="consent_channel" className="input" defaultValue={p.consent_channel === "none" ? "email" : p.consent_channel}>
+              <option value="email">email</option>
+              <option value="whatsapp_sms">whatsapp_sms</option>
+              <option value="social_ads">social_ads</option>
+            </select>
+            <PasscodeField />
+            <Button tone="secondary">Record answer</Button>
+          </form>
+          <form action={suppressPerson} className="mt-2 flex flex-wrap items-center gap-2">
+            <input type="hidden" name="person_id" value={p.person_id} />
+            {p.suppressed_flag ? (
+              <>
+                <input type="hidden" name="lift" value="true" />
+                <PasscodeField />
+                <Button tone="secondary">Lift suppression</Button>
+              </>
+            ) : (
+              <>
+                <input name="reason" placeholder="Reason (e.g. unsubscribed)" className="input w-48" />
+                <PasscodeField />
+                <Button tone="danger">Suppress</Button>
+              </>
+            )}
+          </form>
+          {consents.length > 0 && (
+            <details className="mt-3 text-xs text-slate-600">
+              <summary className="cursor-pointer">Consent history ({consents.length})</summary>
+              <ul className="mt-1 space-y-0.5">
+                {consents.map((c, i) => <li key={i}>{dateTime(c.captured_at)} · {c.consent_marketing ? `yes, ${c.consent_channel}` : "no"} · {SOURCE_LABEL[c.source_name] ?? c.source_name}</li>)}
+              </ul>
+            </details>
+          )}
         </Card>
       </div>
 
-      <Card title={`Sources resolved into this contact (${links.length} rows)`}>
-        <Table head={["Source", "Row id", "As it arrived (untouched)", "Rule that joined it", "Score", ""]} dense>
+      <Card title={`Dogs (${dogs.length})`} className="mt-6">
+        <div id="dogs" />
+        <div className="grid gap-4 md:grid-cols-2">
+          {dogs.map((d) => (
+            <form key={d.dog_id} action={updateDog} className="rounded border border-slate-200 p-3">
+              <input type="hidden" name="dog_id" value={d.dog_id} />
+              <input type="hidden" name="person_id" value={p.person_id} />
+              <div className="mb-2 flex items-baseline justify-between">
+                <div className="text-base font-semibold">🐕 {d.dog_name} <span className="font-mono text-xs text-slate-500">{d.dog_id}</span></div>
+                <span className="text-xs text-slate-500">dog_name_norm: {d.dog_name_norm}</span>
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                {(["breed", "size_or_age", "vaccine_status", "care_notes", "grooming_notes"] as const).map((k) => (
+                  <label key={k} className={k.endsWith("notes") ? "col-span-2" : ""}>
+                    <span className="label">{k}</span>
+                    <input name={k} defaultValue={d[k] ?? ""} className="input w-full" />
+                  </label>
+                ))}
+              </div>
+              <div className="mt-2 flex justify-end gap-2"><PasscodeField /><Button tone="secondary">Save notes</Button></div>
+            </form>
+          ))}
+          {!dogs.length && <p className="text-sm text-slate-500">No dog recorded yet.</p>}
+        </div>
+      </Card>
+
+      <Card title="Interaction timeline" className="mt-6">
+        <div id="timeline" />
+        <Table head={["", "interaction_id", "Dog", "booked_at (requested)", "occurred_at", "ended_at", "Units", "Status", "Amount", "Channel", "Source", ""]} dense>
+          {mine.map((i) => (
+            <tr key={i.interaction_id}>
+              <Td>{TYPE_ICON[i.type]} {i.type}</Td>
+              <Td className="font-mono text-xs">{i.interaction_id}</Td>
+              <Td>{i.dog_id ? dogName.get(i.dog_id) ?? i.dog_id : "—"}</Td>
+              <Td className="whitespace-nowrap">{dateTime(i.booked_at)}</Td>
+              <Td className="whitespace-nowrap">{dateTime(i.occurred_at)}</Td>
+              <Td className="whitespace-nowrap">{dateTime(i.ended_at)}</Td>
+              <Td>{units(i.type, i.duration_units)}</Td>
+              <Td><StatusBadge status={i.status} /></Td>
+              <Td className="tabular-nums">{eur(i.amount_eur)}</Td>
+              <Td>{i.channel ? CHANNEL_LABEL[i.channel] : "—"}</Td>
+              <Td className="text-xs">{SOURCE_LABEL[i.source_name] ?? i.source_name} <span className="font-mono">{i.source_row_id}</span></Td>
+              <Td>
+                {i.status === "scheduled" && (
+                  <form action={setInteractionStatus} className="flex gap-1">
+                    <input type="hidden" name="interaction_id" value={i.interaction_id} />
+                    <input type="hidden" name="back" value={`${back}#timeline`} />
+                    <PasscodeField />
+                    <Button tone="secondary" name="status" value="completed">Complete</Button>
+                    <Button tone="danger" name="status" value="cancelled">Cancel</Button>
+                  </form>
+                )}
+              </Td>
+            </tr>
+          ))}
+        </Table>
+
+        <form action={addInteraction} className="mt-4 grid grid-cols-2 gap-2 rounded border border-dashed border-slate-300 p-3 md:grid-cols-6">
+          <input type="hidden" name="person_id" value={p.person_id} />
+          <div className="col-span-2 text-sm font-semibold md:col-span-6">Add an interaction</div>
+          <label><span className="label">type</span>
+            <select name="type" className="input w-full"><option>grooming</option><option>daycare</option><option>hotel</option><option>lead</option></select></label>
+          <label><span className="label">dog</span>
+            <select name="dog_id" className="input w-full">{dogs.map((d) => <option key={d.dog_id} value={d.dog_id}>{d.dog_name}</option>)}<option value="">—</option></select></label>
+          <label><span className="label">booked_at</span><input type="datetime-local" name="booked_at" className="input w-full" /></label>
+          <label><span className="label">occurred_at</span><input type="datetime-local" name="occurred_at" required className="input w-full" /></label>
+          <label><span className="label">ended_at</span><input type="datetime-local" name="ended_at" className="input w-full" /></label>
+          <label><span className="label">status</span>
+            <select name="status" className="input w-full"><option>completed</option><option>scheduled</option><option>cancelled</option><option>no_show</option></select></label>
+          <label><span className="label">amount_eur</span><input name="amount_eur" placeholder="45" className="input w-full" /></label>
+          <label><span className="label">channel</span>
+            <select name="channel" className="input w-full"><option value="reception_tpv">reception_tpv</option><option value="phone_whatsapp">phone_whatsapp</option><option value="web_form">web_form</option></select></label>
+          <label className="col-span-2"><span className="label">detail</span><input name="detail" placeholder="Full groom" className="input w-full" /></label>
+          <div className="col-span-2 flex items-end gap-2"><PasscodeField /><Button>Add</Button></div>
+        </form>
+      </Card>
+
+      <Card title="Raw source rows linked to this person" className="mt-6">
+        <Table head={["link_id", "Source row", "As it arrived (name · email · phone · dog)", "match_method", "review_status"]} dense>
           {links.map((l) => {
-            const raw = rawByKey.get(`${l.source_name}:${l.source_row_id}`);
+            const row = r.raw[l.link_id] ?? {};
+            const def = SOURCE_BY_NAME[l.source_name as SourceName];
             return (
               <tr key={l.link_id}>
-                <Td className="whitespace-nowrap">{SOURCE_LABEL[l.source_name]}</Td>
-                <Td className="font-mono text-xs">{l.source_row_id}</Td>
-                <Td>
-                  <div className="flex flex-wrap gap-1">
-                    {RAW_IDENTITY_COLUMNS[l.source_name].map((col) => (
-                      <code key={col} title={col} className="whitespace-pre rounded bg-slate-100 px-1.5 py-0.5 text-xs text-slate-700">
-                        {raw?.[col] ? `"${raw[col]}"` : `${col}: empty`}
-                      </code>
-                    ))}
-                  </div>
-                </Td>
-                <Td className="text-xs">{METHOD_LABEL[l.match_method] ?? l.match_method}</Td>
-                <Td className="tabular-nums text-xs">{Number(l.match_score).toFixed(2)}</Td>
-                <Td>
-                  <div className="flex gap-1">
-                    {l.flagged && <Badge tone="amber">flagged</Badge>}
-                    {l.duplicate_of_row_id && <Badge tone="slate">duplicate of {l.duplicate_of_row_id}</Badge>}
-                    {l.original_contact_id !== l.contact_id && <Badge tone="blue">from #{l.original_contact_id}</Badge>}
-                  </div>
-                </Td>
+                <Td className="font-mono text-xs">{l.link_id}</Td>
+                <Td>{SOURCE_LABEL[l.source_name]} <span className="font-mono text-xs">{l.source_row_id}</span></Td>
+                <Td className="font-mono text-xs">{[row[def.nameColumn], row.email, row.phone, row.dog_name].map((v) => (v ? `"${v}"` : "∅")).join(" · ")}</Td>
+                <Td><MethodBadge method={l.match_method} /></Td>
+                <Td><ReviewBadge status={l.review_status} /></Td>
               </tr>
             );
           })}
         </Table>
-        {merges.length > 0 && (
-          <div className="mt-4 rounded-md bg-amber-50 p-3 text-sm text-amber-900">
-            <strong>Merged into this contact:</strong>{" "}
-            {merges.map((m) => (
-              <span key={m.merge_id} className="mr-3">
-                <Link href={`/contacts/${m.merged_id}`} className="underline">#{m.merged_id}</Link> ({m.reason}{m.undone_at ? ", undone" : ""})
-              </span>
-            ))}
-          </div>
-        )}
-        {reviews.length > 0 && (
-          <div className="mt-3 rounded-md bg-sky-50 p-3 text-sm text-sky-900">
-            This contact has {reviews.length} pending identity suggestion(s).{" "}
-            <Link href="/identity#review" className="underline">Review them →</Link>
-          </div>
-        )}
       </Card>
-
-      <Card title={`Timeline: every interaction, from every source (${interactions.length})`}>
-        <ol className="relative space-y-3 border-l border-slate-200 pl-5">
-          {interactions.map((i) => (
-            <li key={i.interaction_id} className="text-sm">
-              <span className="absolute -left-2 mt-0.5 text-xs">{TYPE_ICON[i.type] ?? "•"}</span>
-              <div className="flex flex-wrap items-baseline gap-x-3">
-                <span className="w-28 shrink-0 text-xs tabular-nums text-slate-500">{date(i.occurred_at)}</span>
-                <span className="font-medium capitalize text-slate-900">{String(i.type).replace(/_/g, " ")}</span>
-                {i.detail && <span className="text-slate-600">{i.detail}</span>}
-                {i.dog_name && <span className="text-slate-500">· {i.dog_name}</span>}
-                {i.amount_eur != null && <span className="tabular-nums text-slate-900">{eur(i.amount_eur)}</span>}
-                <span className="text-xs text-slate-400">{SOURCE_LABEL[i.source_name]} · {i.source_row_id}</span>
-              </div>
-            </li>
-          ))}
-        </ol>
-      </Card>
-    </div>
+    </>
   );
 }
-
-async function loadContact(id: number) {
-  const sb = supabase();
-  const { data: contact, error } = await sb.from("contact").select("*").eq("contact_id", id).maybeSingle();
-  if (error) throw new Error(error.message);
-  if (!contact) notFound();
-
-  // A dead identifier still resolves: show where it went.
-  if (contact.merged_into) {
-    let survivor = contact.merged_into as number;
-    for (let i = 0; i < 10; i++) {
-      const { data: next } = await sb.from("contact").select("merged_into").eq("contact_id", survivor).single();
-      if (!next?.merged_into) break;
-      survivor = next.merged_into;
-    }
-    const { data: log } = await sb.from("merge_log").select("*").eq("merged_id", id).is("undone_at", null).order("merged_at", { ascending: false }).limit(1);
-    return { kind: "merged" as const, contact, survivor, log };
-  }
-
-  const [profileRes, interRes, linkRes, consentRes, dogRes, mergedRes, reviewRes] = await Promise.all([
-    sb.from("contact_profile").select("*").eq("contact_id", id).maybeSingle(),
-    sb.from("interaction").select("*").eq("contact_id", id).order("occurred_at", { ascending: false }),
-    sb.from("contact_source_link").select("*").eq("contact_id", id).order("source_name").order("source_row_id"),
-    sb.from("consent_record").select("*").eq("contact_id", id).order("captured_at", { ascending: false }),
-    sb.from("contact_dog").select("*").eq("contact_id", id),
-    sb.from("merge_log").select("*").eq("survivor_id", id).order("merged_at", { ascending: false }),
-    sb.from("review_queue").select("*").or(`contact_id.eq.${id},candidate_contact_id.eq.${id}`).eq("status", "pending"),
-  ]);
-  for (const r of [profileRes, interRes, linkRes, consentRes, dogRes, mergedRes, reviewRes]) if (r.error) throw new Error(r.error.message);
-  const p = profileRes.data;
-  const interactions = interRes.data ?? [];
-  const links = linkRes.data ?? [];
-
-  // raw source rows, untouched
-  const rawByKey = new Map<string, Record<string, string | null>>();
-  await Promise.all(
-    SOURCES.map(async (s) => {
-      const ids = links.filter((l) => l.source_name === s.name).map((l) => l.source_row_id);
-      if (!ids.length) return;
-      const { data } = await sb.from(s.table).select("*").in(s.idColumn, ids);
-      for (const r of data ?? []) rawByKey.set(`${s.name}:${r[s.idColumn]}`, r);
-    }),
-  );
-
-  return { kind: "full" as const, contact, p, interactions, links, rawByKey, consents: consentRes.data ?? [], dogs: dogRes.data ?? [], merges: mergedRes.data ?? [], reviews: reviewRes.data ?? [] };
-}
-

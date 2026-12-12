@@ -1,60 +1,42 @@
-# Data model: Barkwell Canine Care CRM
+# Data model
 
-## What is a customer?
+All tables live in `supabase/schema.sql`. Raw sources are text, exactly as received. Everything derived is a view or a pure function, never typed by hand.
 
-A **person** (the human who pays, consents and receives messages), whether they have bought or not.
-Prospects and customers live in the same `contact` table, told apart by a derived `lifecycle_stage`.
-Dogs hang off the person: a dog does not consent, does not pay and has no email. Shelter applicants are
-people too: an applicant is a prospect; an adopter who then books grooming is the funnel working.
+## Raw sources (never modified)
 
-## Tables
+| Table | Fields from the spec | Added (why) |
+|---|---|---|
+| `source_grooming` | raw_grooming_id, client_name, phone, email, dog_name, breed, service_detail, requested_at, appointment_at, amount_eur, channel | booking_status (to know completed vs scheduled/cancelled/no-show), postal_code (location), marketing_consent + consent_channel (consent asked at reception) |
+| `source_daycare_hotel` | raw_stay_id, owner_name, phone, email, dog_name, breed, stay_mode, requested_at, check_in_at, check_out_at, amount_eur, channel | same four |
+| `source_web_lead` | raw_lead_id, contact_name, phone, email, dog_name, interest_service, postal_code, submitted_at, consent_given | consent_channel |
 
-| Table | One row is | Key | Important fields |
-|---|---|---|---|
-| `source_bookings` | one booking, as it arrived | `booking_id` | owner_name, email, phone, city, dog, service, booked_at (yyyy-mm-dd), price, email & SMS opt-in |
-| `source_vet` | one vet visit | `visit_id` | owner_full_name, mobile, city, dog, microchip, treatment, visit_date (dd/mm/yyyy), amount (decimal comma), next_due_date. **No email** |
-| `source_shop` | one till ticket | `ticket_id` | customer_email, sold_at, product, amount. **No name, no phone** |
-| `source_adoptions` | one adoption application | `application_id` | applicant_name, email, phone, city, shelter_dog_id, status, newsletter opt-in + confirmation |
-| `contact` | one real person | `contact_id` (minted by the CRM) | first/last name, email_norm (unique), phone_norm, city, **merged_into → contact** |
-| `contact_source_link` | one source row resolved into one person | `link_id`, unique (source_name, source_row_id) | contact_id, original_contact_id, match_pass, match_method, match_score, flagged, duplicate_of_row_id |
-| `contact_identifier` | one email / phone / name+city seen on one source row | `identifier_id` | contact_id, kind, value_norm |
-| `interaction` | one thing that happened | `interaction_id`, unique (source_name, source_row_id) | contact_id, occurred_at, type, service_line, amount_eur, channel, dog, next_due_at |
-| `consent_record` | one opt-in / opt-out, per channel | `consent_id` | contact_id, channel, status, captured_at, confirmed_at |
-| `review_queue` | one pass-4 suggestion | `review_id` | contact_id, candidate_contact_id, reason, status |
-| `merge_log` | one merge | `merge_id` | survivor_id, merged_id, pass, reason, undone_at |
-| `segment` | one audience **rule** | `segment_id` | channel, criteria (JSON) |
-| `shelter_dog` | one shelter dog | `shelter_dog_id` | name, breed, size, intake_date, status |
+If booking_status is empty it is inferred from the date against the reference date (future = scheduled, past = completed).
 
-## Relationships (said out loud)
+## Core
 
-- One contact has many interactions; one interaction belongs to exactly one contact.
-- One contact has many source links; one source row resolves to **at most one** contact (unique constraint).
-- Source tables never point at a contact. They are joined only through `contact_source_link`, because the join is a decision and decisions get recorded.
-- One contact has many consent records; current consent = the most recent per channel (`contact_consent` view).
-- A merged contact is never deleted: `merged_into` points at the survivor, so old references still resolve. `original_contact_id` on every link makes the merge reversible (`unmerge_contact`).
-- One shelter dog has many applications; at most one is `adopted`.
+| Table | Key | Notes |
+|---|---|---|
+| `person_core` | `person_id` (P-001, minted) | golden record: full_name, name_norm, email_norm, phone_norm, postal_code, `merged_into_person_id` |
+| `dog` | `dog_id` (D-001) → person_id | dog_name, dog_name_norm, breed, size_or_age, care_notes, grooming_notes, vaccine_status, `original_person_id` (for undo) |
+| `person_source_link` | `link_id` (L-0001) | person_id, source_name, source_row_id (unique), match_method, review_status, resolved_at; plus candidate_person_id (step 2), original_person_id, review_note, decided_at |
+| `interaction` | `interaction_id` (I-0001) | person_id, dog_id, type, booked_at, occurred_at, ended_at, duration_units (days for daycare, nights for hotel), status, amount_eur, channel; plus source_name/source_row_id (`manual` when added in the app) |
+| `consent_event` | serial | every answer with date and source; the latest one is the current consent |
+| `suppression` | serial | by person, email or phone; lifted_at keeps history |
+| `merge_log` | serial | survivor, merged id, reason, survivor's record before the merge, undone_at |
+| `segment` | serial | name, description, action, criteria JSON |
+| `crm_settings` | id = 1 | reference_date |
+| `postal_area` | postal_code | district_or_city |
 
-## Derived attributes (views, never typed in)
+## The `person` view (spec fields)
 
-`contact_profile`: first/last seen, days since last interaction, paid visits (all time and 12 months), lifetime and
-12-month value, services used, lifecycle stage, RFM scores (1–5), value decile, value cluster, service persona,
-next vaccination due, usual grooming weekday, current consent and reachability.
+person_id, merged_into_person_id, full_name, name_norm, email_norm, phone_norm, postal_code, district_or_city, lifecycle_stage, consent_marketing, consent_channel, consent_updated_at, suppressed_flag, suppression_reason, is_reachable, grooming_count, daycare_hotel_count, total_visits, total_spend_eur, recency_days, has_future_booking.
 
-Lifecycle: **prospect** = never paid · **new customer** = 1 paid visit · **repeat** = 2+ paid visits · **lapsed** = no paid visit in 365 days.
+- Counts, spend and recency use **completed** interactions only; leads are not visits.
+- `lifecycle_stage`: prospect (0 visits), lapsed (last visit > 365 days), first_time (1 visit), repeat (2+).
+- `has_future_booking`: a scheduled interaction after the reference date.
 
-## The identity rule
+## Functions
 
-Normalisation first (`lib/normalize.ts`): email trimmed + lower-case (dots and +tags kept); phone to `+34XXXXXXXXX`
-(anything else is null); name lower-case without accents or double spaces, for comparison only; both date formats
-parsed; impossible values return null instead of being guessed.
-
-| Pass | Rule | Confidence | Rows |
-|---|---|---|---|
-| 1 | Exact normalised email | High, automatic | 893 joined + 341 new people |
-| 2 | No email, exact normalised phone pointing to one person | High, automatic | 513 |
-| 3 | Same phone, different emails | Medium, merge and flag | 10 merges, 8 rows |
-| 4 | Same normalised name + city, nothing else in common | Low, **review queue, no merge** | 16 |
-| 5 | Nothing matched | Own contact, counted | 56 |
-
-Rows are processed oldest first; a row resolved by one pass is never reconsidered; every resolution writes a link
-row; the routine is idempotent (a second run creates nothing); a merge a human undid is never redone.
+- `merge_persons(survivor, loser, reason)`: same-name dogs become one, every row moves, gaps in the golden record are filled, loser keeps `merged_into_person_id`.
+- `unmerge_person(loser)`: moves back everything whose `original_person_id` is the loser and restores the survivor's record.
+- `move_source_row(...)`: moves one raw row (link, interaction, consent, dog) to another person: used to separate crossed data.

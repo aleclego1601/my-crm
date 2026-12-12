@@ -1,0 +1,10 @@
+source_name,source_row_id,size_or_age,care_notes,grooming_notes,vaccine_status
+source_grooming,G-0001,"Large, 6 years",Allergic to chicken: no treats with poultry.,"Short summer cut, keep the tail long.",Up to date (rabies 03/2026)
+source_grooming,G-0003,"Medium, 3 years",Nervous with dryers.,Scissors only around the ears.,Up to date
+source_grooming,G-0007,"Medium, 4 years",Very energetic: needs the big yard group.,Deshedding treatment in spring and autumn.,Up to date
+source_grooming,G-0011,"Toy, 8 months",,First grooms: keep sessions short.,Puppy series pending 3rd dose
+source_grooming,G-0012,"Small, 9 years","Heart murmur: no long walks, avoid stress.",Teddy-bear face.,Leptospirosis booster due 01/2027
+source_grooming,G-0016,"Small, 5 years",Sensitive skin: hypoallergenic shampoo only.,"Hand-stripping, no clippers on the back.",Up to date
+source_grooming,G-0028,"Small, 2 years","Brachycephalic: no muzzle, watch the heat.",,Unknown: ask for the booklet
+source_daycare_hotel,S-0007,"Large, 1 year","Pulls on the lead, friendly with other dogs.",,Up to date
+source_daycare_hotel,S-0008,"Large, 2 years","Eats twice a day, own food provided.",,Up to date

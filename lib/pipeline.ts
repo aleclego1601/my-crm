@@ -1,180 +1,218 @@
 /**
- * The ingest pipeline: load raw CSV rows -> normalise -> resolve identities -> write the CRM.
- * It talks to the database through the small `Db` interface, so the same code runs
- * against Supabase (scripts/ingest.ts) and against a local test database.
+ * The ingest pipeline: raw row -> normalise -> identity rule -> person / dog / link / interaction / consent.
+ * It talks to the database through the small `Db` interface, so exactly the same code runs
+ * from the command line (npm run ingest), from the app ("Add a raw record") and in tests.
  *
- * Idempotent: a source row that already has a link is never processed again,
- * so running it twice creates nothing the second time.
+ * Idempotent: a raw row that already has a person_source_link is never processed again.
  */
-import { resolveIdentities, summarize, type ContactRef, type NormRow, type SourceName } from "./resolve";
-import { SOURCES, toConsents, toInteraction, toNormRow, type RawRow } from "./sources";
-import { splitName } from "./normalize";
+import { resolveRow, type Decision, type KnownPerson } from "./resolve";
+import { RAW_COLUMNS, SOURCES, SOURCE_BY_NAME, toNormRow, type NormRow, type RawRow, type SourceName } from "./sources";
+import { normalizeEmail, normalizePhone } from "./normalize";
+
+export type Row = Record<string, unknown>;
 
 export interface Db {
-  selectAll(table: string, columns: string): Promise<Record<string, unknown>[]>;
-  insertIgnore(table: string, rows: Record<string, unknown>[], conflict: string): Promise<void>;
-  upsert(table: string, rows: Record<string, unknown>[], conflict: string): Promise<void>;
-  insertReturningIds(table: string, rows: Record<string, unknown>[], idColumn: string): Promise<number[]>;
-  insert(table: string, rows: Record<string, unknown>[]): Promise<void>;
-  rpc(fn: string, args: Record<string, unknown>): Promise<void>;
+  select(table: string, columns?: string, eq?: Row): Promise<Row[]>;
+  insert(table: string, row: Row): Promise<Row>;
+  insertIgnore(table: string, rows: Row[], conflict: string): Promise<void>;
+  update(table: string, values: Row, eq: Row): Promise<void>;
+  rpc(fn: string, args: Row): Promise<void>;
 }
 
-export interface CsvInput {
+export async function referenceDate(db: Db): Promise<string> {
+  const [s] = await db.select("crm_settings", "reference_date", { id: 1 });
+  const v = s?.reference_date ?? new Date();
+  return (v instanceof Date ? v.toISOString() : String(v)).slice(0, 10);
+}
+
+/** Everything the identity rule needs to know about the ACTIVE persons, built from the database. */
+export async function loadKnownPersons(db: Db, ref: string): Promise<{ people: KnownPerson[]; linked: Set<string> }> {
+  const persons = (await db.select("person_core", "person_id,merged_into_person_id,name_norm,email_norm,phone_norm")).filter(
+    (p) => p.merged_into_person_id == null,
+  );
+  const byId = new Map<string, KnownPerson>();
+  for (const p of persons) {
+    const k: KnownPerson = { personId: String(p.person_id), emails: new Set(), phones: new Set(), names: new Set(), dogs: new Set() };
+    if (p.email_norm) k.emails.add(String(p.email_norm));
+    if (p.phone_norm) k.phones.add(String(p.phone_norm));
+    if (p.name_norm) k.names.add(String(p.name_norm));
+    byId.set(k.personId, k);
+  }
+  for (const d of await db.select("dog", "person_id,dog_name_norm,merged_into_dog_id")) {
+    if (d.merged_into_dog_id == null) byId.get(String(d.person_id))?.dogs.add(String(d.dog_name_norm));
+  }
+  const links = await db.select("person_source_link", "person_id,source_name,source_row_id,review_status");
+  const linked = new Set(links.map((l) => `${l.source_name}:${l.source_row_id}`));
+  const status = new Map(links.map((l) => [`${l.source_name}:${l.source_row_id}`, l] as const));
+  for (const s of SOURCES) {
+    for (const r of (await db.select(s.name)) as RawRow[]) {
+      const l = status.get(`${s.name}:${r[s.idColumn]}`);
+      if (!l) continue;
+      const k = byId.get(String(l.person_id));
+      if (!k) continue;
+      const n = toNormRow(s.name, r, ref);
+      // identifiers of every linked row count; the NAME only counts once the link is trusted
+      if (n.emailNorm) k.emails.add(n.emailNorm);
+      if (n.phoneNorm) k.phones.add(n.phoneNorm);
+      if (n.nameNorm && (l.review_status === "auto_linked" || l.review_status === "confirmed_match")) k.names.add(n.nameNorm);
+    }
+  }
+  return { people: [...byId.values()], linked };
+}
+
+async function findOrCreateDog(db: Db, personId: string, n: NormRow): Promise<string | null> {
+  if (!n.dogNameNorm) return null;
+  const existing = (await db.select("dog", "dog_id,breed,merged_into_dog_id", { person_id: personId, dog_name_norm: n.dogNameNorm })).find(
+    (d) => d.merged_into_dog_id == null,
+  );
+  if (existing) {
+    if (!existing.breed && n.breed) await db.update("dog", { breed: n.breed }, { dog_id: existing.dog_id });
+    return String(existing.dog_id);
+  }
+  const d = await db.insert("dog", { person_id: personId, original_person_id: personId, dog_name: n.dogName, dog_name_norm: n.dogNameNorm, breed: n.breed });
+  return String(d.dog_id);
+}
+
+export interface IngestResult {
+  personId: string;
+  linkId: string;
+  decision: Decision;
+}
+
+/** Resolves ONE raw row that is already stored in its source table. Updates `people` in memory. */
+export async function ingestRow(db: Db, n: NormRow, people: KnownPerson[]): Promise<IngestResult> {
+  const decision = resolveRow(n, people);
+  let personId: string;
+  let known: KnownPerson;
+
+  if (decision.kind === "new") {
+    const p = await db.insert("person_core", {
+      full_name: n.fullName,
+      name_norm: n.nameNorm,
+      email_norm: n.emailNorm,
+      phone_norm: n.phoneNorm,
+      postal_code: n.postalCode,
+    });
+    personId = String(p.person_id);
+    known = { personId, emails: new Set(), phones: new Set(), names: new Set(), dogs: new Set() };
+    people.push(known);
+  } else {
+    personId = decision.personId;
+    known = people.find((p) => p.personId === personId)!;
+    // fill gaps in the golden record (never overwrite what we already have)
+    const [cur] = await db.select("person_core", "full_name,name_norm,email_norm,phone_norm,postal_code", { person_id: personId });
+    const patch: Row = {};
+    if (decision.status === "auto_linked") {
+      if (!cur.full_name && n.fullName) Object.assign(patch, { full_name: n.fullName, name_norm: n.nameNorm });
+      if (!cur.email_norm && n.emailNorm) patch.email_norm = n.emailNorm;
+      if (!cur.phone_norm && n.phoneNorm) patch.phone_norm = n.phoneNorm;
+      if (!cur.postal_code && n.postalCode) patch.postal_code = n.postalCode;
+    }
+    if (Object.keys(patch).length) await db.update("person_core", patch, { person_id: personId });
+  }
+
+  const link = await db.insert("person_source_link", {
+    person_id: personId,
+    original_person_id: personId,
+    source_name: n.source,
+    source_row_id: n.rowId,
+    match_method: decision.method,
+    review_status: decision.status,
+    candidate_person_id: decision.kind === "new" && decision.method === "probable_name_dog" ? decision.candidateId : null,
+    review_note: decision.note,
+  });
+
+  const dogId = await findOrCreateDog(db, personId, n);
+  if (n.interaction) {
+    await db.insert("interaction", { ...n.interaction, person_id: personId, original_person_id: personId, dog_id: dogId, source_name: n.source, source_row_id: n.rowId });
+  }
+  if (n.consent) {
+    await db.insert("consent_event", { ...n.consent, person_id: personId, original_person_id: personId, source_name: n.source, source_row_id: n.rowId });
+  }
+
+  // keep the in-memory index in step with what was written
+  if (n.emailNorm) known.emails.add(n.emailNorm);
+  if (n.phoneNorm) known.phones.add(n.phoneNorm);
+  if (n.nameNorm && decision.status === "auto_linked") known.names.add(n.nameNorm);
+  if (n.dogNameNorm) known.dogs.add(n.dogNameNorm);
+
+  return { personId, linkId: String(link.link_id), decision };
+}
+
+/** Normalised versions of every stored raw row that has no link yet, oldest first. */
+export async function pendingRows(db: Db, ref: string, linked: Set<string>): Promise<NormRow[]> {
+  const out: NormRow[] = [];
+  for (const s of SOURCES) {
+    for (const r of (await db.select(s.name)) as RawRow[]) {
+      if (!linked.has(`${s.name}:${r[s.idColumn]}`)) out.push(toNormRow(s.name, r, ref));
+    }
+  }
+  return out.sort((a, b) => (a.seenAt ?? "9999").localeCompare(b.seenAt ?? "9999") || a.rowId.localeCompare(b.rowId));
+}
+
+export interface PipelineInput {
   sources: Record<SourceName, RawRow[]>;
-  shelterDogs: RawRow[];
+  dogNotes: RawRow[];
+  suppressions: RawRow[];
 }
 
-const chunk = <T,>(arr: T[], n = 500): T[][] => {
-  const out: T[][] = [];
-  for (let i = 0; i < arr.length; i += n) out.push(arr.slice(i, i + n));
-  return out;
-};
-
-export async function runPipeline(db: Db, input: CsvInput, log: (s: string) => void = console.log) {
-  // ---------- 1. Load raw rows exactly as they arrived ----------
+export async function runPipeline(db: Db, input: PipelineInput, log: (s: string) => void = console.log) {
+  // 1. raw rows go in exactly as they arrived (existing ids are left untouched)
   for (const s of SOURCES) {
-    const rows = input.sources[s.name];
-    for (const part of chunk(rows)) await db.insertIgnore(s.table, part, s.idColumn);
-    log(`loaded ${rows.length} rows into ${s.table} (existing rows are left untouched)`);
+    const rows = input.sources[s.name].map((r) => Object.fromEntries(RAW_COLUMNS[s.name].map((c) => [c, r[c] === "" ? null : r[c] ?? null])));
+    await db.insertIgnore(s.name, rows, s.idColumn);
+    log(`raw ${s.name.padEnd(22)} ${rows.length} rows in the file`);
   }
-  const dogs = input.shelterDogs.map((d) => ({ ...d, age_years: d.age_years ? Number(d.age_years) : null }));
-  if (dogs.length) await db.upsert("shelter_dog", dogs, "shelter_dog_id");
 
-  // ---------- 2. Read back what the database holds ----------
-  const raw: Record<SourceName, RawRow[]> = { bookings: [], vet: [], shop: [], adoptions: [] };
-  const norm: NormRow[] = [];
-  for (const s of SOURCES) {
-    raw[s.name] = (await db.selectAll(s.table, "*")) as RawRow[];
-    for (const r of raw[s.name]) norm.push(toNormRow(s.name, r));
+  // 2. resolve every row without a link, oldest first
+  const ref = await referenceDate(db);
+  const { people, linked } = await loadKnownPersons(db, ref);
+  const rows = await pendingRows(db, ref, linked);
+  const counts: Record<string, number> = {};
+  for (const n of rows) {
+    const r = await ingestRow(db, n, people);
+    const key = `${r.decision.method} / ${r.decision.status}`;
+    counts[key] = (counts[key] ?? 0) + 1;
   }
-  const rawByKey = new Map<string, RawRow>();
-  for (const s of SOURCES) for (const r of raw[s.name]) rawByKey.set(`${s.name}:${r[s.idColumn]}`, r);
+  log(`\nresolved ${rows.length} new raw rows (reference date ${ref}):`);
+  for (const [k, v] of Object.entries(counts).sort()) log(`  ${k.padEnd(40)} ${v}`);
 
-  // nulls per field: these are findings, not failures
-  const nulls: Record<string, number> = {};
-  for (const n of norm) {
-    for (const f of ["email", "phone", "nameNorm", "occurredAt"] as const) {
-      const applicable =
-        !(f === "email" && n.source === "vet") &&
-        !(f === "phone" && n.source === "shop") &&
-        !(f === "nameNorm" && n.source === "shop");
-      if (applicable && n[f] === null) nulls[`${n.source}.${f}`] = (nulls[`${n.source}.${f}`] ?? 0) + 1;
+  // 3. dog care notes captured at reception, keyed by the booking where they were written down
+  let notes = 0;
+  for (const d of input.dogNotes) {
+    const [i] = await db.select("interaction", "dog_id", { source_name: d.source_name, source_row_id: d.source_row_id });
+    if (!i?.dog_id) continue;
+    const [dog] = await db.select("dog", "size_or_age,care_notes,grooming_notes,vaccine_status", { dog_id: i.dog_id });
+    const patch: Row = {};
+    for (const f of ["size_or_age", "care_notes", "grooming_notes", "vaccine_status"]) if (!dog[f] && d[f]) patch[f] = d[f];
+    if (Object.keys(patch).length) {
+      await db.update("dog", patch, { dog_id: i.dog_id });
+      notes++;
     }
   }
-  log("\nvalues that normalised to null (unusable, NOT guessed):");
-  for (const [k, v] of Object.entries(nulls).sort()) log(`  ${k.padEnd(22)} ${v}`);
+  log(`dog notes applied: ${notes}`);
 
-  const links = await db.selectAll("contact_source_link", "source_name,source_row_id,contact_id,duplicate_of_row_id");
-  const contacts = await db.selectAll("contact", "contact_id,merged_into");
-  const active = new Set(contacts.filter((c) => c.merged_into == null).map((c) => Number(c.contact_id)));
-  const identifiers = (await db.selectAll("contact_identifier", "contact_id,kind,value_norm"))
-    .filter((i) => active.has(Number(i.contact_id)))
-    .map((i) => ({ contactId: Number(i.contact_id), kind: i.kind as "email" | "phone" | "name_city", value: String(i.value_norm) }));
-  const undone = (await db.selectAll("merge_log", "survivor_id,merged_id,undone_at")).filter((m) => m.undone_at != null);
-  const undoneMergePairs = new Set(undone.map((m) => {
-    const a = Number(m.survivor_id), b = Number(m.merged_id);
-    return a < b ? `${a}-${b}` : `${b}-${a}`;
-  }));
-  const linkedRowKeys = new Set(links.map((l) => `${l.source_name}:${l.source_row_id}`));
-  const duplicateContentKeys = new Map<string, string>();
-  for (const n of norm) {
-    if (linkedRowKeys.has(n.key)) {
-      const k = `${n.source}|${n.contentKey}`;
-      if (!duplicateContentKeys.has(k)) duplicateContentKeys.set(k, n.rowId);
-    }
+  // 4. suppression list (unsubscribes / complaints): matched by email or phone
+  const existing = await db.select("suppression", "email_norm,phone_norm,reason");
+  const active = (await db.select("person_core", "person_id,email_norm,phone_norm,merged_into_person_id")).filter((p) => p.merged_into_person_id == null);
+  let added = 0;
+  for (const s of input.suppressions) {
+    const email = normalizeEmail(s.email);
+    const phone = normalizePhone(s.phone);
+    if (!email && !phone) continue;
+    if (existing.some((e) => e.email_norm === email && e.phone_norm === phone && e.reason === s.reason)) continue;
+    const p = active.find((a) => (email && a.email_norm === email) || (phone && a.phone_norm === phone));
+    await db.insert("suppression", {
+      person_id: p?.person_id ?? null,
+      original_person_id: p?.person_id ?? null,
+      email_norm: email,
+      phone_norm: phone,
+      reason: s.reason,
+      suppressed_at: s.suppressed_at,
+    });
+    added++;
   }
-
-  // ---------- 3. Resolve ----------
-  const plan = resolveIdentities(norm, { linkedRowKeys, identifiers, undoneMergePairs, duplicateContentKeys });
-  const sum = summarize(plan);
-  if (plan.links.length === 0) {
-    log("\nnothing new to resolve: every source row already has a link (idempotent run).");
-    return sum;
-  }
-
-  // ---------- 4. Mint contacts (golden record built from all their rows) ----------
-  const normByKey = new Map(norm.map((n) => [n.key, n]));
-  const rowsByRef = new Map<ContactRef, NormRow[]>();
-  for (const l of plan.links) {
-    if (!rowsByRef.has(l.contact)) rowsByRef.set(l.contact, []);
-    rowsByRef.get(l.contact)!.push(normByKey.get(l.rowKey)!);
-  }
-  const NAME_TRUST: Record<SourceName, number> = { bookings: 3, adoptions: 2, vet: 1, shop: 0 };
-  const newest = (a: NormRow, b: NormRow) => ((b.occurredAt ?? "") > (a.occurredAt ?? "") ? 1 : -1);
-  const golden = (ref: ContactRef) => {
-    const rows = rowsByRef.get(ref) ?? [];
-    const named = rows.filter((r) => r.displayName).sort((a, b) => NAME_TRUST[b.source] - NAME_TRUST[a.source] || newest(a, b));
-    const byDate = [...rows].sort(newest);
-    const minted = plan.newContacts.find((c) => c.ref === ref);
-    const mintRow = minted ? normByKey.get(minted.mintedFrom) : undefined;
-    const { first, last } = splitName(named[0]?.displayName ?? null);
-    return {
-      first_name: first,
-      last_name: last,
-      email_norm: mintRow?.email ?? rows.find((r) => r.email)?.email ?? null,
-      phone_norm: byDate.find((r) => r.phone)?.phone ?? null,
-      city: byDate.find((r) => r.city)?.city ?? null,
-    };
-  };
-  const idOf = new Map<ContactRef, number>();
-  for (const part of chunk(plan.newContacts)) {
-    const ids = await db.insertReturningIds("contact", part.map((c) => golden(c.ref)), "contact_id");
-    part.forEach((c, i) => idOf.set(c.ref, ids[i]));
-  }
-  const id = (r: ContactRef) => (typeof r === "number" ? r : idOf.get(r)!);
-
-  // ---------- 5. Links, identifiers, interactions, consent ----------
-  const linkRows = plan.links.map((l) => ({
-    contact_id: id(l.contact), original_contact_id: id(l.contact), source_name: l.source, source_row_id: l.rowId,
-    match_pass: l.pass, match_method: l.method, match_score: l.score, flagged: l.flagged, duplicate_of_row_id: l.duplicateOf,
-  }));
-  for (const part of chunk(linkRows)) await db.insert("contact_source_link", part);
-
-  const identRows: Record<string, unknown>[] = [];
-  const interRows: Record<string, unknown>[] = [];
-  const consentRows: Record<string, unknown>[] = [];
-  let noDate = 0;
-  for (const l of plan.links) {
-    const n = normByKey.get(l.rowKey)!;
-    const cid = id(l.contact);
-    const base = { contact_id: cid, source_name: l.source, source_row_id: l.rowId };
-    if (n.email) identRows.push({ ...base, kind: "email", value_norm: n.email });
-    if (n.phone) identRows.push({ ...base, kind: "phone", value_norm: n.phone });
-    if (n.nameNorm && n.cityNorm) identRows.push({ ...base, kind: "name_city", value_norm: `${n.nameNorm}|${n.cityNorm}` });
-    const r = rawByKey.get(l.rowKey)!;
-    if (l.duplicateOf) continue; // exact duplicate: the person is resolved, the event is not counted twice
-    const inter = toInteraction(l.source, r);
-    if (!inter) { noDate++; continue; }
-    interRows.push({ ...base, ...inter });
-    for (const c of toConsents(l.source, r)) consentRows.push({ ...base, ...c });
-  }
-  for (const part of chunk(identRows)) await db.insert("contact_identifier", part);
-  for (const part of chunk(interRows)) await db.insert("interaction", part);
-  for (const part of chunk(consentRows)) await db.insert("consent_record", part);
-
-  // ---------- 6. Pass 3 merges (dead ids stay, pointing at the survivor) ----------
-  for (const m of plan.merges) {
-    await db.rpc("merge_contacts", { p_survivor: id(m.survivor), p_loser: id(m.loser), p_pass: 3, p_reason: m.reason, p_flagged: true });
-  }
-
-  // ---------- 7. Pass 4 review queue (never merged automatically) ----------
-  // a candidate may have been merged in pass 3: point at its survivor
-  const parentOf = new Map<number, number>();
-  for (const m of plan.merges) parentOf.set(id(m.loser), id(m.survivor));
-  const root = (x: number) => { while (parentOf.has(x)) x = parentOf.get(x)!; return x; };
-  const reviewRows = plan.reviews.map((r) => ({
-    source_name: r.source, source_row_id: r.rowId, contact_id: id(r.contact), candidate_contact_id: root(id(r.candidate)),
-    reason: r.reason, score: r.score,
-  }));
-  if (reviewRows.length) await db.insertIgnore("review_queue", reviewRows, "source_name,source_row_id,candidate_contact_id");
-
-  log(`\nresolution of ${sum.rowsResolved} new source rows:`);
-  for (const [k, v] of Object.entries(sum.byMethod).sort()) log(`  pass ${k.padEnd(28)} ${v}`);
-  log(`  contacts minted                 ${sum.contactsMinted}`);
-  log(`  pass 3 merges (flagged)         ${sum.mergesPass3}`);
-  log(`  pass 4 review suggestions       ${sum.reviewItems}`);
-  log(`  exact duplicate rows (no event) ${sum.exactDuplicates}`);
-  log(`  rows with no usable date        ${noDate}`);
-  log(`  active contacts after this run  ${sum.contactsMinted - sum.mergesPass3 + active.size}`);
-  return sum;
+  log(`suppressions added: ${added}`);
 }
+
+export { SOURCE_BY_NAME };

@@ -4,7 +4,7 @@
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { normalizeEmail, normalizePhone, normalizeName, normalizeDate, normalizeAmount, displayName } from "../lib/normalize";
+import { normalizeEmail, normalizePhone, normalizeName, normalizeDogName, normalizeDate, normalizeAmount, displayName } from "../lib/normalize";
 
 test("email: trims and lowercases", () => {
   assert.equal(normalizeEmail("  Maria.Lopez@Example.COM "), "maria.lopez@example.com");
@@ -60,4 +60,20 @@ test("amount: dot or comma decimals, nothing else", () => {
   assert.equal(normalizeAmount("12.90"), 12.9);
   assert.equal(normalizeAmount("12€"), null);
   assert.equal(normalizeAmount("-5"), null);
+});
+
+test("name: courtesy titles are dropped (Sr., Sra., Don, Doña)", () => {
+  assert.equal(normalizeName("Sra. Lucía  Romero"), "lucia romero");
+  assert.equal(normalizeName("sr javier moreno"), "javier moreno");
+  assert.equal(normalizeName("Doña Carmen Ruiz"), "carmen ruiz");
+  assert.equal(displayName("Sra. LUCÍA romero"), "Lucía Romero");
+});
+test("dog name: same rules, no titles involved", () => {
+  assert.equal(normalizeDogName("  Nála "), "nala");
+  assert.equal(normalizeDogName("Rocky  II"), "rocky ii");
+  assert.equal(normalizeDogName(""), null);
+});
+test("date: datetime-local and ISO with seconds are accepted", () => {
+  assert.equal(normalizeDate("2026-12-12T10:30"), "2026-12-12T10:30:00.000Z");
+  assert.equal(normalizeDate("12/12/2026 10:30"), "2026-12-12T10:30:00.000Z");
 });

@@ -1,55 +1,23 @@
 # AI log
 
-> **Template.** The brief marks whether *you* were steering the AI. Rewrite this in your own words, keep only
-> what you actually checked, and add what happens while you deploy and test. Half a page is enough.
+> **Template.** Rewrite in your own words and keep only what you checked yourself.
 
-## 1. What I asked for and got straight away
+## 1. What I asked for and got
 
-- A first version of the data model adapted from the padel club example (three kinds of table, link table, `merged_into`).
-- Normalisation functions with unit tests (`lib/normalize.ts`, `tests/normalize.test.ts`).
-- The screens (contacts, contact detail, segments, data quality) in Next.js + Tailwind.
+- A rework of the first CRM to my exact specification: dog daycare, grooming and hotel; three raw sources; person, dog, interaction and person_source_link with exact fields; a 4-step identity rule; 5 tabs in English.
+- A synthetic dataset of 16 people, each built to show one case (Champion, Loyal, At Risk, trigger entry, exclusion, duplicates, cross-check, probable match).
 
-## 2. What it got confidently wrong, and how it was caught
+## 2. What it got wrong, and how it was caught
 
-These really happened while the AI was building this project:
+- The ingest log printed the reference date as "Sat Dec 12": the local test database returned a Date object, not text, so dates were compared with the wrong string. Fixed in `referenceDate()`.
+- Separating crossed data first left the partner's dog without its care notes (they stayed on the provisional dog record). Found by checking the dog table after a separation; the move now copies the notes.
+- Undoing a merge from the merge log left the review link marked "confirmed". Found while clicking through the review flow; undo now sends it back to the queue.
+- `next build` failed because node_modules was a link to another folder (Turbopack only reads inside the project).
 
-- **It said 12 people had two emails on the same phone; the routine found 10 merges.** The evaluation script
-  (`npm run evaluate`) showed the gap. Cause: the generator also gave the "second email" to customers who had only
-  one booking (so there was no first email to merge with), and in one case a later defect removed the phone from
-  that row. The generator was fixed to count only the cases that really create a second identity.
-- **It reported 17 exact duplicates when it had injected 15.** Two "natural" duplicates appeared because the
-  generator moved two grooming dates of the same dog onto the same weekday. Found by comparing the duplicate list
-  with the defect list; fixed so only the deliberate duplicates exist.
-- **The first version of the `contact_profile` view did not run** ("column contact_id specified more than once").
-  Caught by loading `schema.sql` into a local Postgres before using it.
-- **It wrote code for an older Next.js.** Next.js 16 enables Cache Components by default, and the navigation bar
-  read the URL outside a `<Suspense>` boundary, so `next build` failed. Fixed by wrapping it; the AI then also had
-  to restructure every page so that data loading and rendering are separate (lint rule `react-hooks/error-boundaries`).
+## 3. What I decided or checked by hand
 
-## 3. What I wrote or fixed by hand
+- *(Your part: e.g. that a lead is not a visit; that cross-check rows stay linked until reviewed; why the control group is chosen by person_id; I separated Ana Moreno and checked Javier's grooming_count dropped from 5 to 4.)*
 
-- **The business and the model were my decisions.** I chose a dog-care company with a shelter for
-  abandoned dogs. When the AI asked how to fit the shelter in, I chose to treat adoption applicants
-  as contacts in the same table as customers, with the adoption form as a fourth source, so the
-  CRM can see the funnel from applicant to paying customer.
-- **I kept the commit history honest.** Halfway through I wanted to copy all the remaining code in
-  one go. I decided to apply it phase by phase with one commit each, because the history is part
-  of what is marked and it is my undo button.
-- **I fixed my own setup.** The Supabase "Connect" dialog showed install steps and different
-  variable names (`NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`) from the ones my code reads. I worked out
-  which key goes in which variable and kept the secret key out of the browser and out of GitHub.
-- [ ] **I checked the numbers myself.** I ran `npm run evaluate` and compared the result with
-  `DEFECTS.md`: 1,827 rows, 372 real people, 403 contacts, 0 false merges. I then checked that the
-  Data quality page on the live site shows the same figures.
-- [ ] **I reviewed the identity queue by hand.** I opened both contacts of each of the 16 pass-4
-  suggestions and compared dogs, microchips and visit dates. I found the 2 namesakes and marked
-  them "Different people".
+## 4. One thing I understand now
 
-## 4. One thing I understand now that I did not before
-
-The email is not who a customer is. It is one of several ways to find them. Of 1,827 records
-arriving from four systems, only 403 were real people. The vet never had an email at all, and
-some families used two. If I had used the email as the key, the same family would count as
-several customers and the vet would have no customers. A number the CRM mints itself, plus a
-link table that records which rule joined each row, is what lets me answer "why is this one
-person?" weeks later, and undo the answer if it was wrong.
+- *(Your part.)*

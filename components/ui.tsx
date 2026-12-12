@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { ButtonHTMLAttributes, ReactNode } from "react";
 
 export function PageHeader({ title, subtitle, children }: { title: string; subtitle?: ReactNode; children?: ReactNode }) {
   return (
@@ -49,19 +49,55 @@ export function Badge({ children, tone = "slate" }: { children: ReactNode; tone?
   return <span className={`inline-flex items-center whitespace-nowrap rounded-md px-2 py-0.5 text-xs font-medium ring-1 ring-inset ${TONES[tone]}`}>{children}</span>;
 }
 
-export function ConsentBadge({ channel, status, reachable }: { channel: "email" | "sms"; status: boolean | null; reachable?: boolean }) {
-  const label = channel === "email" ? "Email" : "SMS";
-  if (status === true && reachable !== false) return <Badge tone="green">{label} ✓</Badge>;
-  if (status === true) return <Badge tone="amber">{label} ✓ no address</Badge>;
-  if (status === false) return <Badge tone="red">{label} ✗</Badge>;
-  return <Badge tone="slate">{label} ?</Badge>;
+const LIFECYCLE_TONE: Record<string, keyof typeof TONES> = { prospect: "violet", first_time: "blue", repeat: "green", lapsed: "amber" };
+const LIFECYCLE_TEXT: Record<string, string> = { prospect: "Prospect", first_time: "First-time", repeat: "Repeat", lapsed: "Lapsed" };
+export function LifecycleBadge({ stage }: { stage: string | null }) {
+  if (!stage) return <Badge>—</Badge>;
+  return <Badge tone={LIFECYCLE_TONE[stage] ?? "slate"}>{LIFECYCLE_TEXT[stage] ?? stage}</Badge>;
 }
 
-const LIFECYCLE_TONE: Record<string, keyof typeof TONES> = { prospect: "violet", new_customer: "blue", repeat: "green", lapsed: "amber" };
-export function LifecycleBadge({ stage }: { stage: string | null }) {
-  const label: Record<string, string> = { prospect: "Prospect", new_customer: "New customer", repeat: "Repeat", lapsed: "Lapsed" };
-  if (!stage) return <Badge>—</Badge>;
-  return <Badge tone={LIFECYCLE_TONE[stage] ?? "slate"}>{label[stage] ?? stage}</Badge>;
+export function ReachBadge({ reachable }: { reachable: boolean }) {
+  return reachable ? <Badge tone="green">Reachable</Badge> : <Badge tone="red">Not reachable</Badge>;
+}
+
+const METHOD_TONE: Record<string, keyof typeof TONES> = { exact_email: "green", exact_phone: "green", probable_name_dog: "amber", cross_check_review: "amber", new_person: "blue" };
+export function MethodBadge({ method }: { method: string }) {
+  return <Badge tone={METHOD_TONE[method] ?? "slate"}>{method}</Badge>;
+}
+
+const REVIEW_TONE: Record<string, keyof typeof TONES> = { auto_linked: "slate", needs_review: "amber", confirmed_match: "green", separated_cross_data: "violet" };
+export function ReviewBadge({ status }: { status: string }) {
+  return <Badge tone={REVIEW_TONE[status] ?? "slate"}>{status}</Badge>;
+}
+
+const STATUS_TONE: Record<string, keyof typeof TONES> = { completed: "green", scheduled: "blue", cancelled: "slate", no_show: "red" };
+export function StatusBadge({ status }: { status: string }) {
+  return <Badge tone={STATUS_TONE[status] ?? "slate"}>{status}</Badge>;
+}
+
+/** Message shown after an action (passed back in the URL as ?msg=). */
+export function Flash({ msg }: { msg?: string | string[] }) {
+  if (!msg || Array.isArray(msg)) return null;
+  return <div className="mb-6 rounded-lg border border-sky-200 bg-sky-50 p-3 text-sm text-sky-900">{msg}</div>;
+}
+
+/** Only rendered when the site owner set ADMIN_PASSCODE: then every write needs it. */
+export function PasscodeField() {
+  if (!process.env.ADMIN_PASSCODE) return null;
+  return <input name="passcode" type="password" required placeholder="Passcode" className="input w-28" />;
+}
+
+export function Button({ children, tone = "primary", ...rest }: { children: ReactNode; tone?: "primary" | "secondary" | "danger" } & ButtonHTMLAttributes<HTMLButtonElement>) {
+  const cls = {
+    primary: "bg-amber-600 text-white hover:bg-amber-700",
+    secondary: "bg-white text-slate-700 ring-1 ring-inset ring-slate-300 hover:bg-slate-50",
+    danger: "bg-white text-rose-700 ring-1 ring-inset ring-rose-300 hover:bg-rose-50",
+  }[tone];
+  return (
+    <button {...rest} className={`rounded-md px-3 py-1.5 text-sm font-medium ${cls} ${rest.className ?? ""}`}>
+      {children}
+    </button>
+  );
 }
 
 export function Table({ head, children, dense = false }: { head: ReactNode[]; children: ReactNode; dense?: boolean }) {

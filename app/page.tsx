@@ -1,150 +1,152 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { connection } from "next/server";
-import { supabase, fetchAll } from "@/lib/supabase/server";
-import { Bar, Card, ErrorBox, Loading, PageHeader, Stat, Table, Td } from "@/components/ui";
-import { eur, num, pct, LIFECYCLE_LABEL } from "@/lib/format";
+import { supabase } from "@/lib/supabase/server";
+import { loadInteractions, loadLinks, loadPersons, loadReferenceDate, loadSegments } from "@/lib/data";
+import { evaluate, type Criteria } from "@/lib/segments";
+import { evaluateTrigger, triggerSummary, TRIGGER } from "@/lib/trigger";
+import { SSOT_PARAGRAPH } from "@/lib/ssot";
+import { Bar, Button, Card, ErrorBox, Flash, Loading, PageHeader, PasscodeField, Stat } from "@/components/ui";
+import { date, eur, LIFECYCLE_LABEL, LIFECYCLE_ORDER, num, pct } from "@/lib/format";
+import { setReferenceDate } from "./actions";
 
-export default function OverviewPage() {
+export default function OverviewPage(props: PageProps<"/">) {
   return (
     <>
-      <PageHeader
-        title="Overview"
-        subtitle="Barkwell Canine Care runs a boarding & grooming centre, a vet clinic, a pet shop and a shelter for abandoned dogs. Each one has its own system and its own idea of who a customer is. This CRM is the single source of truth that joins them."
-      />
-      <Card title="Why Barkwell needs a single source of truth" className="mb-6">
-        <p className="text-sm leading-6 text-slate-700">
-          The same dog owner books grooming online with one email, pays at the shop with another, and is known at the vet
-          only by a mobile number. Today nobody can tell that these are one family, so Barkwell cannot see which grooming
-          clients have never used the vet, cannot remind owners when a vaccination is due, sends offers to people who
-          never consented, and cannot tell whether the people who adopt a dog from the shelter go on to become customers.
-          Counting each system separately, Barkwell believes it has far more customers than it really has. This CRM mints
-          one identifier per person, records every rule it used to join the sources, keeps consent per channel, and turns
-          the joined data into audiences the business can act on on Monday.
-        </p>
+      <PageHeader title="Overview" subtitle="Live numbers computed from the CRM tables every time this page loads." />
+      <Card title="Why we need a single source of truth" className="mb-6">
+        <p className="text-sm leading-6 text-slate-700">{SSOT_PARAGRAPH}</p>
       </Card>
       <Suspense fallback={<Loading />}>
-        <OverviewData />
+        <OverviewData searchParams={props.searchParams} />
       </Suspense>
     </>
   );
 }
 
-type Row = {
-  lifecycle_stage: string;
-  value_cluster: string;
-  service_persona: string;
-  total_value_eur: number;
-  value_12m_eur: number;
-  email_reachable: boolean;
-  sms_reachable: boolean;
-  paid_count: number;
+type Dq = {
+  active_persons: number; raw_rows: number; with_usable_email: number; with_consent: number; reachable: number;
+  rows_collapsed: number; persons_merged: number; unlinked_rows: number; rows_in_review: number; stale_24m: number;
 };
 
-async function OverviewData() {
+async function OverviewData({ searchParams }: { searchParams: PageProps<"/">["searchParams"] }) {
   await connection();
+  const { msg } = await searchParams;
   const loaded = await (async () => {
-    const sb = supabase();
-    const rows = await fetchAll<Row>((a, b) =>
-      sb.from("contact_profile").select("lifecycle_stage,value_cluster,service_persona,total_value_eur,value_12m_eur,email_reachable,sms_reachable,paid_count").range(a, b),
-    );
-    const { data: passes } = await sb.from("identity_pass_summary").select("*");
-    const { data: dq } = await sb.from("dq_summary").select("*").single();
-
-    const total = rows.length;
-    const customers = rows.filter((r) => r.paid_count > 0).length;
-    const revenue12 = rows.reduce((s, r) => s + Number(r.value_12m_eur), 0);
-    const reachable = rows.filter((r) => r.email_reachable || r.sms_reachable).length;
-
-    const group = (key: keyof Row) => {
-      const m = new Map<string, { n: number; value: number; email: number }>();
-      for (const r of rows) {
-        const k = String(r[key]);
-        const g = m.get(k) ?? { n: 0, value: 0, email: 0 };
-        g.n++;
-        g.value += Number(r.total_value_eur);
-        if (r.email_reachable) g.email++;
-        m.set(k, g);
-      }
-      return [...m.entries()].sort((a, b) => b[1].n - a[1].n);
-    };
-    const lifecycle = ["prospect", "new_customer", "repeat", "lapsed"].map((k) => [k, rows.filter((r) => r.lifecycle_stage === k).length] as const);
-    const maxLc = Math.max(...lifecycle.map(([, n]) => n));
-    const p = (passes ?? []) as { match_pass: number; match_method: string; source_rows: number }[];
-    const rowsBy = (m: string) => p.filter((x) => x.match_method === m).reduce((s, x) => s + Number(x.source_rows), 0);
-    return { dq, total, customers, revenue12, reachable, group, lifecycle, maxLc, rowsBy };
+    const [persons, interactions, links, segments, ref] = await Promise.all([loadPersons(), loadInteractions(), loadLinks(), loadSegments(), loadReferenceDate()]);
+    const { data: dq, error } = await supabase().from("dq_summary").select("*").single();
+    if (error) throw new Error(error.message);
+    return { persons, interactions, links, segments, ref, dq: dq as Dq };
   })().catch((e: unknown) => e as Error);
   if (loaded instanceof Error) return <ErrorBox message={loaded.message} />;
-  const { dq, total, customers, revenue12, reachable, group, lifecycle, maxLc, rowsBy } = loaded;
+
+  const { persons, interactions, links, segments, ref, dq } = loaded;
+  const active = persons.filter((p) => !p.merged_into_person_id);
+  const reachable = active.filter((p) => p.is_reachable);
+  const revenue = active.reduce((s, p) => s + p.total_spend_eur, 0);
+  const newPersonRows = links.filter((l) => l.match_method === "new_person").length;
+  const trig = triggerSummary(evaluateTrigger(persons, interactions, ref));
+  const stages = LIFECYCLE_ORDER.map((s) => ({ s, n: active.filter((p) => p.lifecycle_stage === s).length }));
+  const maxStage = Math.max(1, ...stages.map((x) => x.n));
+
+  const quality = [
+    { label: "Raw rows that were duplicates", value: dq.rows_collapsed, of: dq.raw_rows, hint: "collapsed into an existing person" },
+    { label: "Persons with a usable email", value: dq.with_usable_email, of: dq.active_persons, hint: "valid after normalisation" },
+    { label: "Persons with marketing consent", value: dq.with_consent, of: dq.active_persons, hint: "latest answer = yes" },
+    { label: "Reachable persons", value: dq.reachable, of: dq.active_persons, hint: "consent + not suppressed + valid address" },
+    { label: "Raw rows waiting for review", value: dq.rows_in_review, of: dq.raw_rows, hint: "probable or cross-check matches" },
+    { label: "Persons with no visit in 24 months", value: dq.stale_24m, of: dq.active_persons, hint: "includes prospects who never visited" },
+  ];
+
   return (
-    <div className="space-y-6">
+    <>
+      <Flash msg={msg} />
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-5">
-        <Stat label="People (unique)" value={num(total)} hint={`from ${num(dq?.total_source_rows)} source rows`} />
-        <Stat label="Paying customers" value={num(customers)} hint={`${pct(customers, total)} of people`} />
-        <Stat label="Prospects" value={num(total - customers)} hint="never paid: shelter applicants" />
-        <Stat label="Revenue, last 12 months" value={eur(revenue12)} hint="care + vet + shop" />
-        <Stat label="Reachable (any channel)" value={num(reachable)} hint={`${pct(reachable, total)} with consent + address`} />
+        <Stat label="Active unique persons" value={num(active.length)} hint={`from ${num(dq.raw_rows)} raw rows in 3 sources`} />
+        <Stat
+          label="Raw rows resolved"
+          value={`${num(links.length)} / ${num(dq.raw_rows)}`}
+          hint={`${num(newPersonRows)} new_person · ${num(dq.rows_collapsed)} duplicates · ${num(dq.persons_merged)} merged ids`}
+        />
+        <Stat label="Reachable" value={num(reachable.length)} hint={`${pct(reachable.length, active.length)} of active persons`} />
+        <Stat label="Total revenue" value={eur(revenue)} hint="completed services only" />
+        <Stat label="Needs review" value={num(dq.rows_in_review)} hint={<Link href="/identity#review" className="link">open the queue</Link>} />
       </div>
 
-      <Card title="The identity sentence">
-        <p className="text-sm leading-6 text-slate-700">
-          Of <strong>{num(dq?.total_source_rows)}</strong> source rows, <strong>{num(rowsBy("email_exact"))}</strong> joined an existing person on email,{" "}
-          <strong>{num(rowsBy("new_contact_email"))}</strong> minted a new person from a new email, <strong>{num(rowsBy("phone_exact"))}</strong> joined on phone,{" "}
-          <strong>{num(dq?.contacts_merged)}</strong> contacts were merged and flagged because two emails shared one phone,{" "}
-          <strong>{num(rowsBy("new_contact_review"))}</strong> were queued for human review and <strong>{num(rowsBy("new_contact"))}</strong> matched nothing.
-          Result: <strong>{num(total)}</strong> real people, not {num(dq?.total_source_rows)}.{" "}
-          <Link href="/identity" className="text-amber-700 underline">See the rule →</Link>
-        </p>
-      </Card>
-
-      <div className="grid gap-6 lg:grid-cols-2">
-        <Card title="Lifecycle stage (derived)">
-          <div className="space-y-3">
-            {lifecycle.map(([k, n]) => (
-              <div key={k}>
-                <div className="mb-1 flex justify-between text-sm">
-                  <Link href={`/contacts?stage=${k}`} className="font-medium text-slate-800 hover:underline">{LIFECYCLE_LABEL[k]}</Link>
-                  <span className="tabular-nums text-slate-600">{num(n)} · {pct(n, total)}</span>
+      <div className="mt-6 grid gap-6 lg:grid-cols-3">
+        <Card title="Lifecycle stage">
+          <ul className="space-y-3">
+            {stages.map(({ s, n }) => (
+              <li key={s}>
+                <div className="flex justify-between text-sm">
+                  <Link href={`/contacts?stage=${s}`} className="link">{LIFECYCLE_LABEL[s]}</Link>
+                  <span className="tabular-nums text-slate-600">{n}</span>
                 </div>
-                <Bar value={n} max={maxLc} tone="bg-amber-500" />
-              </div>
+                <Bar value={n} max={maxStage} tone="bg-amber-500" />
+              </li>
             ))}
-          </div>
-          <p className="mt-4 text-xs text-slate-500">
-            Prospect = never paid. New customer = 1 paid visit. Repeat = 2+ paid visits. Lapsed = no paid visit in 365 days.
-          </p>
+          </ul>
+          <p className="mt-3 text-xs text-slate-500">Prospect: no visit yet · First-time: 1 visit · Repeat: 2+ visits · Lapsed: last visit over 365 days ago.</p>
         </Card>
 
-        <Card title="Value clusters (RFM)">
-          <Table head={["Cluster", "People", "Avg. lifetime value", "Email reachable"]} dense>
-            {group("value_cluster").map(([k, g]) => (
-              <tr key={k}>
-                <Td><Link className="hover:underline" href={`/contacts?cluster=${encodeURIComponent(k)}`}>{k}</Link></Td>
-                <Td className="tabular-nums">{num(g.n)}</Td>
-                <Td className="tabular-nums">{eur(g.value / g.n)}</Td>
-                <Td className="tabular-nums">{pct(g.email, g.n)}</Td>
-              </tr>
-            ))}
-          </Table>
-          <p className="mt-3 text-xs text-slate-500">
-            Recency, frequency and monetary value scored 1–5 among paying contacts. Champions = 4+ on all three.
+        <Card title="Segments (live)">
+          <ul className="divide-y divide-slate-100">
+            {segments.filter((s) => s.is_preset).map((s) => {
+              const r = evaluate(persons, s.criteria as Criteria);
+              return (
+                <li key={s.segment_id} className="flex items-center justify-between py-2 text-sm">
+                  <Link href={`/segments#seg-${s.segment_id}`} className="link">{s.name}</Link>
+                  <span className="tabular-nums">
+                    <strong>{r.reachable.length}</strong> <span className="text-slate-500">reachable of {r.gross.length}</span>
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+        </Card>
+
+        <Card title="Journey trigger (live)">
+          <p className="text-sm font-medium text-slate-800">{TRIGGER.name}</p>
+          <dl className="mt-3 grid grid-cols-3 gap-2 text-center text-sm">
+            <div className="rounded bg-emerald-50 p-2"><dt className="text-xs text-slate-500">Entered</dt><dd className="text-xl font-semibold">{trig.entered}</dd></div>
+            <div className="rounded bg-slate-50 p-2"><dt className="text-xs text-slate-500">Waiting</dt><dd className="text-xl font-semibold">{trig.waiting}</dd></div>
+            <div className="rounded bg-rose-50 p-2"><dt className="text-xs text-slate-500">Excluded</dt><dd className="text-xl font-semibold">{trig.excluded}</dd></div>
+          </dl>
+          <p className="mt-3 text-sm text-slate-600">
+            Activated {trig.activated.entered} · Control {trig.control.entered}.{" "}
+            <Link href="/segments#trigger" className="link">See who and why</Link>
           </p>
         </Card>
       </div>
 
-      <Card title="Service personas: what each family uses us for">
-        <Table head={["Persona", "People", "Share", "Avg. lifetime value", "Email reachable"]} dense>
-          {group("service_persona").map(([k, g]) => (
-            <tr key={k}>
-              <Td>{k}</Td>
-              <Td className="tabular-nums">{num(g.n)}</Td>
-              <Td className="tabular-nums">{pct(g.n, total)}</Td>
-              <Td className="tabular-nums">{eur(g.value / g.n)}</Td>
-              <Td className="tabular-nums">{pct(g.email, g.n)}</Td>
-            </tr>
+      <Card title="Data quality (each number with its denominator)" className="mt-6">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {quality.map((q) => (
+            <div key={q.label}>
+              <div className="flex justify-between text-sm">
+                <span className="text-slate-700">{q.label}</span>
+                <span className="tabular-nums font-medium">{q.value} / {q.of} ({pct(q.value, q.of)})</span>
+              </div>
+              <Bar value={q.value} max={q.of} />
+              <p className="mt-1 text-xs text-slate-500">{q.hint}</p>
+            </div>
           ))}
-        </Table>
+        </div>
       </Card>
-    </div>
+
+      <Card title="Reference date" className="mt-6">
+        <p className="text-sm text-slate-700">
+          Recency, lifecycle, &quot;future booking&quot; and the 21-day trigger are computed against <strong>{date(ref)}</strong>. It is fixed so the synthetic
+          scenarios stay stable; move it to see customers age.
+        </p>
+        <form action={setReferenceDate} className="mt-3 flex flex-wrap items-center gap-2">
+          <input type="hidden" name="back" value="/" />
+          <input type="date" name="reference_date" defaultValue={ref} className="input" />
+          <PasscodeField />
+          <Button>Set date</Button>
+          <Button tone="secondary" name="today" value="true">Use today</Button>
+        </form>
+      </Card>
+    </>
   );
 }
