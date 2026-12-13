@@ -88,7 +88,7 @@ async function SendData({ searchParams }: { searchParams: PageProps<"/segments/s
             <Composer
               subject={template.subject}
               body={template.body}
-              recipients={recipients.map((r) => ({ personId: r.person.person_id, fullName: r.person.full_name ?? "", channel: r.channel, address: r.address, firstName: r.firstName, dogName: r.dogName }))}
+              recipients={recipients.map((r) => ({ personId: r.person.person_id, fullName: r.person.full_name ?? "", channel: r.channel, address: r.address, firstName: r.firstName, dogName: r.dogName, service: r.service, usualService: r.usualService, otherService: r.otherService }))}
             />
           </Card>
           <Card title="Send from the CRM" className="mt-6">

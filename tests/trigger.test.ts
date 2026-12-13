@@ -11,7 +11,7 @@ const base: Person = {
   postal_code: "28009", district_or_city: "Retiro", lifecycle_stage: "first_time", consent_marketing: true, consent_channel: "email",
   consent_updated_at: null, suppressed_flag: false, suppression_reason: null, is_reachable: true, grooming_count: 0, daycare_hotel_count: 1,
   total_visits: 1, total_spend_eur: 25, recency_days: 30, has_future_booking: false, last_visit_at: null, first_visit_at: null, source_count: 1,
-  dogs_count: 1, open_reviews: 0,
+  dogs_count: 1, open_reviews: 0, last_lead_at: null, lead_recency_days: null, lead_interest: null,
 };
 const P = (o: Partial<Person>): Person => ({ ...base, ...o });
 let n = 0;

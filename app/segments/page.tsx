@@ -3,6 +3,7 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { loadCampaigns, loadInteractions, loadPersons, loadReferenceDate, loadSegments, type Campaign, type CampaignMessage } from "@/lib/data";
 import { CRITERIA_FIELDS, describe, evaluate, type Criteria } from "@/lib/segments";
+import { leadConversion } from "@/lib/leads";
 import { awaitingMessage, evaluateTrigger, triggerSummary, TRIGGER, type TriggerRow } from "@/lib/trigger";
 import type { Person } from "@/lib/types";
 import { Badge, Button, Card, ErrorBox, Flash, LifecycleBadge, Loading, PageHeader, Table, Td } from "@/components/ui";
@@ -94,6 +95,16 @@ async function SegmentsData({ searchParams }: { searchParams: PageProps<"/segmen
                   <p><span className="font-semibold text-slate-800">Who:</span> {s.description}</p>
                   {s.action && <p><span className="font-semibold text-slate-800">What to do:</span> {s.action}</p>}
                   <p className="font-mono text-xs text-slate-500">Rule: {describe(s.criteria as Criteria).join("  AND  ")}</p>
+                  {(s.criteria as Criteria).leadRecencyDaysLte != null && (() => {
+                    const lc = leadConversion(persons, interactions, ref);
+                    return (
+                      <p className="rounded bg-sky-50 p-2 text-xs text-sky-900">
+                        <strong>How we measure success:</strong> share of new leads who complete a first visit within 30 days of writing to us.{" "}
+                        {lc.rate == null ? "Not measurable yet." : `So far ${lc.converted} of ${lc.measured} (${pct(lc.converted, lc.measured)}).`}{" "}
+                        {lc.measuring > 0 && `${lc.measuring} recent ${lc.measuring === 1 ? "lead is" : "leads are"} still inside the 30 days.`}
+                      </p>
+                    );
+                  })()}
                   {last && <p className="text-xs text-slate-500">Last campaign: <Link href={`/segments/campaigns/${last.campaign_id}`} className="link">{dateTime(last.created_at)}</Link></p>}
                 </div>
                 <dl className="grid grid-cols-3 gap-2 text-center">

@@ -146,14 +146,14 @@ function AddRawRecord() {
             {field("client_name", "client_name", { placeholder: "Sra. Lucía Romero" })}
             {field("phone", "phone")}
             {field("email", "email", { className: "col-span-2" })}
+            {field("channel", "channel", { options: ["Reception", "WhatsApp", "web"] })}
+            {field("booking_status", "booking_status", { options: ["", "completed", "scheduled", "cancelled", "no_show"] })}
             {field("dog_name", "dog_name")}
             {field("breed", "breed")}
             {field("service_detail", "service_detail", { placeholder: "Full groom" })}
             {field("amount_eur", "amount_eur", { placeholder: "45" })}
             {field("requested_at", "requested_at", { type: "datetime-local" })}
             {field("appointment_at", "appointment_at", { type: "datetime-local" })}
-            {field("channel", "channel", { options: ["Reception", "WhatsApp", "web"] })}
-            {field("booking_status", "booking_status", { options: ["", "completed", "scheduled", "cancelled", "no_show"] })}
             {field("postal_code", "postal_code")}
             {consent}
             <div className="col-span-2 flex gap-2"><Button>Store &amp; resolve</Button></div>
@@ -166,6 +166,8 @@ function AddRawRecord() {
             {field("owner_name", "owner_name")}
             {field("phone", "phone")}
             {field("email", "email", { className: "col-span-2" })}
+            {field("channel", "channel", { options: ["Reception", "WhatsApp", "web"] })}
+            {field("booking_status", "booking_status", { options: ["", "completed", "scheduled", "cancelled", "no_show"] })}
             {field("dog_name", "dog_name")}
             {field("breed", "breed")}
             {field("stay_mode", "stay_mode", { options: ["daycare", "hotel"] })}
@@ -173,8 +175,6 @@ function AddRawRecord() {
             {field("requested_at", "requested_at", { type: "datetime-local" })}
             {field("check_in_at", "check_in_at", { type: "datetime-local" })}
             {field("check_out_at", "check_out_at", { type: "datetime-local" })}
-            {field("channel", "channel", { options: ["WhatsApp", "Reception", "web"] })}
-            {field("booking_status", "booking_status", { options: ["", "completed", "scheduled", "cancelled", "no_show"] })}
             {field("postal_code", "postal_code")}
             {consent}
             <div className="col-span-2 flex gap-2"><Button>Store &amp; resolve</Button></div>

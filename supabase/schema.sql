@@ -230,12 +230,15 @@ insert into segment (name, description, action, criteria, is_preset) values
 ('Champions', 'Frequent groomers who also use daycare or the hotel, seen in the last 6 months.',
  'Priority booking and early access to key dates (Christmas, summer). No discount.',
  '{"groomingCountGt":3,"daycareHotelCountGte":1,"recencyDaysLte":180}', true),
-('Loyals', 'Regular groomers who have never tried daycare or the hotel.',
- 'Service expansion: a first daycare day or hotel night offer.',
- '{"groomingCountGt":2,"daycareHotelCountEq":0,"recencyDaysLte":180}', true),
+('Loyals', 'Repeat customers of ONE service line, seen in the last 6 months: 2+ grooming visits and never daycare or the hotel, or 2+ daycare/hotel visits and never grooming.',
+ 'Cross-sell the other line: groomers get a first daycare day or hotel night; daycare and hotel customers get a first grooming session.',
+ '{"oneServiceVisitsGte":2,"recencyDaysLte":180}', true),
 ('At Risk', 'One single visit, more than 9 months ago, nothing booked.',
  'Reactivation after a one-off first visit.',
- '{"totalVisitsEq":1,"recencyDaysGt":270,"hasFutureBooking":false}', true);
+ '{"totalVisitsEq":1,"recencyDaysGt":270,"hasFutureBooking":false}', true),
+('New Leads', 'Filled in the website form in the last 30 days and have not come in yet.',
+ 'Welcome email with a first-visit offer for the service they asked about. Success = share who complete a first visit within 30 days.',
+ '{"lifecycleStages":["prospect"],"leadRecencyDaysLte":30,"hasFutureBooking":false,"noOpenReview":true}', true);
 
 -- ---------------------------------------------------------------------
 -- CAMPAIGNS: every message sent from the CRM, per person. Control-group
@@ -403,7 +406,8 @@ agg as (
     max(coalesce(i.ended_at, i.occurred_at)) filter (where i.status = 'completed' and i.type <> 'lead') as last_visit_at,
     min(i.occurred_at) filter (where i.status = 'completed' and i.type <> 'lead')            as first_visit_at,
     bool_or(i.status = 'scheduled' and i.occurred_at::date > (select reference_date from ref)) as has_future_booking,
-    count(distinct i.source_name)                                                              as source_count
+    count(distinct i.source_name)                                                              as source_count,
+    max(i.occurred_at) filter (where i.type = 'lead')                                          as last_lead_at
   from person_core p
   left join interaction i on i.person_id = p.person_id
   group by p.person_id
@@ -449,7 +453,12 @@ select
   a.source_count,
   (select count(*) from dog d where d.person_id = p.person_id and d.merged_into_dog_id is null) as dogs_count,
   (select count(*) from person_source_link l where l.person_id = p.person_id and l.review_status = 'needs_review') as open_reviews,
-  p.created_at
+  p.created_at,
+  -- leads (web form): when the last one arrived and what it asked for (New Leads segment)
+  a.last_lead_at,
+  ((select reference_date from ref) - a.last_lead_at::date) as lead_recency_days,
+  (select lower(substring(i2.detail from 'Interested in (.*)')) from interaction i2
+    where i2.person_id = p.person_id and i2.type = 'lead' order by i2.occurred_at desc limit 1) as lead_interest
 from person_core p
 join agg a on a.person_id = p.person_id
 left join postal_area pa on pa.postal_code = p.postal_code

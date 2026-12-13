@@ -31,7 +31,7 @@ If booking_status is empty it is inferred from the date against the reference da
 
 ## The `person` view (spec fields)
 
-person_id, merged_into_person_id, full_name, name_norm, email_norm, phone_norm, postal_code, district_or_city, lifecycle_stage, consent_marketing, consent_channel, consent_updated_at, suppressed_flag, suppression_reason, is_reachable, grooming_count, daycare_hotel_count, total_visits, total_spend_eur, recency_days, has_future_booking.
+person_id, merged_into_person_id, full_name, name_norm, email_norm, phone_norm, postal_code, district_or_city, lifecycle_stage, consent_marketing, consent_channel, consent_updated_at, suppressed_flag, suppression_reason, is_reachable, grooming_count, daycare_hotel_count, total_visits, total_spend_eur, recency_days, has_future_booking, last_lead_at, lead_recency_days (days since the latest web lead), lead_interest (grooming / daycare / hotel, from the latest lead).
 
 - Counts, spend and recency use **completed** interactions only; leads are not visits.
 - `lifecycle_stage`: prospect (0 visits), lapsed (last visit > 365 days), first_time (1 visit), repeat (2+).

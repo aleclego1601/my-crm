@@ -9,6 +9,9 @@ export interface ComposerRecipient {
   address: string | null;
   firstName: string;
   dogName: string;
+  service: string;
+  usualService?: string;
+  otherService?: string;
 }
 
 const CHANNEL_TEXT: Record<Channel, string> = {
@@ -22,9 +25,9 @@ export function Composer({ subject: s0, body: b0, recipients }: { subject: strin
   const [subject, setSubject] = useState(s0);
   const [body, setBody] = useState(b0);
   const [i, setI] = useState(0);
-  const sample = recipients[i] ?? { firstName: "Lucía", dogName: "Bruno", fullName: "Sample", personId: "", channel: "email", address: null };
+  const sample = recipients[i] ?? { firstName: "Lucía", dogName: "Bruno", service: "a first visit", fullName: "Sample", personId: "", channel: "email", address: null };
   const emails = recipients.filter((r) => r.channel === "email" && r.address);
-  const generic = { firstName: "there", dogName: "your dog" };
+  const generic = { firstName: "there", dogName: "your dog", service: "a first visit" };
 
   return (
     <div className="grid gap-6 lg:grid-cols-2">
@@ -38,7 +41,8 @@ export function Composer({ subject: s0, body: b0, recipients }: { subject: strin
           <textarea name="body" value={body} onChange={(e) => setBody(e.target.value)} rows={12} className="input w-full font-sans" />
         </label>
         <p className="text-xs text-slate-500">
-          Write <code>{"{first_name}"}</code> and <code>{"{dog_name}"}</code>: each person gets their own. The unsubscribe line is added at the end
+          Write <code>{"{first_name}"}</code>, <code>{"{dog_name}"}</code>, <code>{"{service}"}</code> (the service they asked about on the web),{" "}
+          <code>{"{usual_service}"}</code> (the service line they already use) and <code>{"{other_service}"}</code> (the one they have not tried): each person gets their own. The unsubscribe line is added at the end
           automatically.
         </p>
       </div>

@@ -26,6 +26,9 @@ export interface Person {
   source_count: number;
   dogs_count: number;
   open_reviews: number;
+  last_lead_at: string | null;
+  lead_recency_days: number | null;
+  lead_interest: string | null;
 }
 
 export interface Dog {

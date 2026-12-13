@@ -18,6 +18,10 @@ export interface Criteria {
   hasFutureBooking?: boolean;
   lifecycleStages?: string[];
   postalPrefix?: string;
+  leadRecencyDaysLte?: number;
+  noOpenReview?: boolean;
+  /** Repeat customer of ONE service line: (grooming ≥ n AND daycare/hotel = 0) OR (daycare/hotel ≥ n AND grooming = 0). */
+  oneServiceVisitsGte?: number;
 }
 
 /** Each criterion with its label, so the rule is always shown in words next to the count. */
@@ -34,6 +38,9 @@ export const CRITERIA_FIELDS: { key: keyof Criteria; label: string; kind: "numbe
   { key: "hasFutureBooking", label: "has_future_booking =", kind: "boolean" },
   { key: "lifecycleStages", label: "lifecycle_stage in", kind: "stages" },
   { key: "postalPrefix", label: "postal_code starts with", kind: "text" },
+  { key: "oneServiceVisitsGte", label: "visits on ONE service line only (the other = 0) ≥", kind: "number" },
+  { key: "leadRecencyDaysLte", label: "days since web lead ≤", kind: "number" },
+  { key: "noOpenReview", label: "no open identity review =", kind: "boolean" },
 ];
 
 export function describe(c: Criteria): string[] {
@@ -41,6 +48,10 @@ export function describe(c: Criteria): string[] {
   for (const f of CRITERIA_FIELDS) {
     const v = c[f.key];
     if (v === undefined || v === null || v === "" || (Array.isArray(v) && !v.length)) continue;
+    if (f.key === "oneServiceVisitsGte") {
+      out.push(`((grooming_count ≥ ${v} AND daycare_hotel_count = 0) OR (daycare_hotel_count ≥ ${v} AND grooming_count = 0))`);
+      continue;
+    }
     out.push(`${f.label} ${Array.isArray(v) ? v.join(", ") : String(v)}`);
   }
   return out;
@@ -55,12 +66,19 @@ export function matchesBehaviour(p: Person, c: Criteria): boolean {
   if (c.daycareHotelCountEq != null && !(n(p.daycare_hotel_count) === c.daycareHotelCountEq)) return false;
   if (c.totalVisitsEq != null && !(n(p.total_visits) === c.totalVisitsEq)) return false;
   if (c.totalVisitsGte != null && !(n(p.total_visits) >= c.totalVisitsGte)) return false;
+  if (c.oneServiceVisitsGte != null) {
+    const g = n(p.grooming_count), dh = n(p.daycare_hotel_count), k = c.oneServiceVisitsGte;
+    if (!((g >= k && dh === 0) || (dh >= k && g === 0))) return false;
+  }
   if (c.recencyDaysLte != null && !(rec != null && n(rec) <= c.recencyDaysLte)) return false;
   if (c.recencyDaysGt != null && !(rec != null && n(rec) > c.recencyDaysGt)) return false;
   if (c.spendGte != null && !(n(p.total_spend_eur) >= c.spendGte)) return false;
   if (c.hasFutureBooking != null && p.has_future_booking !== c.hasFutureBooking) return false;
   if (c.lifecycleStages?.length && !c.lifecycleStages.includes(p.lifecycle_stage)) return false;
   if (c.postalPrefix && !(p.postal_code ?? "").startsWith(c.postalPrefix)) return false;
+  if (c.leadRecencyDaysLte != null && !(p.lead_recency_days != null && n(p.lead_recency_days) <= c.leadRecencyDaysLte)) return false;
+  // a person still in identity review may be a duplicate of an existing customer: do not welcome them as new
+  if (c.noOpenReview && n(p.open_reviews) > 0) return false;
   return true;
 }
 

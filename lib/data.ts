@@ -16,6 +16,7 @@ export async function loadPersons(): Promise<Person[]> {
     dogs_count: Number(p.dogs_count),
     open_reviews: Number(p.open_reviews),
     source_count: Number(p.source_count),
+    lead_recency_days: p.lead_recency_days == null ? null : Number(p.lead_recency_days),
   }));
 }
 

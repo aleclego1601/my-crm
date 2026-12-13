@@ -13,6 +13,9 @@ export interface Recipient {
   address: string | null; // email, phone, or null for social ads
   firstName: string;
   dogName: string;
+  service: string; // what their last web lead asked about
+  usualService: string; // the service line they already use (Loyals)
+  otherService: string; // the service line they have not tried yet (Loyals)
 }
 
 export interface Template {
@@ -23,7 +26,7 @@ export interface Template {
 const SIGNATURE = "\n\nThe Barkwell team\nDog daycare · grooming · hotel";
 const FOOTER = "\n\n—\nYou receive this because you agreed to hear from Barkwell. Reply \"unsubscribe\" and we will not write again.";
 
-/** A ready-to-send text per segment, matching the segment's action. Placeholders: {first_name}, {dog_name}. */
+/** A ready-to-send text per segment, matching the segment's action. Placeholders: {first_name}, {dog_name}, {service}, {usual_service}, {other_service}. */
 export function defaultTemplate(segmentName: string | "journey"): Template {
   switch (segmentName) {
     case "Champions":
@@ -33,13 +36,18 @@ export function defaultTemplate(segmentName: string | "journey"): Template {
       };
     case "Loyals":
       return {
-        subject: "{dog_name} would love a day at daycare",
-        body: "Hi {first_name},\n\n{dog_name} is a regular at our grooming salon, so we already know each other. Did you know we also run a daycare (supervised play groups, 08:00 to 19:00) and a dog hotel for when you travel?\n\nReply to book a first daycare day and we will plan it around {dog_name}'s next grooming." + SIGNATURE,
+        subject: "Something new for {dog_name}",
+        body: "Hi {first_name},\n\n{dog_name} is a regular at our {usual_service}, so we already know each other well. Next time, why not try {other_service}? Same team, same notes about {dog_name}: nothing to explain twice.\n\nReply to book it and we will plan it around {dog_name}'s next visit." + SIGNATURE,
       };
     case "At Risk":
       return {
         subject: "We miss {dog_name}",
         body: "Hi {first_name},\n\nIt has been a while since {dog_name}'s visit. We would love to see you both again, whether for a bath, a full groom or a day of play at daycare.\n\nReply with a day that suits you and we will find a slot." + SIGNATURE,
+      };
+    case "New Leads":
+      return {
+        subject: "Welcome to Barkwell, {first_name}: {dog_name}'s first visit",
+        body: "Hi {first_name},\n\nThanks for writing to us about {service} for {dog_name}. The first visit is the most important one, so we keep it calm: a short meet-and-greet, a look at {dog_name}'s vaccine booklet and any notes you want us to know (allergies, fears, favourite toys).\n\nAs a welcome, your first visit includes a free nail trim. Reply with a day that suits you and we will book it." + SIGNATURE,
       };
     case "journey":
       return {
@@ -51,8 +59,23 @@ export function defaultTemplate(segmentName: string | "journey"): Template {
   }
 }
 
-export function personalize(text: string, r: Pick<Recipient, "firstName" | "dogName">): string {
-  return text.replaceAll("{first_name}", r.firstName).replaceAll("{dog_name}", r.dogName);
+const SERVICE_TEXT: Record<string, string> = { grooming: "a grooming session", daycare: "a day at daycare", hotel: "a night at our dog hotel" };
+
+/** Loyals cross-sell: the line they use and the one they have not tried. */
+export function serviceLines(p: Pick<Person, "grooming_count" | "daycare_hotel_count">): { usual: string; other: string } {
+  const g = Number(p.grooming_count), dh = Number(p.daycare_hotel_count);
+  if (g > 0 && dh === 0) return { usual: "grooming salon", other: "a day at daycare or a night at our dog hotel" };
+  if (dh > 0 && g === 0) return { usual: "daycare and hotel", other: "a first grooming session (bath, cut and nails)" };
+  return { usual: "centre", other: "the service you have not tried yet" };
+}
+
+export function personalize(text: string, r: Pick<Recipient, "firstName" | "dogName"> & { service?: string; usualService?: string; otherService?: string }): string {
+  return text
+    .replaceAll("{first_name}", r.firstName)
+    .replaceAll("{dog_name}", r.dogName)
+    .replaceAll("{service}", r.service ?? "a first visit")
+    .replaceAll("{usual_service}", r.usualService ?? "centre")
+    .replaceAll("{other_service}", r.otherService ?? "the service you have not tried yet");
 }
 
 export const withFooter = (body: string) => body + FOOTER;
@@ -70,6 +93,9 @@ export function toRecipients(persons: Person[], dogs: Dog[]): Recipient[] {
         address: channel === "email" ? p.email_norm : channel === "whatsapp_sms" ? p.phone_norm : null,
         firstName: (p.full_name ?? "there").split(" ")[0],
         dogName: dog?.dog_name ?? "your dog",
+        service: SERVICE_TEXT[p.lead_interest ?? ""] ?? "grooming, daycare or the hotel",
+        usualService: serviceLines(p).usual,
+        otherService: serviceLines(p).other,
       };
     });
 }

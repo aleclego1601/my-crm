@@ -11,7 +11,7 @@
  *   Ana Moreno      Javier's partner: same phone, other name, other dog -> cross_check_review.
  *   Carmen Ruiz     Champion profile but said NO to marketing -> excluded everywhere.
  *   Pablo Herrero   Loyal (grooming only). Dog "Luna".
- *   Elena Navarro   Loyal, consent via social ads.
+ *   Elena Navarro   Loyal through daycare only (never grooming), consent via social ads.
  *   Sergio Castillo Loyal profile but unsubscribed (suppression list) -> excluded.
  *   Marta Gil       At Risk (one visit 10 months ago). Later web lead with new email/phone,
  *                   same name + same dog -> probable_name_dog.
@@ -23,7 +23,9 @@
  *   Andrés León     Trigger: first daycare ended 12 days ago -> still waiting for day 21.
  *   Hugo Santos     Trigger: excluded, booked a Christmas hotel stay before day 21.
  *   Laura Méndez    Trigger: excluded, no marketing consent.
- *   Tomás Rey       Prospect: only a website lead.
+ *   Tomás Rey       New Leads: website lead 5 days ago, nothing booked.
+ *   Paula Ibáñez    New Leads: grooming enquiry 9 days ago.
+ *   Clara Soto      New Leads rule matches but no consent -> excluded.
  */
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -137,11 +139,12 @@ const note = (row: string, source: string, f: { size_or_age?: string; care_notes
   note(r1, "source_grooming", { size_or_age: "Small, 5 years", care_notes: "Sensitive skin: hypoallergenic shampoo only.", grooming_notes: "Hand-stripping, no clippers on the back.", vaccine_status: "Up to date" });
 }
 {
+  // daycare-only regular: Loyals through the second branch (2+ daycare/hotel visits, never grooming)
   const a = { name: "Elena Navarro", email: "elena.navarro@example.com", phone: "655 600 505", postal: "28036", consent: "yes", consentChannel: "instagram" };
-  groom(a, "Coco", "Toy Poodle", 140, "15:30", { detail: "Full groom", amount: "48", channel: "web" });
-  groom(a, "Coco", "Toy Poodle", 90, "15:30", { detail: "Full groom", amount: "48", channel: "web" });
-  groom(a, "Coco", "Toy Poodle", 35, "16:45", { detail: "Full groom", amount: "48", channel: "web", bookedTime: "00:15" });
-  groom(a, "Coco", "Toy Poodle", -15, "15:30", { detail: "Full groom", amount: "48", status: "cancelled", channel: "web" });
+  stay(a, "Coco", "Toy Poodle", "daycare", 140, 140, { amount: "25", channel: "web", bookedDaysBefore: 6, bookedTime: "10:12" });
+  stay(a, "Coco", "Toy Poodle", "daycare", 90, 90, { amount: "25", channel: "web" });
+  stay(a, "Coco", "Toy Poodle", "hotel", 38, 35, { channel: "web", bookedTime: "00:15" });
+  stay(a, "Coco", "Toy Poodle", "daycare", -15, -15, { amount: "25", status: "cancelled", channel: "web", bookedDaysBefore: 20 });
 }
 {
   const a = { name: "Sergio Castillo", email: "sergio.castillo@example.com", phone: "666 700 606", postal: "28020", consent: "yes", consentChannel: "email" };
@@ -198,6 +201,12 @@ const note = (row: string, source: string, f: { size_or_age?: string; care_notes
 }
 // ---------------------------------------------------------------- Prospect
 lead({ name: "Tomás Rey", email: "tomas.rey@example.com", phone: "6123", postal: "28108" }, "Chispa", "daycare", 5, "11:58", "yes");
+// New Leads segment: a recent grooming enquiry (in) and a lead without consent (excluded).
+// (person_ids follow arrival order, so new scenarios are always the most recent rows:
+// older ones would renumber everybody and change the journey's control group)
+lead({ name: "Paula Ibáñez", email: "Paula.Ibanez@example.com", phone: "611 222 333", postal: "28006" }, "Coco", "grooming", 9, "08:47", "yes");
+lead({ name: "Clara Soto", email: "clara.soto@example.com", phone: "622 333 444", postal: "28015" }, "Trufa", "daycare", 12, "22:10", "no");
+
 
 // ---------------------------------------------------------------- write CSVs
 function csv(rows: Raw[], cols: string[]): string {

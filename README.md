@@ -46,7 +46,7 @@ The app has exactly five tabs: **Overview**, **Contacts & Dogs**, **Identity & S
 
 Merges never delete: the merged id keeps `merged_into_person_id`. Every merge and review decision can be undone in the app.
 
-Result on the synthetic data: **47 raw rows → 17 person_ids** (25 exact_email, 4 exact_phone, 16 new_person, 1 probable_name_dog, 1 cross_check_review).
+Result on the synthetic data: **49 raw rows (25 grooming, 20 daycare/hotel, 4 web leads) → 19 person_ids** (25 exact_email, 4 exact_phone, 18 new_person, 1 probable_name_dog, 1 cross_check_review).
 
 ## Consent and reachability
 
@@ -57,8 +57,9 @@ Result on the synthetic data: **47 raw rows → 17 person_ids** (25 exact_email,
 | Segment | Rule (always plus `is_reachable`) | Action |
 |---|---|---|
 | Champions | grooming_count > 3, daycare_hotel_count ≥ 1, recency_days ≤ 180 | Priority booking / early access, no discount |
-| Loyals | grooming_count > 2, daycare_hotel_count = 0, recency_days ≤ 180 | Expand to daycare / hotel |
+| Loyals | (grooming_count ≥ 2 AND daycare_hotel_count = 0) OR (daycare_hotel_count ≥ 2 AND grooming_count = 0), recency_days ≤ 180 | Cross-sell the other line: groomers get daycare / hotel, daycare & hotel customers get grooming |
 | At Risk | total_visits = 1, recency_days > 270, no future booking | Reactivation |
+| New Leads | lifecycle_stage = prospect, web lead in the last 30 days, no future booking, no open identity review | Welcome email with a first-visit offer for the service they asked about. Success = % who complete a first visit within 30 days |
 
 **Trigger: post first stay or daycare with no second booking (day 21).** Event: a daycare/hotel interaction becomes completed. Entry on day 21 if reachable, exactly 1 completed stay, no second booking, no future booking. Excluded: unreachable, merged, already booked again. Control: 20 % (person_id number divisible by 5). Success: second-booking rate within 30 days, activated vs control. Full plan: [`docs/ACTIVATION_PLAN.md`](docs/ACTIVATION_PLAN.md).
 
