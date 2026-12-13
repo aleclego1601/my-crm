@@ -13,6 +13,7 @@ import {
 } from "@/components/ui";
 import { units, CHANNEL_LABEL, CONSENT_CHANNEL_LABEL, date, dateTime, eur, num, SOURCE_LABEL, TYPE_ICON } from "@/lib/format";
 import { addInteraction, setInteractionStatus, suppressPerson, updateConsent, updateDog } from "../../actions";
+import { CAP_DAYS } from "@/lib/contact-policy";
 
 export default function PersonPage(props: PageProps<"/contacts/[id]">) {
   return (
@@ -291,6 +292,17 @@ async function PersonDetail({ params, searchParams }: { params: PageProps<"/cont
       </Card>
 
       <Card title={`Messages from the CRM (${messages.length})`} className="mt-6">
+        {(() => {
+          const lastContact = messages.filter((m) => m.status === "sent" || m.status === "logged").map((m) => m.sent_at).sort().at(-1);
+          if (!lastContact) return null;
+          const next = new Date(Date.parse(lastContact) + CAP_DAYS * 86_400_000).toISOString().slice(0, 10);
+          return (
+            <p className="mb-2 text-xs text-slate-600">
+              <Link href="/segments#contact-rules" className="link">Contact rules</Link>: last message on {lastContact.slice(0, 10)}, so the next marketing message is possible from{" "}
+              <strong>{next}</strong> (1 message every {CAP_DAYS} days).
+            </p>
+          );
+        })()}
         {messages.length ? (
           <Table head={["When", "Campaign", "Subject", "Channel", "Status"]} dense>
             {messages.map((m) => (

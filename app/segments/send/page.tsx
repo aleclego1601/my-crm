@@ -5,6 +5,7 @@ import { loadCampaigns, loadDogs, loadInteractions, loadPersons, loadReferenceDa
 import { evaluate, type Criteria } from "@/lib/segments";
 import { awaitingMessage, evaluateTrigger, TRIGGER } from "@/lib/trigger";
 import { defaultTemplate, deliveryMode, toRecipients } from "@/lib/campaigns";
+import { buildPolicy, CAP_DAYS, HOLD_LABEL, type Audience } from "@/lib/contact-policy";
 import { Button, Card, ErrorBox, Flash, Loading, PageHeader } from "@/components/ui";
 import { Composer } from "@/components/Composer";
 import { sendCampaign } from "../../actions";
@@ -33,6 +34,7 @@ async function SendData({ searchParams }: { searchParams: PageProps<"/segments/s
   let template;
   let targets;
   let heldOut = 0;
+  let audience: Audience = { kind: "journey" };
   let excluded = 0;
   if (journey) {
     const journeyIds = new Set(campaigns.filter((c) => c.kind === "journey").map((c) => c.campaign_id));
@@ -50,10 +52,14 @@ async function SendData({ searchParams }: { searchParams: PageProps<"/segments/s
     targets = r.reachable;
     excluded = r.excluded.length;
     title = `Campaign to ${seg.name}`;
+    audience = { kind: "segment", segmentId: Number(seg.segment_id), name: seg.name };
     why = `${seg.description ?? ""} Recommended action: ${seg.action ?? "—"}`;
     template = defaultTemplate(seg.name);
   }
-  const recipients = toRecipients(targets, dogs);
+  // contact policy: 1 message / 30 days, never the same one twice, journey first, priority order
+  const policy = buildPolicy({ persons, segments, triggerRows: evaluateTrigger(persons, interactions, ref), campaigns, messages });
+  const { ready, held: waiting } = policy.split(targets, audience);
+  const recipients = toRecipients(ready, dogs);
   const mode = deliveryMode();
   const byChannel = (c: string) => recipients.filter((r) => r.channel === c).length;
 
@@ -74,8 +80,20 @@ async function SendData({ searchParams }: { searchParams: PageProps<"/segments/s
         </div>
         <p className="mt-3 text-xs text-slate-500">
           Each person is contacted only on the channel they agreed to. People without consent, suppressed or merged are never on this list. The list is recalculated when you press
-          Send, so it is always current.
+          Send, so it is always current. Contact rules: at most one message per person every {CAP_DAYS} days (segments and journey together), never the same
+          message twice, the day-21 journey goes first, and the most time-sensitive segment wins.
         </p>
+        {waiting.length > 0 && (
+          <div className="mt-2 rounded bg-amber-50 p-2 text-xs text-amber-900">
+            <p className="font-semibold">Waiting, not in this send ({waiting.length}):</p>
+            <ul className="mt-1 list-disc pl-4">
+              {waiting.map(({ person, hold }) => (
+                <li key={person.person_id}>{person.person_id} {person.full_name}: <strong>{HOLD_LABEL[hold.code]}</strong>, {hold.text}</li>
+              ))}
+            </ul>
+            {journey && <p className="mt-1">They stay in the journey and get the message when the pause ends, if their 30-day window is still open.</p>}
+          </div>
+        )}
       </Card>
 
       {recipients.length === 0 ? (

@@ -63,6 +63,8 @@ Result on the synthetic data: **49 raw rows (25 grooming, 21 daycare days, 4 web
 
 **Trigger: after a first daycare day with no second booking (day 21).** Event: a daycare day becomes completed. Entry on day 21 if reachable, exactly 1 completed daycare day, no second booking, no future booking. Excluded: unreachable, merged, already booked again. Control: 20 % (person_id number divisible by 5). Success: second-booking rate within 30 days, activated vs control. Full plan: [`docs/ACTIVATION_PLAN.md`](docs/ACTIVATION_PLAN.md).
 
+**Contact rules.** One message per person every 30 days (segments and journey together), never the same message twice, the journey goes first, and priority Journey > New Leads > At Risk > Loyals > Champions. Who is waiting, why and until when is shown on screen. Code: `lib/contact-policy.ts`.
+
 ## Sending messages from the CRM
 
 Every segment and the journey have a **Write & send** button. The CRM proposes a text that matches the segment's action, personalises it (`{first_name}`, `{dog_name}`), and sends it only to people who can be contacted, each on their consented channel. Every message is stored in `campaign_message` and shown in the customer's profile; the journey's control group is stored as `held_out` and never contacted.

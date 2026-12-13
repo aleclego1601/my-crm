@@ -52,7 +52,7 @@ export function defaultTemplate(segmentName: string | "journey"): Template {
     case "journey":
       return {
         subject: "How did {dog_name} enjoy daycare?",
-        body: "Hi {first_name},\n\nThree weeks ago {dog_name} spent a first day with us at daycare. We hope you both enjoyed it! Dogs settle in faster when the second visit comes soon: reply with a day that suits you and we will save {dog_name} a spot in the play group." + SIGNATURE,
+        body: "Hi {first_name},\n\nThree weeks ago {dog_name} spent a first day with us at daycare. We hope you both enjoyed it! Dogs settle in faster when the second visit comes soon, so here is a small push: book {dog_name}'s second daycare day in the next 30 days and it is half price.\n\nReply with a day that suits you and we will save {dog_name} a spot in the play group." + SIGNATURE,
       };
     default:
       return { subject: "News from Barkwell for {dog_name}", body: "Hi {first_name},\n\n" + SIGNATURE };

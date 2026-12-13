@@ -13,7 +13,8 @@ import { normalizeAmount, normalizeDate, normalizeDogName } from "@/lib/normaliz
 import { criteriaFromForm, evaluate, type Criteria } from "@/lib/segments";
 import { deliveryMode, personalize, sendViaResend, toRecipients, withFooter } from "@/lib/campaigns";
 import { awaitingMessage, evaluateTrigger, TRIGGER } from "@/lib/trigger";
-import { loadDogs, loadInteractions, loadPersons, loadReferenceDate, loadSegments } from "@/lib/data";
+import { loadCampaigns, loadDogs, loadInteractions, loadPersons, loadReferenceDate, loadSegments } from "@/lib/data";
+import { buildPolicy } from "@/lib/contact-policy";
 import type { Person } from "@/lib/types";
 
 const str = (f: FormData, k: string) => {
@@ -288,7 +289,11 @@ export async function sendCampaign(f: FormData) {
     targets = evaluate(persons, seg!.criteria as Criteria).reachable;
     name = `Segment: ${seg!.name}`;
   }
-  if (!targets.length && !heldOut.length) go(back, "Nobody to send to right now.");
+  // contact policy (lib/contact-policy.ts): 1 message / 30 days, never the same one twice, journey first, priority order
+  const { campaigns, messages } = await loadCampaigns();
+  const policy = buildPolicy({ persons, segments, triggerRows: evaluateTrigger(persons, interactions, ref), campaigns, messages });
+  targets = policy.split(targets, kind === "journey" ? { kind: "journey" } : { kind: "segment", segmentId: Number(segmentId), name: segments.find((s) => String(s.segment_id) === segmentId)!.name }).ready;
+  if (!targets.length && !heldOut.length) go(back, "Nobody can get a message right now: everyone in this list is waiting because of the contact rules.");
 
   const mode = deliveryMode();
   const { data: camp, error } = await sb

@@ -38,3 +38,12 @@ test("without both RESEND_API_KEY and EMAIL_TEST_RECIPIENT nothing is really sen
   process.env.EMAIL_TEST_RECIPIENT = "me@example.com";
   assert.equal(deliveryMode(), "demo_log");
 });
+
+test("each segment and the journey have their own message", async () => {
+  const { defaultTemplate: t } = await import("../lib/campaigns");
+  const subjects = ["Champions", "Loyals", "At Risk", "New Leads", "journey"].map((n) => t(n).subject);
+  assert.equal(new Set(subjects).size, subjects.length);
+  assert.doesNotMatch(t("journey").subject + t("journey").body, /priority/i);
+  assert.match(t("journey").body, /second daycare day/);
+});
+

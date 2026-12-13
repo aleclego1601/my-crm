@@ -1,14 +1,17 @@
-import { loadPersons, loadSegments } from "@/lib/data";
+import { loadCampaigns, loadInteractions, loadPersons, loadReferenceDate, loadSegments } from "@/lib/data";
+import { buildPolicy } from "@/lib/contact-policy";
+import { evaluateTrigger } from "@/lib/trigger";
 import { evaluate, type Criteria } from "@/lib/segments";
 
-/** CSV of the REACHABLE members of a segment: only what a campaign tool needs, and only people who said yes. */
+/** CSV of the members of a segment who can get the message NOW (consent + contact rules): only what a campaign tool needs. */
 export async function GET(_req: Request, ctx: RouteContext<"/api/segments/[id]/export">) {
   try {
     const { id } = await ctx.params;
-    const [segments, persons] = await Promise.all([loadSegments(), loadPersons()]);
+    const [segments, persons, interactions, ref, { campaigns, messages }] = await Promise.all([loadSegments(), loadPersons(), loadInteractions(), loadReferenceDate(), loadCampaigns()]);
     const seg = segments.find((s) => String(s.segment_id) === id);
     if (!seg) return new Response("Segment not found", { status: 404 });
-    const { reachable } = evaluate(persons, seg.criteria as Criteria);
+    const policy = buildPolicy({ persons, segments, triggerRows: evaluateTrigger(persons, interactions, ref), campaigns, messages });
+    const reachable = policy.split(evaluate(persons, seg.criteria as Criteria).reachable, { kind: "segment", segmentId: Number(seg.segment_id), name: seg.name }).ready;
     const cols = ["person_id", "full_name", "consent_channel", "email_norm", "phone_norm", "lifecycle_stage", "recency_days"] as const;
     const esc = (v: unknown) => {
       const s = v == null ? "" : String(v);
