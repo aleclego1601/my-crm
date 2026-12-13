@@ -4,8 +4,11 @@
  * screen can show the gross match, who is excluded and why, and the reachable audience.
  */
 import type { Person } from "./types";
+import { stageOf, STAGE_BY_KEY, type Stage } from "./lifecycle";
 
 export interface Criteria {
+  /** lifecycle stage (lib/lifecycle.ts): every person is in exactly one */
+  stage?: Stage;
   groomingCountGt?: number;
   groomingCountGte?: number;
   daycareCountGte?: number;
@@ -25,7 +28,8 @@ export interface Criteria {
 }
 
 /** Each criterion with its label, so the rule is always shown in words next to the count. */
-export const CRITERIA_FIELDS: { key: keyof Criteria; label: string; kind: "number" | "boolean" | "stages" | "text" }[] = [
+export const CRITERIA_FIELDS: { key: keyof Criteria; label: string; kind: "number" | "boolean" | "stages" | "text" | "stage" }[] = [
+  { key: "stage", label: "lifecycle stage =", kind: "stage" },
   { key: "groomingCountGt", label: "grooming_count >", kind: "number" },
   { key: "groomingCountGte", label: "grooming_count ≥", kind: "number" },
   { key: "daycareCountGte", label: "daycare_count ≥", kind: "number" },
@@ -48,6 +52,10 @@ export function describe(c: Criteria): string[] {
   for (const f of CRITERIA_FIELDS) {
     const v = c[f.key];
     if (v === undefined || v === null || v === "" || (Array.isArray(v) && !v.length)) continue;
+    if (f.key === "stage") {
+      out.push(`stage = ${STAGE_BY_KEY[v as Stage]?.name ?? String(v)}`);
+      continue;
+    }
     if (f.key === "oneServiceVisitsGte") {
       out.push(`((grooming_count ≥ ${v} AND daycare_count = 0) OR (daycare_count ≥ ${v} AND grooming_count = 0))`);
       continue;
@@ -60,6 +68,7 @@ export function describe(c: Criteria): string[] {
 export function matchesBehaviour(p: Person, c: Criteria): boolean {
   const rec = p.recency_days;
   const n = (x: unknown) => Number(x);
+  if (c.stage && stageOf(p) !== c.stage) return false;
   if (c.groomingCountGt != null && !(n(p.grooming_count) > c.groomingCountGt)) return false;
   if (c.groomingCountGte != null && !(n(p.grooming_count) >= c.groomingCountGte)) return false;
   if (c.daycareCountGte != null && !(n(p.daycare_count) >= c.daycareCountGte)) return false;
@@ -115,6 +124,8 @@ export function criteriaFromForm(f: FormData): Criteria {
       if (Number.isFinite(v)) (c as Record<string, unknown>)[field.key] = v;
     } else if (field.kind === "boolean") {
       if (raw[0] === "true" || raw[0] === "false") (c as Record<string, unknown>)[field.key] = raw[0] === "true";
+    } else if (field.kind === "stage") {
+      (c as Record<string, unknown>)[field.key] = raw[0];
     } else if (field.kind === "stages") {
       (c as Record<string, unknown>)[field.key] = raw;
     } else {

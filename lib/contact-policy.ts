@@ -5,7 +5,7 @@
  *                        counting every segment campaign and the journey together.
  *   2. Never repeated    a person never gets the same segment's message twice
  *                        (the journey already sends once per person).
- *   3. Journey first     whoever is waiting for day 21 or is inside the journey's 30-day
+ *   3. Journey first     whoever is waiting for their journey day (21 or 42) or is inside the journey's 30-day
  *                        window (activated OR control) gets no segment message meanwhile:
  *                        the journey's timing wins and the control group stays clean.
  *   4. Priority          if someone fits several segments, the most time-sensitive one wins:
@@ -61,11 +61,11 @@ export function buildPolicy(input: { persons: Person[]; segments: Seg[]; trigger
     }
   }
 
-  // people the journey has reserved (waiting for day 21, or inside the open measuring window)
+  // people the journey has reserved (waiting for their journey day, or inside the open measuring window)
   const journey = new Map<string, string>();
   for (const r of input.triggerRows) {
-    if (r.state === "waiting") journey.set(r.person.person_id, `waiting for the day-21 journey message (${r.entryDate})`);
-    else if (r.state === "entered" && r.converted === null) journey.set(r.person.person_id, `in the day-21 journey (${r.group}) until ${r.windowEnd}`);
+    if (r.state === "waiting") journey.set(r.person.person_id, `waiting for the welcome journey message (${r.entryDate})`);
+    else if (r.state === "entered" && r.converted === null) journey.set(r.person.person_id, `in the welcome journey (${r.group}) until ${r.windowEnd}`);
   }
 
   // reachable members of every segment, to apply the priority order

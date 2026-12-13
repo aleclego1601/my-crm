@@ -12,7 +12,7 @@ import { RAW_COLUMNS, SOURCE_BY_NAME, toNormRow, type SourceName } from "@/lib/s
 import { normalizeAmount, normalizeDate, normalizeDogName } from "@/lib/normalize";
 import { criteriaFromForm, evaluate, type Criteria } from "@/lib/segments";
 import { deliveryMode, personalize, sendViaResend, toRecipients, withFooter } from "@/lib/campaigns";
-import { awaitingMessage, evaluateTrigger, TRIGGER } from "@/lib/trigger";
+import { awaitingMessage, evaluateTrigger, journeyName, type Line } from "@/lib/trigger";
 import { loadCampaigns, loadDogs, loadInteractions, loadPersons, loadReferenceDate, loadSegments } from "@/lib/data";
 import { buildPolicy } from "@/lib/contact-policy";
 import type { Person } from "@/lib/types";
@@ -262,7 +262,8 @@ export async function deleteSegment(f: FormData) {
 export async function sendCampaign(f: FormData) {
   const kind = str(f, "kind") === "journey" ? "journey" : "segment";
   const segmentId = str(f, "segment_id");
-  const back = kind === "journey" ? "/segments/send?journey=1" : `/segments/send?segment=${segmentId}`;
+  const line: Line = str(f, "line") === "grooming" ? "grooming" : "daycare";
+  const back = kind === "journey" ? `/segments/send?journey=${line}` : `/segments/send?segment=${segmentId}`;
   const subject = str(f, "subject");
   const body = str(f, "body");
   if (!subject || !body) go(back, "Write a subject and a message.");
@@ -279,10 +280,10 @@ export async function sendCampaign(f: FormData) {
     const { data: prior } = await sb.from("campaign_message").select("person_id,campaign_id");
     // nobody gets the journey message twice (control people stay control)
     const done = new Set((prior ?? []).filter((m) => ids.has(Number(m.campaign_id))).map((m) => m.person_id as string));
-    const due = awaitingMessage(evaluateTrigger(persons, interactions, ref), done);
+    const due = awaitingMessage(evaluateTrigger(persons, interactions, ref), done, line);
     targets = due.activated.map((r) => r.person);
     heldOut = due.control.map((r) => r.person);
-    name = `Journey: ${TRIGGER.name}`;
+    name = journeyName(line);
   } else {
     const seg = segments.find((s) => String(s.segment_id) === segmentId);
     if (!seg) go("/segments", "Segment not found.");

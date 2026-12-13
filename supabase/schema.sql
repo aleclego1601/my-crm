@@ -226,18 +226,18 @@ create table segment (
   created_at   timestamptz not null default now()
 );
 insert into segment (name, description, action, criteria, is_preset) values
-('Champions', 'Use BOTH lines: frequent groomers who also come to daycare, seen in the last 6 months.',
- 'Priority booking for the busiest daycare weeks and the pre-holiday grooms (Christmas, summer). No discount.',
- '{"groomingCountGt":3,"daycareCountGte":1,"recencyDaysLte":180}', true),
-('Loyals', 'Repeat customers of ONE line, seen in the last 6 months: 2+ grooming visits and never daycare, or 2+ daycare days and never grooming.',
- 'Cross-sell the other line: groomers get a first daycare day; daycare customers get a first grooming session.',
- '{"oneServiceVisitsGte":2,"recencyDaysLte":180}', true),
-('At Risk', 'One single visit, more than 9 months ago, nothing booked.',
- 'Reactivation after a one-off first visit.',
- '{"totalVisitsEq":1,"recencyDaysGt":270,"hasFutureBooking":false}', true),
-('New Leads', 'Filled in the website form in the last 30 days and have not come in yet.',
+('New Leads', 'Wrote to us on the web in the last 30 days and have not come in yet.',
  'Welcome email with a first-visit offer for the service they asked about. Success = share who complete a first visit within 30 days.',
- '{"lifecycleStages":["prospect"],"leadRecencyDaysLte":30,"hasFutureBooking":false,"noOpenReview":true}', true);
+ '{"stage":"new_lead","leadRecencyDaysLte":30,"hasFutureBooking":false,"noOpenReview":true}', true),
+('Loyals', 'Repeat ONE line only: 2+ grooming visits and never daycare, or 2+ daycare days and never grooming.',
+ 'Cross-sell the other line: groomers get a first daycare day; daycare customers get a first grooming session.',
+ '{"stage":"loyal"}', true),
+('Champions', 'Use BOTH lines (grooming and daycare) and repeat.',
+ 'Priority booking for the busiest daycare weeks and the pre-holiday grooms (Christmas, summer). No discount.',
+ '{"stage":"champion"}', true),
+('At Risk', 'Have visited, but not for more than 270 days (about 9 months), and nothing booked.',
+ 'Reactivation: we miss {dog_name}, come back for a bath or a day of play.',
+ '{"stage":"at_risk","hasFutureBooking":false}', true);
 
 -- ---------------------------------------------------------------------
 -- CAMPAIGNS: every message sent from the CRM, per person. Control-group

@@ -14,6 +14,7 @@ import {
 import { units, CHANNEL_LABEL, CONSENT_CHANNEL_LABEL, date, dateTime, eur, num, SOURCE_LABEL, TYPE_ICON } from "@/lib/format";
 import { addInteraction, setInteractionStatus, suppressPerson, updateConsent, updateDog } from "../../actions";
 import { CAP_DAYS } from "@/lib/contact-policy";
+import { stageOf, STAGE_BY_KEY } from "@/lib/lifecycle";
 
 export default function PersonPage(props: PageProps<"/contacts/[id]">) {
   return (
@@ -111,7 +112,7 @@ async function PersonDetail({ params, searchParams }: { params: PageProps<"/cont
   return (
     <>
       <PageHeader title={`${p.full_name ?? "Unnamed"} · ${p.person_id}`} subtitle={`${p.district_or_city ?? "Unknown zone"} ${p.postal_code ?? ""} · seen in ${links.length} raw ${links.length === 1 ? "row" : "rows"} from ${nSources} ${nSources === 1 ? "source" : "sources"}`}>
-        <div className="flex gap-2"><LifecycleBadge stage={p.lifecycle_stage} /><ReachBadge reachable={p.is_reachable} /></div>
+        <div className="flex flex-wrap items-center gap-2"><Link href="/segments" title={STAGE_BY_KEY[stageOf(p)].gets}><Badge tone="amber">Stage: {STAGE_BY_KEY[stageOf(p)].name}</Badge></Link><LifecycleBadge stage={p.lifecycle_stage} /><ReachBadge reachable={p.is_reachable} /></div>
       </PageHeader>
       <Flash msg={msg} />
       {links.filter((l) => l.review_status === "needs_review").map((l) => (

@@ -27,7 +27,7 @@ const SIGNATURE = "\n\nThe Barkwell team\nDog grooming · Dog daycare";
 const FOOTER = "\n\n—\nYou receive this because you agreed to hear from Barkwell. Reply \"unsubscribe\" and we will not write again.";
 
 /** A ready-to-send text per segment, matching the segment's action. Placeholders: {first_name}, {dog_name}, {service}, {usual_service}, {other_service}. */
-export function defaultTemplate(segmentName: string | "journey"): Template {
+export function defaultTemplate(segmentName: string): Template {
   switch (segmentName) {
     case "Champions":
       return {
@@ -49,7 +49,13 @@ export function defaultTemplate(segmentName: string | "journey"): Template {
         subject: "Welcome to Barkwell, {first_name}: {dog_name}'s first visit",
         body: "Hi {first_name},\n\nThanks for writing to us about {service} for {dog_name}. The first visit is the most important one, so we keep it calm: a short meet-and-greet, a look at {dog_name}'s vaccine booklet and any notes you want us to know (allergies, fears, favourite toys).\n\nAs a welcome, your first visit includes a free nail trim. Reply with a day that suits you and we will book it." + SIGNATURE,
       };
+    case "journey:grooming":
+      return {
+        subject: "Time for {dog_name}'s next groom?",
+        body: "Hi {first_name},\n\nSix weeks ago {dog_name} had a first groom with us. That is about when a coat starts to need the next one, so here is a small thank-you: book {dog_name}'s next groom in the next 30 days and the nail trim is on us.\n\nReply with a day that suits you and we will keep the same groomer and the same notes." + SIGNATURE,
+      };
     case "journey":
+    case "journey:daycare":
       return {
         subject: "How did {dog_name} enjoy daycare?",
         body: "Hi {first_name},\n\nThree weeks ago {dog_name} spent a first day with us at daycare. We hope you both enjoyed it! Dogs settle in faster when the second visit comes soon, so here is a small push: book {dog_name}'s second daycare day in the next 30 days and it is half price.\n\nReply with a day that suits you and we will save {dog_name} a spot in the play group." + SIGNATURE,

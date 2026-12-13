@@ -3,7 +3,7 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { loadCampaigns, loadDogs, loadInteractions, loadPersons, loadReferenceDate, loadSegments } from "@/lib/data";
 import { evaluate, type Criteria } from "@/lib/segments";
-import { awaitingMessage, evaluateTrigger, TRIGGER } from "@/lib/trigger";
+import { awaitingMessage, evaluateTrigger, journeyName, lineName, TRIGGER, type Line } from "@/lib/trigger";
 import { defaultTemplate, deliveryMode, toRecipients } from "@/lib/campaigns";
 import { buildPolicy, CAP_DAYS, HOLD_LABEL, type Audience } from "@/lib/contact-policy";
 import { Button, Card, ErrorBox, Flash, Loading, PageHeader } from "@/components/ui";
@@ -23,7 +23,9 @@ const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) 
 async function SendData({ searchParams }: { searchParams: PageProps<"/segments/send">["searchParams"] }) {
   await connection();
   const sp = await searchParams;
-  const journey = one(sp.journey) === "1";
+  const jp = one(sp.journey);
+  const journey = !!jp;
+  const line: Line = jp === "grooming" ? "grooming" : "daycare"; // "1" (old links) = daycare
   const segmentId = one(sp.segment);
   const loaded = await Promise.all([loadPersons(), loadDogs(), loadSegments(), loadInteractions(), loadReferenceDate(), loadCampaigns()]).catch((e: unknown) => e as Error);
   if (loaded instanceof Error) return <ErrorBox message={loaded.message} />;
@@ -39,12 +41,12 @@ async function SendData({ searchParams }: { searchParams: PageProps<"/segments/s
   if (journey) {
     const journeyIds = new Set(campaigns.filter((c) => c.kind === "journey").map((c) => c.campaign_id));
     const done = new Set(messages.filter((m) => journeyIds.has(m.campaign_id)).map((m) => m.person_id));
-    const due = awaitingMessage(evaluateTrigger(persons, interactions, ref), done);
+    const due = awaitingMessage(evaluateTrigger(persons, interactions, ref), done, line);
     targets = due.activated.map((r) => r.person);
     heldOut = due.control.length;
-    title = `Journey message: ${TRIGGER.name}`;
-    why = "These customers reached day 21 after their first daycare day, have not booked again, and are still inside the 30-day measuring window. Only the activated group (80 %) gets the message; the control group (20 %) is recorded but receives nothing, so you can see whether the message really brings second bookings.";
-    template = defaultTemplate("journey");
+    title = `New Customers · ${journeyName(line)}`;
+    why = `These new customers reached day ${TRIGGER.waitDays[line]} after their first ${lineName(line).toLowerCase()} visit, have not booked again, and are still inside the ${TRIGGER.windowDays}-day measuring window. Only the activated group (80 %) gets the message; the control group (20 %) is recorded but receives nothing, so you can see whether the message really brings second bookings.`;
+    template = defaultTemplate(`journey:${line}`);
   } else {
     const seg = segments.find((s) => String(s.segment_id) === segmentId);
     if (!seg) return <ErrorBox message="Segment not found. Go back to Segments & Activation and pick one." />;
@@ -102,8 +104,11 @@ async function SendData({ searchParams }: { searchParams: PageProps<"/segments/s
         <form action={sendCampaign}>
           <input type="hidden" name="kind" value={journey ? "journey" : "segment"} />
           <input type="hidden" name="segment_id" value={segmentId} />
+          <input type="hidden" name="line" value={line} />
           <Card title="Write the message">
             <Composer
+              // one composer per audience: without this key, Next keeps the text typed for another segment when you move between send pages
+              key={journey ? `journey-${line}` : `segment-${segmentId}`}
               subject={template.subject}
               body={template.body}
               recipients={recipients.map((r) => ({ personId: r.person.person_id, fullName: r.person.full_name ?? "", channel: r.channel, address: r.address, firstName: r.firstName, dogName: r.dogName, service: r.service, usualService: r.usualService, otherService: r.otherService }))}

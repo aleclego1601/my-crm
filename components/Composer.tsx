@@ -25,6 +25,15 @@ export function Composer({ subject: s0, body: b0, recipients }: { subject: strin
   const [subject, setSubject] = useState(s0);
   const [body, setBody] = useState(b0);
   const [i, setI] = useState(0);
+  // Next keeps visited pages alive (state included): when this page is reused for another
+  // audience, the suggested text changes, so start again from the new template.
+  const [shownFor, setShownFor] = useState(s0 + "\n" + b0);
+  if (shownFor !== s0 + "\n" + b0) {
+    setShownFor(s0 + "\n" + b0);
+    setSubject(s0);
+    setBody(b0);
+    setI(0);
+  }
   const sample = recipients[i] ?? { firstName: "Lucía", dogName: "Bruno", service: "a first visit", fullName: "Sample", personId: "", channel: "email", address: null };
   const emails = recipients.filter((r) => r.channel === "email" && r.address);
   const generic = { firstName: "there", dogName: "your dog", service: "a first visit" };

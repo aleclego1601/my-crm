@@ -103,7 +103,7 @@ async function OverviewData({ searchParams }: { searchParams: PageProps<"/">["se
               const r = evaluate(persons, s.criteria as Criteria);
               return (
                 <li key={s.segment_id} className="flex items-center justify-between py-2 text-sm">
-                  <Link href={`/segments#seg-${s.segment_id}`} className="link">{s.name}</Link>
+                  <Link href={`/segments#${(s.criteria as Criteria).stage && s.is_preset ? `stage-${(s.criteria as Criteria).stage}` : `seg-${s.segment_id}`}`} className="link">{s.name}</Link>
                   <span className="tabular-nums">
                     <strong>{r.reachable.length}</strong> <span className="text-slate-500">reachable of {r.gross.length}</span>
                   </span>
@@ -113,7 +113,7 @@ async function OverviewData({ searchParams }: { searchParams: PageProps<"/">["se
           </ul>
         </Card>
 
-        <Card title="Journey trigger (live)">
+        <Card title="New Customers · welcome journey (live)">
           <p className="text-sm font-medium text-slate-800">{TRIGGER.name}</p>
           <dl className="mt-3 grid grid-cols-3 gap-2 text-center text-sm">
             <div className="rounded bg-emerald-50 p-2"><dt className="text-xs text-slate-500">Entered</dt><dd className="text-xl font-semibold">{trig.entered}</dd></div>
@@ -122,7 +122,7 @@ async function OverviewData({ searchParams }: { searchParams: PageProps<"/">["se
           </dl>
           <p className="mt-3 text-sm text-slate-600">
             Activated {trig.activated.entered} · Control {trig.control.entered}.{" "}
-            <Link href="/segments#trigger" className="link">See who and why</Link>
+            <Link href="/segments#new-customers" className="link">See who and why</Link>
           </p>
         </Card>
       </div>

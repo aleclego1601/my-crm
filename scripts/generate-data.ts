@@ -23,6 +23,8 @@
  *   Andrés León     Trigger: first daycare day 12 days ago -> still waiting for day 21.
  *   Hugo Santos     Trigger: excluded, booked a Christmas daycare day before day 21.
  *   Laura Méndez    Trigger: excluded, no marketing consent.
+ *   Lucas Vera      New Customer via grooming: first groom 60 days ago -> got in on day 42, message to send.
+ *   Inés Ramos      New Customer via grooming: first groom 30 days ago -> waiting for day 42.
  *   Tomás Rey       New Leads: website lead 5 days ago, nothing booked.
  *   Paula Ibáñez    New Leads: grooming enquiry 9 days ago.
  *   Clara Soto      New Leads rule matches but no consent -> excluded.
@@ -200,6 +202,15 @@ const note = (row: string, source: string, f: { size_or_age?: string; care_notes
 {
   const a = { name: "Laura Méndez", email: "laura.mendez@example.com", phone: "677 070 915", postal: "28223", consent: "no" };
   daycare(a, "Duna", "Galgo", 28, { channel: "WhatsApp", bookedDaysBefore: 12 });
+}
+// grooming-first new customers: their journey message comes on day 42 (a coat needs the next groom after ~6 weeks)
+{
+  const a = { name: "Lucas Vera", email: "lucas.vera@example.com", phone: "688 080 916", postal: "28014", consent: "yes", consentChannel: "email" };
+  groom(a, "Bimba", "Shih Tzu", 60, "11:30", { detail: "Full groom", amount: "48", channel: "web" }); // booked 66 days ago
+}
+{
+  const a = { name: "Inés Ramos", email: "ines.ramos@example.com", phone: "699 090 917", postal: "28012", consent: "yes", consentChannel: "email" };
+  groom(a, "Ron", "Cavalier King Charles", 30, "17:00", { amount: "40", bookedDaysBefore: 7 }); // booked 37 days ago
 }
 // ---------------------------------------------------------------- Prospect
 lead({ name: "Tomás Rey", email: "tomas.rey@example.com", phone: "6123", postal: "28108" }, "Chispa", "daycare", 5, "11:58", "yes");

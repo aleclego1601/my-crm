@@ -46,28 +46,33 @@ The app has exactly five tabs: **Overview**, **Contacts & Dogs**, **Identity & S
 
 Merges never delete: the merged id keeps `merged_into_person_id`. Every merge and review decision can be undone in the app.
 
-Result on the synthetic data: **49 raw rows (25 grooming, 21 daycare days, 4 web leads) → 19 person_ids** (25 exact_email, 4 exact_phone, 18 new_person, 1 probable_name_dog, 1 cross_check_review).
+Result on the synthetic data: **52 raw rows (27 grooming, 21 daycare days, 4 web leads) → 21 person_ids** (26 exact_email, 4 exact_phone, 20 new_person, 1 probable_name_dog, 1 cross_check_review).
 
 ## Consent and reachability
 
 `is_reachable` = consent_marketing AND not suppressed AND not merged AND a valid address for the consented channel (email → email_norm; whatsapp_sms → phone_norm; social_ads → either). Unreachable people keep their full history but never appear in an audience, an export or the trigger.
 
-## Segments (live rules) and journey trigger
+## Lifecycle, segments and the welcome journey
 
-| Segment | Rule (always plus `is_reachable`) | Action |
+Every active person is in **exactly one** of five stages (`lib/lifecycle.ts`), shown as a strip at the top of Segments & Activation. Grooming and daycare are counted apart: they are two different needs.
+
+| Stage | Rule | What they get |
 |---|---|---|
-| Champions | grooming_count > 3, daycare_count ≥ 1, recency_days ≤ 180 | Priority booking / early access, no discount |
-| Loyals | (grooming_count ≥ 2 AND daycare_count = 0) OR (daycare_count ≥ 2 AND grooming_count = 0), recency_days ≤ 180 | Cross-sell the other line: groomers get a first daycare day, daycare customers get a first grooming session |
-| At Risk | total_visits = 1, recency_days > 270, no future booking | Reactivation |
-| New Leads | lifecycle_stage = prospect, web lead in the last 30 days, no future booking, no open identity review | Welcome email with a first-visit offer for the service they asked about. Success = % who complete a first visit within 30 days |
+| New Leads | no visit yet (web lead) | Segment: welcome email with a first-visit offer for the service they asked about, while the lead is ≤ 30 days old. Success = % who complete a first visit within 30 days |
+| New Customers | visited, grooming ≤ 1 and daycare ≤ 1 | **No manual send: the welcome journey.** Daycare first → message on day 21; grooming first → day 42 |
+| Loyals | (grooming ≥ 2 AND daycare = 0) OR (daycare ≥ 2 AND grooming = 0) | Segment: cross-sell the other line |
+| Champions | grooming ≥ 1 AND daycare ≥ 1 AND one of them ≥ 2 | Segment: priority booking for busy dates, no discount |
+| At Risk | has visited, last visit > 270 days ago (wins over the others) | Segment: reactivation ("we miss {dog_name}"), only if nothing is booked |
 
-**Trigger: after a first daycare day with no second booking (day 21).** Event: a daycare day becomes completed. Entry on day 21 if reachable, exactly 1 completed daycare day, no second booking, no future booking. Excluded: unreachable, merged, already booked again. Control: 20 % (person_id number divisible by 5). Success: second-booking rate within 30 days, activated vs control. Full plan: [`docs/ACTIVATION_PLAN.md`](docs/ACTIVATION_PLAN.md).
+All segments also require `is_reachable`.
+
+**Welcome journey (New Customers).** Event: the person's first completed visit. The line of that visit sets the day, matched to how often the need comes back: daycare day 21 (weekly/fortnightly habit), grooming day 42 (a coat needs the next groom after ~6 weeks). Entry if reachable and no second booking yet; excluded otherwise. Control: 20 % (person_id number divisible by 5) get nothing. Success: second-booking rate within 30 days of entry, activated vs control, shown per line. Full plan: [`docs/ACTIVATION_PLAN.md`](docs/ACTIVATION_PLAN.md).
 
 **Contact rules.** One message per person every 30 days (segments and journey together), never the same message twice, the journey goes first, and priority Journey > New Leads > At Risk > Loyals > Champions. Who is waiting, why and until when is shown on screen. Code: `lib/contact-policy.ts`.
 
 ## Sending messages from the CRM
 
-Every segment and the journey have a **Write & send** button. The CRM proposes a text that matches the segment's action, personalises it (`{first_name}`, `{dog_name}`), and sends it only to people who can be contacted, each on their consented channel. Every message is stored in `campaign_message` and shown in the customer's profile; the journey's control group is stored as `held_out` and never contacted.
+Every segment has a **Write & send** button; the journey has one send button per line (daycare day 21, grooming day 42). The CRM proposes a text that matches the segment's action, personalises it (`{first_name}`, `{dog_name}`), and sends it only to people who can be contacted, each on their consented channel. Every message is stored in `campaign_message` and shown in the customer's profile; the journey's control group is stored as `held_out` and never contacted.
 
 | Delivery | How |
 |---|---|

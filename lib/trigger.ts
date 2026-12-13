@@ -1,14 +1,15 @@
 /**
- * Journey trigger: "After a first daycare day with no second booking (day 21)".
+ * Welcome journey for NEW CUSTOMERS: "After a first visit with no second booking".
+ * One journey per person, started by their FIRST completed visit; the line of that visit sets the timing,
+ * matched to how often each need comes back:
  *
- *   Event      a daycare day becomes `completed` (the person's FIRST one)
- *   Entry      day 21 after that day, if at that moment the person
- *                - is reachable (consent, not suppressed, not merged, valid address)
- *                - has exactly 1 completed daycare day
- *                - has made no second booking and has nothing scheduled (has_future_booking = false)
- *   Excluded   unreachable, merged, or already booked again before day 21
+ *   Daycare first   message on day 21 after the first day (a weekly/fortnightly habit)
+ *   Grooming first  message on day 42 after the first groom (a coat needs the next groom after ~6 weeks)
+ *
+ *   Entry      on that day, if the person is reachable and has made no second booking
+ *   Excluded   unreachable, merged, or already booked again before the day
  *   Control    20 % of entrants are held out (person_id number % 5 = 0), 80 % get the message
- *   Success    rate of a second booking made within 30 days of entry, activated vs control
+ *   Success    rate of a second booking made within 30 days of entry, activated vs control, per line
  *
  * Pure function over the `person` view and the interactions: nothing is stored, so the
  * screen always reflects the current data and the CRM reference date.
@@ -16,13 +17,18 @@
 import type { Interaction, Person } from "./types";
 import { unreachableReasons } from "./segments";
 
+export type Line = "daycare" | "grooming";
+export const LINES: Line[] = ["daycare", "grooming"];
+
 export const TRIGGER = {
-  name: "After a first daycare day with no second booking (day 21)",
-  waitDays: 21,
+  name: "Welcome journey: after a first visit with no second booking",
+  waitDays: { daycare: 21, grooming: 42 } as Record<Line, number>,
   windowDays: 30,
   controlShare: 0.2,
-  lookbackDays: 90, // the screen lists first daycare days in the last 90 days
+  lookbackDays: 90, // the screen lists first visits in the last 90 days (42 + 30 fits)
 };
+export const lineName = (l: Line) => (l === "daycare" ? "Daycare" : "Grooming");
+export const journeyName = (l: Line) => `Journey ${lineName(l)} (day ${TRIGGER.waitDays[l]})`;
 
 const DAY = 86_400_000;
 const day = (iso: string) => Date.parse(iso.slice(0, 10) + "T00:00:00Z");
@@ -37,6 +43,7 @@ export type TriggerState = "waiting" | "entered" | "excluded";
 
 export interface TriggerRow {
   person: Person;
+  line: Line; // line of the first visit: sets the day of the message
   firstVisit: Interaction;
   visitDate: string; // yyyy-mm-dd
   entryDate: string;
@@ -63,16 +70,17 @@ export function evaluateTrigger(persons: Person[], interactions: Interaction[], 
   for (const p of persons) {
     if (p.merged_into_person_id) continue; // merged ids have no interactions of their own
     const mine = (byPerson.get(p.person_id) ?? []).sort((a, b) => a.occurred_at.localeCompare(b.occurred_at));
-    const days = mine.filter((i) => i.type === "daycare" && i.status === "completed");
-    if (!days.length) continue;
-    const first = days[0];
+    const visits = mine.filter((i) => (i.type === "daycare" || i.type === "grooming") && i.status === "completed");
+    if (!visits.length) continue;
+    const first = visits[0]; // the person's first visit ever, in either line
+    const line: Line = first.type === "grooming" ? "grooming" : "daycare";
     const visitDate = (first.ended_at ?? first.occurred_at).slice(0, 10);
     const daysSinceVisit = Math.round((ref - day(visitDate)) / DAY);
     if (daysSinceVisit < 0 || daysSinceVisit > TRIGGER.lookbackDays) continue;
 
-    const entryDate = addDays(visitDate, TRIGGER.waitDays);
+    const entryDate = addDays(visitDate, TRIGGER.waitDays[line]);
     const windowEnd = addDays(entryDate, TRIGGER.windowDays);
-    // any later booking (not a lead, not cancelled) made after the first daycare day began
+    // any later booking (not a lead, not cancelled), in either line, made after the first visit began
     const later = mine
       .filter((i) => i !== first && i.type !== "lead" && i.status !== "cancelled" && bookedAt(i) > first.occurred_at)
       .sort((a, b) => bookedAt(a).localeCompare(bookedAt(b)));
@@ -103,12 +111,13 @@ export function evaluateTrigger(persons: Person[], interactions: Interaction[], 
       secondBooking = later.find((i) => day(bookedAt(i)) > day(entryDate) && day(bookedAt(i)) <= day(windowEnd)) ?? null;
       converted = secondBooking ? true : day(windowEnd) <= ref ? false : null;
     }
-    rows.push({ person: p, firstVisit: first, visitDate, entryDate, daysSinceVisit, state, reasons, group, secondBooking, converted, windowEnd });
+    rows.push({ person: p, line, firstVisit: first, visitDate, entryDate, daysSinceVisit, state, reasons, group, secondBooking, converted, windowEnd });
   }
   return rows.sort((a, b) => a.visitDate.localeCompare(b.visitDate));
 }
 
-export function triggerSummary(rows: TriggerRow[]) {
+export function triggerSummary(all: TriggerRow[], line?: Line) {
+  const rows = line ? all.filter((r) => r.line === line) : all;
   const g = (name: "activated" | "control") => {
     const r = rows.filter((x) => x.group === name);
     const measured = r.filter((x) => x.converted !== null);
@@ -128,7 +137,8 @@ export function triggerSummary(rows: TriggerRow[]) {
  * Who should get the journey message NOW: entered, measurement window still open, no second
  * booking yet, and not messaged (or held out) before. Returns activated and control separately.
  */
-export function awaitingMessage(rows: TriggerRow[], alreadyHandled: Set<string>) {
+export function awaitingMessage(all: TriggerRow[], alreadyHandled: Set<string>, line?: Line) {
+  const rows = line ? all.filter((r) => r.line === line) : all;
   const open = rows.filter((r) => r.state === "entered" && r.converted === null && !alreadyHandled.has(r.person.person_id));
   return { activated: open.filter((r) => r.group === "activated"), control: open.filter((r) => r.group === "control") };
 }
