@@ -32,6 +32,9 @@ function IdentityRule() {
           <strong>0 · Normalise first (the raw row is never changed).</strong> <code>email_norm</code>: lower case, no spaces, must look like an email, else NULL.{" "}
           <code>phone_norm</code>: digits only with one prefix, <code>+34XXXXXXXXX</code> (accepts 0034, +34, spaces, dashes, dots), else NULL.{" "}
           <code>name_norm</code> and <code>dog_name_norm</code>: lower case, no accents, single spaces, no titles (Sr., Sra., Srta., Dr., Don, Doña).
+          <br />
+          <strong>Exact duplicate rows</strong> (every column identical except the row id, e.g. the same booking exported twice) are linked as{" "}
+          <code>exact_duplicate</code> to the person of the first copy and not counted again: no second visit, no double spend.
         </div>
         <Step n="1" title="Exact match" method="exact_email · exact_phone" status="auto_linked">
           If <code>email_norm</code> (not null) belongs to an active person, link to that person_id. Otherwise, if <code>phone_norm</code> (not null) does, link by phone.
@@ -86,7 +89,7 @@ async function IdentityData({ searchParams }: { searchParams: PageProps<"/identi
   const personBy = new Map(persons.map((p) => [p.person_id, p]));
   const rawOf = (l: SourceLink) => raws[l.source_name as SourceName]?.find((r) => r[SOURCE_BY_NAME[l.source_name as SourceName].idColumn] === l.source_row_id) ?? {};
   const linkOf = new Map(links.map((l) => [`${l.source_name}:${l.source_row_id}`, l]));
-  const methods = ["exact_email", "exact_phone", "probable_name_dog", "cross_check_review", "new_person"];
+  const methods = ["exact_email", "exact_phone", "probable_name_dog", "cross_check_review", "new_person", "exact_duplicate"];
   const totalRaw = SOURCES.reduce((s, x) => s + raws[x.name].length, 0);
   const queue = links.filter((l) => l.review_status === "needs_review");
   const activeCount = persons.filter((p) => !p.merged_into_person_id).length;

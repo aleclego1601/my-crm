@@ -5,7 +5,8 @@ import { stageOf } from "../lib/lifecycle";
 import { evaluateTrigger } from "../lib/trigger";
 import type { Interaction, Person } from "../lib/types";
 
-const S = (g: number, d: number, rec: number | null = 20) => stageOf({ grooming_count: g, daycare_count: d, recency_days: rec });
+const S = (g: number, d: number, rec: number | null = 20, decile: number | null = 5) =>
+  stageOf({ grooming_count: g, daycare_count: d, recency_days: rec, value_decile: decile });
 
 test("the five stages", () => {
   assert.equal(S(0, 0, null), "new_lead");
@@ -14,16 +15,22 @@ test("the five stages", () => {
   assert.equal(S(1, 1), "new_customer", "tried both once: not repeated yet");
   assert.equal(S(2, 0), "loyal");
   assert.equal(S(0, 3), "loyal");
-  assert.equal(S(2, 1), "champion");
-  assert.equal(S(1, 2), "champion");
+  assert.equal(S(2, 1), "loyal", "using both lines is not enough: Champions are the top 10 % by value");
+  assert.equal(S(1, 2), "loyal");
+  assert.equal(S(2, 0, 20, 1), "champion", "top decile, whatever the line");
+  assert.equal(S(4, 3, 20, 2), "loyal", "second decile is still Loyals");
+  assert.equal(S(1, 1, 20, 1), "new_customer", "a single visit per line is never a Champion yet");
+  assert.equal(S(6, 6, 300, 1), "at_risk", "recency wins even for the top decile");
   assert.equal(S(5, 4, 300), "at_risk", "more than 270 days wins over everything");
   assert.equal(S(1, 0, 271), "at_risk");
 });
 
 test("every visited person falls in exactly one stage (no gaps, no overlaps)", () => {
   for (let g = 0; g <= 6; g++) for (let d = 0; d <= 6; d++) for (const rec of [5, 200, 271, 400]) {
-    const s = S(g, d, g + d ? rec : null);
-    assert.ok(["new_lead", "new_customer", "loyal", "champion", "at_risk"].includes(s));
+    for (const dec of [1, 5, null]) {
+      const s = S(g, d, g + d ? rec : null, dec);
+      assert.ok(["new_lead", "new_customer", "loyal", "champion", "at_risk"].includes(s));
+    }
   }
 });
 

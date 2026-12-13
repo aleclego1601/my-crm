@@ -44,6 +44,14 @@ test("each segment and the journey have their own message", async () => {
   const subjects = ["Champions", "Loyals", "At Risk", "New Leads", "journey"].map((n) => t(n).subject);
   assert.equal(new Set(subjects).size, subjects.length);
   assert.doesNotMatch(t("journey").subject + t("journey").body, /priority/i);
-  assert.match(t("journey").body, /second daycare day/);
+  assert.match(t("journey:daycare").body, /second visit/);
+  assert.match(t("journey:grooming").body, /same groomer/);
+});
+
+test("no discount in the journey: only prospects (New Leads) get an offer", async () => {
+  const { defaultTemplate: t } = await import("../lib/campaigns");
+  const money = /(\d+ ?%|discount|free |€ off|off your)/i;
+  for (const k of ["journey:daycare", "journey:grooming", "Champions", "Loyals", "At Risk"]) assert.doesNotMatch(t(k).subject + t(k).body, money, k);
+  assert.match(t("New Leads").subject + t("New Leads").body, /free/i);
 });
 

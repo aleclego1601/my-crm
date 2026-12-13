@@ -68,11 +68,10 @@ create table source_grooming (            -- grooming booking system
   loaded_at         timestamptz default now()
 );
 
-create table source_daycare (            -- daycare days: drop-off and pick-up the same day (reception / WhatsApp)
+create table source_daycare (            -- daycare days, booked by WhatsApp or at reception: NO email column (phone only)
   raw_daycare_id       text primary key,
   owner_name        text,
   phone             text,
-  email             text,
   dog_name          text,
   breed             text,
   requested_at      text,
@@ -146,7 +145,7 @@ create table person_source_link (
   person_id           text not null references person_core(person_id),
   source_name         text not null check (source_name in ('source_grooming', 'source_daycare', 'source_web_lead')),
   source_row_id       text not null,
-  match_method        text not null check (match_method in ('exact_email', 'exact_phone', 'probable_name_dog', 'cross_check_review', 'new_person')),
+  match_method        text not null check (match_method in ('exact_email', 'exact_phone', 'probable_name_dog', 'cross_check_review', 'new_person', 'exact_duplicate')),
   review_status       text not null check (review_status in ('auto_linked', 'needs_review', 'confirmed_match', 'separated_cross_data')),
   candidate_person_id text references person_core(person_id),   -- who the row might be (step 2)
   original_person_id  text not null references person_core(person_id),
@@ -229,14 +228,14 @@ insert into segment (name, description, action, criteria, is_preset) values
 ('New Leads', 'Wrote to us on the web in the last 30 days and have not come in yet.',
  'Welcome email with a first-visit offer for the service they asked about. Success = share who complete a first visit within 30 days.',
  '{"stage":"new_lead","leadRecencyDaysLte":30,"hasFutureBooking":false,"noOpenReview":true}', true),
-('Loyals', 'Repeat ONE line only: 2+ grooming visits and never daycare, or 2+ daycare days and never grooming.',
+('Loyals', 'Repeat customers outside the top 10 %. The cross-sell goes to those who use ONE line only (2+ grooming and never daycare, or 2+ daycare and never grooming).',
  'Cross-sell the other line: groomers get a first daycare day; daycare customers get a first grooming session.',
- '{"stage":"loyal"}', true),
-('Champions', 'Use BOTH lines (grooming and daycare) and repeat.',
+ '{"stage":"loyal","oneServiceVisitsGte":2}', true),
+('Champions', 'Top 10 % of active customers by value (total spend), whatever line they use.',
  'Priority booking for the busiest daycare weeks and the pre-holiday grooms (Christmas, summer). No discount.',
  '{"stage":"champion"}', true),
 ('At Risk', 'Have visited, but not for more than 270 days (about 9 months), and nothing booked.',
- 'Reactivation: we miss {dog_name}, come back for a bath or a day of play.',
+ 'One reactivation message, no discount. Defined stop: whoever does not come back within 60 days of it is added to the suppression list.',
  '{"stage":"at_risk","hasFutureBooking":false}', true);
 
 -- ---------------------------------------------------------------------
@@ -457,7 +456,15 @@ select
   a.last_lead_at,
   ((select reference_date from ref) - a.last_lead_at::date) as lead_recency_days,
   (select lower(substring(i2.detail from 'Interested in (.*)')) from interaction i2
-    where i2.person_id = p.person_id and i2.type = 'lead' order by i2.occurred_at desc limit 1) as lead_interest
+    where i2.person_id = p.person_id and i2.type = 'lead' order by i2.occurred_at desc limit 1) as lead_interest,
+  -- value decile among ACTIVE customers (visited, not merged, seen in the last 270 days): 1 = top 10 % by spend (Champions)
+  case when p.merged_into_person_id is null and a.total_visits > 0
+            and ((select reference_date from ref) - a.last_visit_at::date) <= 270
+       then ntile(10) over (
+              partition by (p.merged_into_person_id is null and a.total_visits > 0
+                            and ((select reference_date from ref) - a.last_visit_at::date) <= 270)
+              order by a.total_spend_eur desc, p.person_id)
+  end as value_decile
 from person_core p
 join agg a on a.person_id = p.person_id
 left join postal_area pa on pa.postal_code = p.postal_code

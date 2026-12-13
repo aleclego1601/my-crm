@@ -1,22 +1,361 @@
-raw_daycare_id,owner_name,phone,email,dog_name,breed,requested_at,check_in_at,check_out_at,amount_eur,channel,booking_status,postal_code,marketing_consent,consent_channel
-DC-0001,LUCIA ROMERO,+34 612-345-101, Lucia.Romero@EXAMPLE.com ,Bruno,Golden Retriever,2026-06-27 12:20,2026-08-06 08:30,2026-08-06 18:00,25,Reception,,28009,,
-DC-0002,Lucia  Romero,,lucia.romero@example.com,Nala,Cocker Spaniel,2026-09-19 19:40,2026-09-28 08:05,2026-09-28 17:45,25,WhatsApp,,28009,,
-DC-0003,javier moreno,622111202,,Rocky,Border Collie,2026-05-07 19:40,2026-05-16 08:30,2026-05-16 18:00,25,WhatsApp,,28010,,
-DC-0004,Javier Moreno,0034 622 111 202,javi.moreno@example.com,Rocky,Border Collie,2026-09-04 19:40,2026-09-13 07:55,2026-09-13 18:30,25,WhatsApp,,28010,yes,whatsapp
-DC-0005,Javier Moreno,0034 622 111 202,javi.moreno@example.com,Rocky,Border Collie,2026-09-04 19:40,2026-09-15 07:55,2026-09-15 18:30,25,WhatsApp,,28010,yes,whatsapp
-DC-0006,javier moreno,622111202,,Rocky,Border Collie,2026-11-27 19:40,2026-12-06 08:30,2026-12-06 18:00,25,WhatsApp,,28010,,
-DC-0007,Carmen Ruiz,633 400 303,carmen.ruiz@example.com,Toby,Shih Tzu,2026-05-06 19:40,2026-07-05 08:30,2026-07-05 18:00,25,Reception,,28006,no,
-DC-0008,Elena Navarro,655 600 505,elena.navarro@example.com,Coco,Toy Poodle,2026-07-19 10:12,2026-07-25 08:30,2026-07-25 18:00,25,web,,28036,yes,instagram
-DC-0009,Elena Navarro,655 600 505,elena.navarro@example.com,Coco,Toy Poodle,2026-09-04 19:40,2026-09-13 08:30,2026-09-13 18:00,25,web,,28036,yes,instagram
-DC-0010,Elena Navarro,655 600 505,elena.navarro@example.com,Coco,Toy Poodle,2026-10-29 00:15,2026-11-07 08:30,2026-11-07 18:00,25,web,,28036,yes,instagram
-DC-0011,Elena Navarro,655 600 505,elena.navarro@example.com,Coco,Toy Poodle,2026-12-07 19:40,2026-12-27 08:30,2026-12-27 18:00,25,web,cancelled,28036,yes,instagram
-DC-0012,Raúl Ortega,688 900 808,,Max,Labrador,2026-01-07 07:12,2026-01-16 08:30,2026-01-16 18:00,25,WhatsApp,,28016,yes,whatsapp
-DC-0013,Nuria Vidal,611 010 909,nuria.vidal@example.com,Simba,Golden Retriever,2026-11-06 13:30,2026-11-19 08:30,2026-11-19 18:00,25,web,,28033,yes,email
-DC-0014,Diego Prieto,622 020 910,diego.prieto@example.com,Luna,Beagle,2026-10-02 19:40,2026-10-11 09:10,2026-10-11 19:15,25,Reception,,28033,yes,email
-DC-0015,Irene Campos,633 030 911,irene.campos@example.com,Milo,Jack Russell,2026-10-19 19:40,2026-11-01 08:30,2026-11-01 18:00,25,WhatsApp,,28001,yes,whatsapp
-DC-0016,Irene Campos,633 030 911,irene.campos@example.com,Milo,Jack Russell,2026-12-02 20:20,2026-12-26 08:30,2026-12-26 18:00,25,WhatsApp,scheduled,28001,yes,whatsapp
-DC-0017,Sofía Marín,644 040 912,sofia.marin@example.com,Nala,Border Collie,2026-09-19 19:40,2026-09-30 08:30,2026-09-30 18:00,25,Reception,,28007,yes,email
-DC-0018,Andrés León,655 050 913,andres.leon@example.com,Pipa,Mixed breed,2026-11-21 19:40,2026-11-30 08:30,2026-11-30 18:00,25,web,,28100,yes,email
-DC-0019,Hugo Santos,666 060 914,hugo.santos@example.com,Kai,Siberian Husky,2026-10-30 19:40,2026-11-12 08:30,2026-11-12 18:00,25,Reception,,28108,yes,email
-DC-0020,Hugo Santos,666 060 914,hugo.santos@example.com,Kai,Siberian Husky,2026-11-17 18:50,2026-12-24 08:30,2026-12-24 18:00,25,Reception,scheduled,28108,yes,email
-DC-0021,Laura Méndez,677 070 915,laura.mendez@example.com,Duna,Galgo,2026-11-02 19:40,2026-11-14 08:30,2026-11-14 18:00,25,WhatsApp,,28223,no,
+raw_daycare_id,owner_name,phone,dog_name,breed,requested_at,check_in_at,check_out_at,amount_eur,channel,booking_status,postal_code,marketing_consent,consent_channel
+DC-0001,LUCIA ROMERO,+34 612-345-101,Bruno,Golden Retriever,2026-06-27 12:20,2026-08-06 08:30,2026-08-06 18:00,25,Reception,,28009,,
+DC-0002,Lucia  Romero,612.345.101,Nala,Cocker Spaniel,2026-09-19 19:40,2026-09-28 08:05,2026-09-28 17:45,25,WhatsApp,,28009,,
+DC-0003,javier moreno,622111202,Rocky,Border Collie,2026-05-07 19:40,2026-05-16 08:30,2026-05-16 18:00,25,WhatsApp,,28010,,
+DC-0004,Javier Moreno,0034 622 111 202,Rocky,Border Collie,2026-09-04 19:40,2026-09-13 07:55,2026-09-13 18:30,25,WhatsApp,,28010,yes,whatsapp
+DC-0005,Javier Moreno,0034 622 111 202,Rocky,Border Collie,2026-09-04 19:40,2026-09-15 07:55,2026-09-15 18:30,25,WhatsApp,,28010,yes,whatsapp
+DC-0006,javier moreno,622111202,Rocky,Border Collie,2026-11-27 19:40,2026-12-06 08:30,2026-12-06 18:00,25,WhatsApp,,28010,,
+DC-0007,Carmen Ruiz,633 400 303,Toby,Shih Tzu,2026-05-06 19:40,2026-07-05 08:30,2026-07-05 18:00,25,Reception,,28006,no,
+DC-0008,Elena Navarro,655 600 505,Coco,Toy Poodle,2026-07-19 10:12,2026-07-25 08:30,2026-07-25 18:00,25,WhatsApp,,28036,yes,instagram
+DC-0009,Elena Navarro,655 600 505,Coco,Toy Poodle,2026-09-04 19:40,2026-09-13 08:30,2026-09-13 18:00,25,WhatsApp,,28036,yes,instagram
+DC-0010,Elena Navarro,655 600 505,Coco,Toy Poodle,2026-10-29 00:15,2026-11-07 08:30,2026-11-07 18:00,25,WhatsApp,,28036,yes,instagram
+DC-0011,Elena Navarro,655 600 505,Coco,Toy Poodle,2026-12-07 19:40,2026-12-27 08:30,2026-12-27 18:00,25,WhatsApp,cancelled,28036,yes,instagram
+DC-0012,Raúl Ortega,688 900 808,Max,Labrador,2026-01-07 07:12,2026-01-16 08:30,2026-01-16 18:00,25,WhatsApp,,28016,yes,whatsapp
+DC-0013,Nuria Vidal,611 010 909,Simba,Golden Retriever,2026-11-06 13:30,2026-11-19 08:30,2026-11-19 18:00,25,WhatsApp,,28033,yes,whatsapp
+DC-0014,Diego Prieto,622 020 910,Luna,Beagle,2026-10-02 19:40,2026-10-11 09:10,2026-10-11 19:15,25,Reception,,28033,yes,whatsapp
+DC-0015,Irene Campos,633 030 911,Milo,Jack Russell,2026-10-19 19:40,2026-11-01 08:30,2026-11-01 18:00,25,WhatsApp,,28001,yes,whatsapp
+DC-0016,Irene Campos,633 030 911,Milo,Jack Russell,2026-12-02 20:20,2026-12-26 08:30,2026-12-26 18:00,25,WhatsApp,scheduled,28001,yes,whatsapp
+DC-0017,Sofía Marín,644 040 912,Nala,Border Collie,2026-09-19 19:40,2026-09-30 08:30,2026-09-30 18:00,25,Reception,,28007,yes,email
+DC-0018,Andrés León,655 050 913,Pipa,Mixed breed,2026-11-21 19:40,2026-11-30 08:30,2026-11-30 18:00,25,WhatsApp,,28100,yes,whatsapp
+DC-0019,Hugo Santos,666 060 914,Kai,Siberian Husky,2026-10-30 19:40,2026-11-12 08:30,2026-11-12 18:00,25,Reception,,28108,yes,whatsapp
+DC-0020,Hugo Santos,666 060 914,Kai,Siberian Husky,2026-11-17 18:50,2026-12-24 08:30,2026-12-24 18:00,25,Reception,scheduled,28108,yes,whatsapp
+DC-0021,Laura Méndez,677 070 915,Duna,Galgo,2026-11-02 19:40,2026-11-14 08:30,2026-11-14 18:00,25,WhatsApp,,28223,no,
+DC-0022,Eva Muñoz,(+34) 751.778.402,Canela,Maltese,2026-11-09 19:40,2026-11-18 08:30,2026-11-18 18:00,25,Reception,,28223,yes,instagram
+DC-0023,Eva Muñoz,751-778-402,Canela,Maltese,2026-10-12 19:40,2026-10-21 08:30,2026-10-21 18:00,25,WhatsApp,,28223,yes,instagram
+DC-0024,Eva Muñoz,751778402,Canela,Maltese,2026-10-05 19:40,2026-10-14 08:30,2026-10-14 18:00,25,WhatsApp,,28223,yes,instagram
+DC-0025,Eva Muñoz,(+34) 751.778.402,Canela,Maltese,2026-09-13 19:40,2026-09-22 08:30,2026-09-22 18:00,25,WhatsApp,,28223,yes,instagram
+DC-0026,Eva Muñoz,751778402,Canela,Maltese,2026-09-07 19:40,2026-09-16 08:30,2026-09-16 18:00,25,WhatsApp,,28223,yes,instagram
+DC-0027,Eva Muñoz,751-778-402,Canela,Maltese,2026-08-20 19:40,2026-08-29 08:30,2026-08-29 18:00,25,Reception,,28223,yes,instagram
+DC-0028,Eva Muñoz,+34 751778402,Canela,Maltese,2026-07-21 19:40,2026-07-30 08:30,2026-07-30 18:00,25,WhatsApp,,28223,yes,instagram
+DC-0029,Eva Muñoz,751 778 402,Canela,Maltese,2026-07-16 19:40,2026-07-25 08:30,2026-07-25 18:00,25,WhatsApp,,28223,yes,instagram
+DC-0030,Eva Muñoz,(+34) 751.778.402,Canela,Maltese,2026-07-12 19:40,2026-07-21 08:30,2026-07-21 18:00,25,WhatsApp,,28223,yes,instagram
+DC-0031,Teresa Ortega,(+34) 770.257.978,Mia,Border Collie,2026-09-18 19:40,2026-09-27 08:30,2026-09-27 18:00,25,WhatsApp,,28033,yes,email
+DC-0032,Sra. Teresa Ortega,770-257-978,Mia,Border Collie,2026-08-30 19:40,2026-09-08 08:30,2026-09-08 18:00,25,WhatsApp,,28033,yes,email
+DC-0033,770257978,,Mia,Border Collie,2026-08-07 19:40,2026-08-16 08:30,2026-08-16 18:00,25,Reception,,28033,yes,email
+DC-0034,teresa ortega,770-257-978,Mia,Border Collie,2026-07-13 19:40,2026-07-22 08:30,2026-07-22 18:00,25,WhatsApp,,28033,yes,email
+DC-0035,Fernando Alonso,(+34) 712.718.518,Toby,Chihuahua,2026-05-07 19:40,2026-05-16 08:30,2026-05-16 18:00,25,WhatsApp,,28108,yes,whatsapp
+DC-0036,Fernando Alonso,(+34) 712.718.518,Toby,Chihuahua,2026-04-19 19:40,2026-04-28 08:30,2026-04-28 18:00,25,WhatsApp,,28108,yes,whatsapp
+DC-0037,fernando alonso,712-718-518,Toby,Chihuahua,2026-03-26 19:40,2026-04-04 08:30,2026-04-04 18:00,25,WhatsApp,,28108,yes,whatsapp
+DC-0038,Fernando Alonso,712 718 518,Toby,Chihuahua,2026-02-25 19:40,2026-03-06 08:30,2026-03-06 18:00,25,WhatsApp,,28108,yes,whatsapp
+DC-0039,Fernando Alonso,712718518,Toby,Chihuahua,2026-01-28 19:40,2026-02-06 08:30,2026-02-06 18:00,25,Reception,,28108,yes,whatsapp
+DC-0040,FERNANDO ALONSO,712718518,Toby,Chihuahua,2026-01-23 19:40,2026-02-01 08:30,2026-02-01 18:00,25,Reception,,28108,yes,whatsapp
+DC-0041,Fernando Alonso,712-718-518,Toby,Chihuahua,2025-12-25 19:40,2026-01-03 08:30,2026-01-03 18:00,25,WhatsApp,,28108,yes,whatsapp
+DC-0042,Héctor Cortés,797-823-570,Sol,Cocker Spaniel,2026-10-07 19:40,2026-10-16 08:30,2026-10-16 18:00,25,Reception,,28039,no,email
+DC-0043,Héctor Cortés,(+34) 797.823.570,Sol,Cocker Spaniel,2026-10-03 19:40,2026-10-12 08:30,2026-10-12 18:00,25,WhatsApp,,28039,no,email
+DC-0044,Héctor Cortés,797-823-570,Sol,Cocker Spaniel,2026-09-07 19:40,2026-09-16 08:30,2026-09-16 18:00,25,Reception,no_show,28039,no,email
+DC-0045,Héctor Cortés,797 823 570,Sol,Cocker Spaniel,2026-08-11 19:40,2026-08-20 08:30,2026-08-20 18:00,25,WhatsApp,,28039,no,email
+DC-0046,Héctor Cortés,+34 797823570,Sol,Cocker Spaniel,2026-07-26 19:40,2026-08-04 08:30,2026-08-04 18:00,25,WhatsApp,,28039,no,email
+DC-0047,Héctor Cortés,797-823-570,Sol,Cocker Spaniel,2026-07-12 19:40,2026-07-21 08:30,2026-07-21 18:00,25,WhatsApp,,28039,no,email
+DC-0048,Héctor Cortés,0034 797 823570,Sol,Cocker Spaniel,2026-06-24 19:40,2026-07-03 08:30,2026-07-03 18:00,25,Reception,,28039,no,email
+DC-0049,Héctor Cortés,797823570,Sol,Cocker Spaniel,2026-06-14 19:40,2026-06-23 08:30,2026-06-23 18:00,25,WhatsApp,,28039,no,email
+DC-0050,hector cortes,0034 797 823570,Sol,Cocker Spaniel,2026-05-21 19:40,2026-05-30 08:30,2026-05-30 18:00,25,Reception,,28039,no,email
+DC-0051,David Moreno,+34 757174785,Max,French Bulldog,2026-04-06 19:40,2026-04-15 08:30,2026-04-15 18:00,25,WhatsApp,,28006,yes,email
+DC-0052,DAVID MORENO,+34 757174785,Max,French Bulldog,2026-03-14 19:40,2026-03-23 08:30,2026-03-23 18:00,25,Reception,,28006,yes,email
+DC-0053,Carmen Serrano,(+34) 757.994.394,Luna,Bichon Frisé,2026-09-22 19:40,2026-10-01 08:30,2026-10-01 18:00,25,WhatsApp,,28009,yes,instagram
+DC-0054,Carmen Serrano,(+34) 757.994.394,Luna,Bichon Frisé,2026-09-09 19:40,2026-09-18 08:30,2026-09-18 18:00,25,Reception,,28009,yes,instagram
+DC-0055,Cristina Martínez,(+34) 789.927.640,Duke,Cocker Spaniel,2026-11-11 19:40,2026-11-20 08:30,2026-11-20 18:00,25,Reception,,28015,yes,email
+DC-0056,Cristina  Martínez,789 927 640,Duke,Cocker Spaniel,2026-10-14 19:40,2026-10-23 08:30,2026-10-23 18:00,25,WhatsApp,,28015,yes,email
+DC-0057,Fernando Gutiérrez,741-685-225,Bimba,Maltese,2025-05-29 19:40,2025-06-07 08:30,2025-06-07 18:00,25,WhatsApp,,28006,yes,instagram
+DC-0058,Fernando Gutiérrez,(+34) 741.685.225,Bimba,Maltese,2025-05-23 19:40,2025-06-01 08:30,2025-06-01 18:00,25,WhatsApp,,28006,yes,instagram
+DC-0059,Fernando Gutiérrez,741685225,Bimba,Maltese,2025-05-01 19:40,2025-05-10 08:30,2025-05-10 18:00,25,WhatsApp,,28006,yes,instagram
+DC-0060,Noelia Sánchez,+34 767370061,Duke,Poodle,2025-12-05 19:40,2025-12-14 08:30,2025-12-14 18:00,25,Reception,,28033,no,email
+DC-0061,767370061,767-370-061,Duke,Poodle,2025-11-18 19:40,2025-11-27 08:30,2025-11-27 18:00,25,Reception,,28033,no,email
+DC-0062,Noelia Sánchez,767 370 061,Duke,Poodle,2025-10-24 19:40,2025-11-02 08:30,2025-11-02 18:00,25,Reception,,28033,no,email
+DC-0063,Noelia Sánchez,767370061,Duke,Poodle,2025-10-20 19:40,2025-10-29 08:30,2025-10-29 18:00,25,WhatsApp,,28033,no,email
+DC-0064, Noelia Sánchez ,767-370-061,Duke,Poodle,2025-09-30 19:40,2025-10-09 08:30,2025-10-09 18:00,25,WhatsApp,,28033,no,email
+DC-0065,Gonzalo Alonso,0034 744 985959,Coco,German Shepherd,2026-09-20 19:40,2026-09-29 08:30,2026-09-29 18:00,25,Reception,,28006,yes,email
+DC-0066,GONZALO ALONSO,744 985 959,Coco,German Shepherd,2026-08-21 19:40,2026-08-30 08:30,2026-08-30 18:00,25,WhatsApp,,28006,yes,email
+DC-0067,Noelia Molina,766899440,Sol,Yorkshire,2026-06-18 19:40,2026-06-27 08:30,2026-06-27 18:00,25,Reception,,28020,yes,email
+DC-0068,Noelia Molina,(+34) 766.899.440,Sol,Yorkshire,2026-06-03 19:40,2026-06-12 08:30,2026-06-12 18:00,25,WhatsApp,,28020,yes,email
+DC-0069,Noelia Molina,+34 766899440,Sol,Yorkshire,2026-05-08 19:40,2026-05-17 08:30,2026-05-17 18:00,25,WhatsApp,,28020,yes,email
+DC-0070,Noelia Molina,+34 766899440,Sol,Yorkshire,2026-04-08 19:40,2026-04-17 08:30,2026-04-17 18:00,25,Reception,,28020,yes,email
+DC-0071,Noelia Molina,766 899 440,Sol,Yorkshire,2026-03-09 19:40,2026-03-18 08:30,2026-03-18 18:00,25,WhatsApp,,28020,yes,email
+DC-0072,Noelia Molina,0034 766 899440,Sol,Yorkshire,2026-03-03 19:40,2026-03-12 08:30,2026-03-12 18:00,25,WhatsApp,,28020,yes,email
+DC-0073,Noelia Molina,+34 766899440,Sol,Yorkshire,2026-02-01 19:40,2026-02-10 08:30,2026-02-10 18:00,25,WhatsApp,,28020,yes,email
+DC-0074,Noelia Molina,0034 766 899440,Sol,Yorkshire,2026-01-12 19:40,2026-01-21 08:30,2026-01-21 18:00,25,WhatsApp,,28020,yes,email
+DC-0075,Sra. Noelia Molina,766899440,Sol,Yorkshire,2025-12-27 19:40,2026-01-05 08:30,2026-01-05 18:00,25,Reception,,28020,yes,email
+DC-0076,Julia Domínguez,741 860 589,Pipa,Schnauzer,2026-08-27 19:40,2026-09-05 08:30,2026-09-05 18:00,25,WhatsApp,,28036,yes,whatsapp
+DC-0077,Lorena García,723382867,Olivia,Yorkshire,2026-09-09 19:40,2026-09-18 08:30,2026-09-18 18:00,25,WhatsApp,,28016,yes,instagram
+DC-0078,Lorena  García,723382867,Olivia,Yorkshire,2026-08-17 19:40,2026-08-26 08:30,2026-08-26 18:00,25,Reception,,28016,yes,instagram
+DC-0079,Lorena  García,(+34) 723.382.867,Olivia,Yorkshire,2026-07-22 19:40,2026-07-31 08:30,2026-07-31 18:00,25,Reception,,28016,yes,instagram
+DC-0080,Lorena García,723-382-867,Olivia,Yorkshire,2026-07-07 19:40,2026-07-16 08:30,2026-07-16 18:00,25,WhatsApp,,28016,yes,instagram
+DC-0081,Lorena García,723-382-867,Olivia,Yorkshire,2026-06-20 19:40,2026-06-29 08:30,2026-06-29 18:00,25,WhatsApp,,28016,yes,instagram
+DC-0082,Lorena García,723 382 867,Olivia,Yorkshire,2026-06-01 19:40,2026-06-10 08:30,2026-06-10 18:00,25,WhatsApp,,28016,yes,instagram
+DC-0083,Lorena García,(+34) 723.382.867,Olivia,Yorkshire,2026-05-24 19:40,2026-06-02 08:30,2026-06-02 18:00,25,Reception,,28016,yes,instagram
+DC-0084,Lorena García,0034 723 382867,Olivia,Yorkshire,2026-05-20 19:40,2026-05-29 08:30,2026-05-29 18:00,25,WhatsApp,,28016,yes,instagram
+DC-0085,javier sanz,+34 729344235,Simba,Maltese,2026-10-21 19:40,2026-10-30 08:30,2026-10-30 18:00,25,Reception,,28016,no,email
+DC-0086, Javier Sanz ,729 344 235,Simba,Maltese,2026-10-06 19:40,2026-10-15 08:30,2026-10-15 18:00,25,WhatsApp,,28016,no,email
+DC-0087,Javier Sanz,729344235,Simba,Maltese,2026-09-21 19:40,2026-09-30 08:30,2026-09-30 18:00,25,Reception,,28016,no,email
+DC-0088,Javier Sanz,0034 729 344235,Simba,Maltese,2026-08-31 19:40,2026-09-09 08:30,2026-09-09 18:00,25,WhatsApp,,28016,no,email
+DC-0089,Javier Sanz,0034 729 344235,Simba,Maltese,2026-08-03 19:40,2026-08-12 08:30,2026-08-12 18:00,25,WhatsApp,,28016,no,email
+DC-0090,Javier Sanz,729344235,Simba,Maltese,2026-07-26 19:40,2026-08-04 08:30,2026-08-04 18:00,25,WhatsApp,,28016,no,email
+DC-0091,javier sanz,729344235,Simba,Maltese,2026-07-09 19:40,2026-07-18 08:30,2026-07-18 18:00,25,WhatsApp,,28016,no,email
+DC-0092,Javier Sanz,729344235,Simba,Maltese,2026-06-18 19:40,2026-06-27 08:30,2026-06-27 18:00,25,Reception,,28016,no,email
+DC-0093,DANIEL RAMOS,0034 749 560725,Nala,German Shepherd,2026-08-27 19:40,2026-09-05 08:30,2026-09-05 18:00,25,WhatsApp,,28015,yes,email
+DC-0094,Daniel Ramos,+34 749560725,Nala,German Shepherd,2026-08-08 19:40,2026-08-17 08:30,2026-08-17 18:00,25,WhatsApp,,28015,yes,email
+DC-0095,Daniel Ramos,(+34) 749.560.725,Nala,German Shepherd,2026-07-15 19:40,2026-07-24 08:30,2026-07-24 18:00,25,WhatsApp,,28015,yes,email
+DC-0096, Daniel Ramos ,749560725,Nala,German Shepherd,2026-07-04 19:40,2026-07-13 08:30,2026-07-13 18:00,25,WhatsApp,,28015,yes,email
+DC-0097,Daniel Ramos,+34 749560725,Nala,German Shepherd,2026-06-10 19:40,2026-06-19 08:30,2026-06-19 18:00,25,WhatsApp,,28015,yes,email
+DC-0098,Eva Castro,0034 730 500075,Pipa,Labrador,2026-09-05 19:40,2026-09-14 08:30,2026-09-14 18:00,25,WhatsApp,,28003,no,email
+DC-0099,Eva Castro,730-500-075,Pipa,Labrador,2026-08-08 19:40,2026-08-17 08:30,2026-08-17 18:00,25,WhatsApp,,28003,no,email
+DC-0100,Eva Castro,+34 730500075,Pipa,Labrador,2026-07-20 19:40,2026-07-29 08:30,2026-07-29 18:00,25,WhatsApp,,28003,no,email
+DC-0101,Sara  Cortés,742-420-450,Mia,Border Collie,2025-04-12 19:40,2025-04-21 08:30,2025-04-21 18:00,25,WhatsApp,,28223,yes,email
+DC-0102,Sra. Sara Cortés,742-420-450,Mia,Border Collie,2025-03-29 19:40,2025-04-07 08:30,2025-04-07 18:00,25,WhatsApp,,28223,yes,email
+DC-0103,Sara Cortés,742-420-450,Mia,Border Collie,2025-03-16 19:40,2025-03-25 08:30,2025-03-25 18:00,25,WhatsApp,,28223,yes,email
+DC-0104,Sra. Álvaro Ramos,762978030,Zeus,Cocker Spaniel,2026-10-25 19:40,2026-11-03 08:30,2026-11-03 18:00,25,Reception,,28020,yes,email
+DC-0105,Álvaro Ramos,762 978 030,Zeus,Cocker Spaniel,2026-10-19 19:40,2026-10-28 08:30,2026-10-28 18:00,25,Reception,,28020,yes,email
+DC-0106,Álvaro Ramos,+34 762978030,Zeus,Cocker Spaniel,2026-09-23 19:40,2026-10-02 08:30,2026-10-02 18:00,25,WhatsApp,no_show,28020,yes,email
+DC-0107,ÁLVARO RAMOS,762978030,Zeus,Cocker Spaniel,2026-09-02 19:40,2026-09-11 08:30,2026-09-11 18:00,25,WhatsApp,no_show,28020,yes,email
+DC-0108,Álvaro Ramos,(+34) 762.978.030,Zeus,Cocker Spaniel,2026-08-24 19:40,2026-09-02 08:30,2026-09-02 18:00,25,WhatsApp,,28020,yes,email
+DC-0109,Álvaro Ramos,0034 762 978030,Zeus,Cocker Spaniel,2026-08-05 19:40,2026-08-14 08:30,2026-08-14 18:00,25,WhatsApp,,28020,yes,email
+DC-0110,Álvaro Ramos,0034 762 978030,Zeus,Cocker Spaniel,2026-07-07 19:40,2026-07-16 08:30,2026-07-16 18:00,25,Reception,,28020,yes,email
+DC-0111,Álvaro Ramos,762978030,Zeus,Cocker Spaniel,2026-06-24 19:40,2026-07-03 08:30,2026-07-03 18:00,25,Reception,,28020,yes,email
+DC-0112,Sra. Álvaro Ramos,762978030,Zeus,Cocker Spaniel,2026-06-02 19:40,2026-06-11 08:30,2026-06-11 18:00,25,WhatsApp,,28020,yes,email
+DC-0113,Carmen Sanz,777-176-815,Leo,Galgo,2026-09-10 19:40,2026-09-19 08:30,2026-09-19 18:00,25,Reception,,28033,yes,whatsapp
+DC-0114,Carmen Sanz,777-176-815,Leo,Galgo,2026-08-31 19:40,2026-09-09 08:30,2026-09-09 18:00,25,Reception,,28033,yes,whatsapp
+DC-0115,Carmen Sanz,777-176-815,Leo,Galgo,2026-08-03 19:40,2026-08-12 08:30,2026-08-12 18:00,25,Reception,,28033,yes,whatsapp
+DC-0116,Sra. Carmen Sanz,777176815,Leo,Galgo,2026-07-14 19:40,2026-07-23 08:30,2026-07-23 18:00,25,WhatsApp,,28033,yes,whatsapp
+DC-0117,Carmen Sanz,(+34) 777.176.815,Leo,Galgo,2026-07-08 19:40,2026-07-17 08:30,2026-07-17 18:00,25,WhatsApp,,28033,yes,whatsapp
+DC-0118,CARMEN SANZ,777 176 815,Leo,Galgo,2026-06-11 19:40,2026-06-20 08:30,2026-06-20 18:00,25,Reception,,28033,yes,whatsapp
+DC-0119,Sara  Iglesias,+34 756538182,Bimba,Pomeranian,2026-07-18 19:40,2026-07-27 08:30,2026-07-27 18:00,25,Reception,,28010,yes,email
+DC-0120,Sra. Sara Iglesias,+34 756538182,Bimba,Pomeranian,2026-07-13 19:40,2026-07-22 08:30,2026-07-22 18:00,25,WhatsApp,,28010,yes,email
+DC-0121,Sara Iglesias,0034 756 538182,Bimba,Pomeranian,2026-06-20 19:40,2026-06-29 08:30,2026-06-29 18:00,25,Reception,,28010,yes,email
+DC-0122,756538182,,Bimba,Pomeranian,2026-06-16 19:40,2026-06-25 08:30,2026-06-25 18:00,25,Reception,,28010,yes,email
+DC-0123,Sara Iglesias,0034 756 538182,Bimba,Pomeranian,2026-06-03 19:40,2026-06-12 08:30,2026-06-12 18:00,25,Reception,,28010,yes,email
+DC-0124,Sara Iglesias,756-538-182,Bimba,Pomeranian,2026-05-05 19:40,2026-05-14 08:30,2026-05-14 18:00,25,WhatsApp,,28010,yes,email
+DC-0125,Sara Iglesias,(+34) 756.538.182,Bimba,Pomeranian,2026-04-26 19:40,2026-05-05 08:30,2026-05-05 18:00,25,Reception,,28010,yes,email
+DC-0126,Sara Iglesias,756 538 182,Bimba,Pomeranian,2026-04-22 19:40,2026-05-01 08:30,2026-05-01 18:00,25,WhatsApp,,28010,yes,email
+DC-0127,SARA IGLESIAS,(+34) 756.538.182,Bimba,Pomeranian,2026-03-24 19:40,2026-04-02 08:30,2026-04-02 18:00,25,Reception,,28010,yes,email
+DC-0128,Beatriz Rubio,0034 714 687457,Lola,Cocker Spaniel,2026-08-19 19:40,2026-08-28 08:30,2026-08-28 18:00,25,WhatsApp,,28020,no,email
+DC-0129,Beatriz  Rubio,714687457,Lola,Cocker Spaniel,2026-08-14 19:40,2026-08-23 08:30,2026-08-23 18:00,25,Reception,,28020,no,email
+DC-0130,Beatriz Rubio,714-687-457,Lola,Cocker Spaniel,2026-08-10 19:40,2026-08-19 08:30,2026-08-19 18:00,25,WhatsApp,,28020,no,email
+DC-0131,Beatriz Rubio,714-687-457,Lola,Cocker Spaniel,2026-07-26 19:40,2026-08-04 08:30,2026-08-04 18:00,25,WhatsApp,,28020,no,email
+DC-0132,Sra. Beatriz Rubio,0034 714 687457,Lola,Cocker Spaniel,2026-06-30 19:40,2026-07-09 08:30,2026-07-09 18:00,25,WhatsApp,,28020,no,email
+DC-0133,BEATRIZ RUBIO,714 687 457,Lola,Cocker Spaniel,2026-06-10 19:40,2026-06-19 08:30,2026-06-19 18:00,25,WhatsApp,,28020,no,email
+DC-0134,BEATRIZ RUBIO,714 687 457,Lola,Cocker Spaniel,2026-05-14 19:40,2026-05-23 08:30,2026-05-23 18:00,25,Reception,,28020,no,email
+DC-0135,Beatriz Rubio,714-687-457,Lola,Cocker Spaniel,2026-04-28 19:40,2026-05-07 08:30,2026-05-07 18:00,25,WhatsApp,,28020,no,email
+DC-0136,Beatriz Rubio,0034 714 687457,Lola,Cocker Spaniel,2026-04-19 19:40,2026-04-28 08:30,2026-04-28 18:00,25,Reception,,28020,no,email
+DC-0137,Rocío Castillo,774 829 376,Pipa,Jack Russell,2026-10-28 19:40,2026-11-06 08:30,2026-11-06 18:00,25,WhatsApp,,28108,yes,whatsapp
+DC-0138,Rocío Castillo,0034 774 829376,Pipa,Jack Russell,2026-10-12 19:40,2026-10-21 08:30,2026-10-21 18:00,25,WhatsApp,,28108,yes,whatsapp
+DC-0139,Rocío Castillo,(+34) 774.829.376,Pipa,Jack Russell,2026-09-23 19:40,2026-10-02 08:30,2026-10-02 18:00,25,Reception,,28108,yes,whatsapp
+DC-0140, Rocío Castillo ,774 829 376,Pipa,Jack Russell,2026-09-01 19:40,2026-09-10 08:30,2026-09-10 18:00,25,Reception,,28108,yes,whatsapp
+DC-0141,Rocío Castillo,0034 774 829376,Pipa,Jack Russell,2026-08-16 19:40,2026-08-25 08:30,2026-08-25 18:00,25,WhatsApp,,28108,yes,whatsapp
+DC-0142,Carlos Ortiz,778 319 074,Olivia,Border Collie,2025-08-31 19:40,2025-09-09 08:30,2025-09-09 18:00,25,WhatsApp,,28015,,email
+DC-0143,Carlos Ortiz,778-319-074,Olivia,Border Collie,2025-08-21 19:40,2025-08-30 08:30,2025-08-30 18:00,25,Reception,,28015,,email
+DC-0144,Carlos Ortiz,778-319-074,Olivia,Border Collie,2025-08-09 19:40,2025-08-18 08:30,2025-08-18 18:00,25,WhatsApp,,28015,,email
+DC-0145,Carlos Ortiz,+34 778319074,Olivia,Border Collie,2025-08-01 19:40,2025-08-10 08:30,2025-08-10 18:00,25,WhatsApp,,28015,,email
+DC-0146,carlos ortiz,778-319-074,Olivia,Border Collie,2025-07-15 19:40,2025-07-24 08:30,2025-07-24 18:00,25,WhatsApp,,28015,,email
+DC-0147,Carlos Ortiz,778319074,Olivia,Border Collie,2025-06-24 19:40,2025-07-03 08:30,2025-07-03 18:00,25,Reception,,28015,,email
+DC-0148,Carlos Ortiz,778 319 074,Olivia,Border Collie,2025-06-11 19:40,2025-06-20 08:30,2025-06-20 18:00,25,WhatsApp,,28015,,email
+DC-0149,Carlos Ortiz,0034 778 319074,Olivia,Border Collie,2025-05-15 19:40,2025-05-24 08:30,2025-05-24 18:00,25,WhatsApp,,28015,,email
+DC-0150, Carlos Ortiz ,(+34) 778.319.074,Olivia,Border Collie,2025-04-25 19:40,2025-05-04 08:30,2025-05-04 18:00,25,WhatsApp,,28015,,email
+DC-0151, Lorena Romero ,745-685-449,Lola,German Shepherd,2026-07-27 19:40,2026-08-05 08:30,2026-08-05 18:00,25,WhatsApp,,28006,yes,instagram
+DC-0152,Lorena Romero,745-685-449,Lola,German Shepherd,2026-07-17 19:40,2026-07-26 08:30,2026-07-26 18:00,25,Reception,,28006,yes,instagram
+DC-0153,Lorena Romero,+34 745685449,Lola,German Shepherd,2026-06-17 19:40,2026-06-26 08:30,2026-06-26 18:00,25,WhatsApp,,28006,yes,instagram
+DC-0154,Lorena Romero,745 685 449,Lola,German Shepherd,2026-06-08 19:40,2026-06-17 08:30,2026-06-17 18:00,25,WhatsApp,,28006,yes,instagram
+DC-0155,lorena romero,745 685 449,Lola,German Shepherd,2026-05-24 19:40,2026-06-02 08:30,2026-06-02 18:00,25,Reception,,28006,yes,instagram
+DC-0156,Lorena Romero,745-685-449,Lola,German Shepherd,2026-05-18 19:40,2026-05-27 08:30,2026-05-27 18:00,25,WhatsApp,no_show,28006,yes,instagram
+DC-0157,Lorena Romero,745 685 449,Lola,German Shepherd,2026-05-08 19:40,2026-05-17 08:30,2026-05-17 18:00,25,Reception,,28006,yes,instagram
+DC-0158,Lorena Romero,745 685 449,Lola,German Shepherd,2026-04-30 19:40,2026-05-09 08:30,2026-05-09 18:00,25,Reception,,28006,yes,instagram
+DC-0159,Lorena Romero,(+34) 745.685.449,Lola,German Shepherd,2026-04-11 19:40,2026-04-20 08:30,2026-04-20 18:00,25,WhatsApp,,28006,yes,instagram
+DC-0160,Cristina López,(+34) 723.212.618,Zeus,Yorkshire,2025-10-14 19:40,2025-10-23 08:30,2025-10-23 18:00,25,WhatsApp,,28009,no,email
+DC-0161,Cristina  López,723-212-618,Zeus,Yorkshire,2025-10-04 19:40,2025-10-13 08:30,2025-10-13 18:00,25,WhatsApp,,28009,no,email
+DC-0162,Cristina López,0034 723 212618,Zeus,Yorkshire,2025-09-30 19:40,2025-10-09 08:30,2025-10-09 18:00,25,Reception,,28009,no,email
+DC-0163,Cristina Iglesias,738384399,Chispa,Beagle,2026-11-01 19:40,2026-11-10 08:30,2026-11-10 18:00,25,Reception,,28003,yes,email
+DC-0164,Cristina Iglesias,738 384 399,Chispa,Beagle,2026-10-03 19:40,2026-10-12 08:30,2026-10-12 18:00,25,WhatsApp,,28003,yes,email
+DC-0165,Cristina Iglesias,(+34) 738.384.399,Chispa,Beagle,2026-09-13 19:40,2026-09-22 08:30,2026-09-22 18:00,25,Reception,,28003,yes,email
+DC-0166,Cristina Iglesias,+34 738384399,Chispa,Beagle,2026-08-16 19:40,2026-08-25 08:30,2026-08-25 18:00,25,WhatsApp,,28003,yes,email
+DC-0167,Cristina Iglesias,738-384-399,Chispa,Beagle,2026-07-28 19:40,2026-08-06 08:30,2026-08-06 18:00,25,WhatsApp,,28003,yes,email
+DC-0168,Cristina Iglesias,+34 738384399,Chispa,Beagle,2026-07-22 19:40,2026-07-31 08:30,2026-07-31 18:00,25,Reception,,28003,yes,email
+DC-0169,Cristina Iglesias,738-384-399,Chispa,Beagle,2026-07-09 19:40,2026-07-18 08:30,2026-07-18 18:00,25,Reception,,28003,yes,email
+DC-0170,Sra. Cristina Iglesias,+34 738384399,Chispa,Beagle,2026-06-27 19:40,2026-07-06 08:30,2026-07-06 18:00,25,Reception,,28003,yes,email
+DC-0171,Silvia  Ortega,794 468 950,Coco,Bichon Frisé,2025-05-18 19:40,2025-05-27 08:30,2025-05-27 18:00,25,Reception,,28015,,whatsapp
+DC-0172,Jorge Gutiérrez,0034 715 182259,Thor,Galgo,2026-07-03 19:40,2026-07-12 08:30,2026-07-12 18:00,25,WhatsApp,,28033,,whatsapp
+DC-0173,Jorge Gutiérrez,(+34) 715.182.259,Thor,Galgo,2026-06-20 19:40,2026-06-29 08:30,2026-06-29 18:00,25,WhatsApp,,28033,,whatsapp
+DC-0174,Jorge Gutiérrez,715182259,Thor,Galgo,2026-05-27 19:40,2026-06-05 08:30,2026-06-05 18:00,25,Reception,,28033,,whatsapp
+DC-0175,Cristina Delgado,+34 787142113,Olivia,Jack Russell,2026-08-15 19:40,2026-08-24 08:30,2026-08-24 18:00,25,WhatsApp,,28043,yes,email
+DC-0176,Beatriz Álvarez,(+34) 727.659.841,Maya,Labrador,2026-11-26 19:40,2026-12-05 08:30,2026-12-05 18:00,25,Reception,,28036,yes,whatsapp
+DC-0177,Beatriz Álvarez,+34 727659841,Maya,Labrador,2026-11-15 19:40,2026-11-24 08:30,2026-11-24 18:00,25,Reception,,28036,yes,whatsapp
+DC-0178,Beatriz Álvarez,(+34) 727.659.841,Maya,Labrador,2026-10-22 19:40,2026-10-31 08:30,2026-10-31 18:00,25,Reception,,28036,yes,whatsapp
+DC-0179,Beatriz Álvarez,+34 727659841,Maya,Labrador,2026-10-01 19:40,2026-10-10 08:30,2026-10-10 18:00,25,Reception,,28036,yes,whatsapp
+DC-0180,Sra. Beatriz Álvarez,(+34) 727.659.841,Maya,Labrador,2026-09-20 19:40,2026-09-29 08:30,2026-09-29 18:00,25,WhatsApp,,28036,yes,whatsapp
+DC-0181,Beatriz Álvarez,727 659 841,Maya,Labrador,2026-08-26 19:40,2026-09-04 08:30,2026-09-04 18:00,25,Reception,,28036,yes,whatsapp
+DC-0182,Beatriz Álvarez,0034 727 659841,Maya,Labrador,2026-08-03 19:40,2026-08-12 08:30,2026-08-12 18:00,25,Reception,,28036,yes,whatsapp
+DC-0183,BEATRIZ ÁLVAREZ,(+34) 727.659.841,Maya,Labrador,2026-07-15 19:40,2026-07-24 08:30,2026-07-24 18:00,25,WhatsApp,,28036,yes,whatsapp
+DC-0184,Héctor Suárez,725 334 047,Kira,Labrador,2026-08-29 19:40,2026-09-07 08:30,2026-09-07 18:00,25,Reception,,28016,,instagram
+DC-0185,Héctor Suárez,+34 725334047,Kira,Labrador,2026-08-17 19:40,2026-08-26 08:30,2026-08-26 18:00,25,WhatsApp,,28016,,instagram
+DC-0186,Héctor Suárez,+34 725334047,Kira,Labrador,2026-08-09 19:40,2026-08-18 08:30,2026-08-18 18:00,25,WhatsApp,,28016,,instagram
+DC-0187,Daniel Álvarez,(+34) 791.460.500,Frida,Shih Tzu,2026-10-31 19:40,2026-11-09 08:30,2026-11-09 18:00,25,Reception,,28010,no,email
+DC-0188,Daniel Álvarez,(+34) 791.460.500,Frida,Shih Tzu,2026-10-21 19:40,2026-10-30 08:30,2026-10-30 18:00,25,WhatsApp,,28010,no,email
+DC-0189,Daniel Álvarez,+34 791460500,Frida,Shih Tzu,2026-10-02 19:40,2026-10-11 08:30,2026-10-11 18:00,25,WhatsApp,,28010,no,email
+DC-0190,Daniel Álvarez,791-460-500,Frida,Shih Tzu,2026-09-06 19:40,2026-09-15 08:30,2026-09-15 18:00,25,WhatsApp,,28010,no,email
+DC-0191,daniel alvarez,0034 791 460500,Frida,Shih Tzu,2026-08-27 19:40,2026-09-05 08:30,2026-09-05 18:00,25,Reception,no_show,28010,no,email
+DC-0192,Daniel Álvarez,(+34) 791.460.500,Frida,Shih Tzu,2026-07-29 19:40,2026-08-07 08:30,2026-08-07 18:00,25,WhatsApp,,28010,no,email
+DC-0193,Daniel Álvarez,791-460-500,Frida,Shih Tzu,2026-07-25 19:40,2026-08-03 08:30,2026-08-03 18:00,25,Reception,no_show,28010,no,email
+DC-0194,Fernando Morales,721435306,Golfo,Jack Russell,2026-10-04 19:40,2026-10-13 08:30,2026-10-13 18:00,25,WhatsApp,,28033,yes,email
+DC-0195,David Molina,734965701,Bobby,German Shepherd,2026-04-28 19:40,2026-05-07 08:30,2026-05-07 18:00,25,Reception,,28001,,whatsapp
+DC-0196,David Molina,(+34) 734.965.701,Bobby,German Shepherd,2026-04-10 19:40,2026-04-19 08:30,2026-04-19 18:00,25,Reception,,28001,,whatsapp
+DC-0197, David Molina ,(+34) 734.965.701,Bobby,German Shepherd,2026-04-04 19:40,2026-04-13 08:30,2026-04-13 18:00,25,WhatsApp,,28001,,whatsapp
+DC-0198, David Molina ,734965701,Bobby,German Shepherd,2026-03-21 19:40,2026-03-30 08:30,2026-03-30 18:00,25,WhatsApp,,28001,,whatsapp
+DC-0199,734965701,,Bobby,German Shepherd,2026-02-28 19:40,2026-03-09 08:30,2026-03-09 18:00,25,Reception,,28001,,whatsapp
+DC-0200,Cristina Cortés,+34 728456232,Sol,Poodle,2026-09-20 19:40,2026-09-29 08:30,2026-09-29 18:00,25,WhatsApp,,28033,yes,email
+DC-0201,Sra. Cristina Cortés,728 456 232,Sol,Poodle,2026-08-31 19:40,2026-09-09 08:30,2026-09-09 18:00,25,Reception,,28033,yes,email
+DC-0202,CRISTINA CORTÉS,728-456-232,Sol,Poodle,2026-08-24 19:40,2026-09-02 08:30,2026-09-02 18:00,25,WhatsApp,,28033,yes,email
+DC-0203,Cristina Cortés,(+34) 728.456.232,Sol,Poodle,2026-08-20 19:40,2026-08-29 08:30,2026-08-29 18:00,25,WhatsApp,,28033,yes,email
+DC-0204,Cristina Cortés,0034 728 456232,Sol,Poodle,2026-08-10 19:40,2026-08-19 08:30,2026-08-19 18:00,25,Reception,,28033,yes,email
+DC-0205,Álvaro Romero,(+34) 749.493.453,Bobby,Bichon Frisé,2026-11-19 19:40,2026-11-28 08:30,2026-11-28 18:00,25,Reception,,28043,yes,email
+DC-0206,Álvaro Romero,749493453,Bobby,Bichon Frisé,2026-10-24 19:40,2026-11-02 08:30,2026-11-02 18:00,25,Reception,,28043,yes,email
+DC-0207,Álvaro Romero,(+34) 749.493.453,Bobby,Bichon Frisé,2026-10-03 19:40,2026-10-12 08:30,2026-10-12 18:00,25,Reception,,28043,yes,email
+DC-0208,Álvaro Romero,749-493-453,Bobby,Bichon Frisé,2026-09-17 19:40,2026-09-26 08:30,2026-09-26 18:00,25,WhatsApp,,28043,yes,email
+DC-0209,Álvaro Romero,+34 749493453,Bobby,Bichon Frisé,2026-08-20 19:40,2026-08-29 08:30,2026-08-29 18:00,25,WhatsApp,,28043,yes,email
+DC-0210,Álvaro Romero,749-493-453,Bobby,Bichon Frisé,2026-08-01 19:40,2026-08-10 08:30,2026-08-10 18:00,25,Reception,,28043,yes,email
+DC-0211,Álvaro Romero,(+34) 749.493.453,Bobby,Bichon Frisé,2026-07-14 19:40,2026-07-23 08:30,2026-07-23 18:00,25,Reception,,28043,yes,email
+DC-0212,alvaro romero,0034 749 493453,Bobby,Bichon Frisé,2026-12-06 19:40,2026-12-18 08:30,2026-12-18 18:00,25,WhatsApp,scheduled,28043,yes,email
+DC-0213,Isabel Garrido,792-890-698,Trufa,Jack Russell,2026-08-29 19:40,2026-09-07 08:30,2026-09-07 18:00,25,WhatsApp,,28009,yes,instagram
+DC-0214,ISABEL GARRIDO,792 890 698,Trufa,Jack Russell,2026-08-12 19:40,2026-08-21 08:30,2026-08-21 18:00,25,WhatsApp,,28009,yes,instagram
+DC-0215,Isabel Garrido,792 890 698,Trufa,Jack Russell,2026-07-24 19:40,2026-08-02 08:30,2026-08-02 18:00,25,Reception,,28009,yes,instagram
+DC-0216,Isabel Garrido,792890698,Trufa,Jack Russell,2026-06-26 19:40,2026-07-05 08:30,2026-07-05 18:00,25,WhatsApp,,28009,yes,instagram
+DC-0217,Patricia Delgado,753 871 209,Max,Schnauzer,2026-11-07 19:40,2026-11-16 08:30,2026-11-16 18:00,25,WhatsApp,,28223,yes,instagram
+DC-0218,Sra. Patricia Delgado,+34 753871209,Max,Schnauzer,2026-10-08 19:40,2026-10-17 08:30,2026-10-17 18:00,25,Reception,,28223,yes,instagram
+DC-0219,Patricia Delgado,753 871 209,Max,Schnauzer,2026-10-04 19:40,2026-10-13 08:30,2026-10-13 18:00,25,WhatsApp,,28223,yes,instagram
+DC-0220,Patricia Delgado,753871209,Max,Schnauzer,2026-09-06 19:40,2026-09-15 08:30,2026-09-15 18:00,25,WhatsApp,,28223,yes,instagram
+DC-0221,Patricia Delgado,753871209,Max,Schnauzer,2026-08-08 19:40,2026-08-17 08:30,2026-08-17 18:00,25,Reception,no_show,28223,yes,instagram
+DC-0222,patricia delgado,753871209,Max,Schnauzer,2026-07-10 19:40,2026-07-19 08:30,2026-07-19 18:00,25,WhatsApp,,28223,yes,instagram
+DC-0223,Patricia Delgado,753-871-209,Max,Schnauzer,2026-06-20 19:40,2026-06-29 08:30,2026-06-29 18:00,25,Reception,,28223,yes,instagram
+DC-0224, Gonzalo Rubio ,751710522,Maya,Bichon Frisé,2026-09-08 19:40,2026-09-17 08:30,2026-09-17 18:00,25,WhatsApp,,28007,yes,instagram
+DC-0225,Gonzalo Rubio,(+34) 751.710.522,Maya,Bichon Frisé,2026-08-22 19:40,2026-08-31 08:30,2026-08-31 18:00,25,WhatsApp,,28007,yes,instagram
+DC-0226,Gonzalo Rubio,751710522,Maya,Bichon Frisé,2026-07-26 19:40,2026-08-04 08:30,2026-08-04 18:00,25,WhatsApp,,28007,yes,instagram
+DC-0227, Gonzalo Rubio ,(+34) 751.710.522,Maya,Bichon Frisé,2026-07-19 19:40,2026-07-28 08:30,2026-07-28 18:00,25,WhatsApp,,28007,yes,instagram
+DC-0228,Gonzalo Rubio,751-710-522,Maya,Bichon Frisé,2026-07-13 19:40,2026-07-22 08:30,2026-07-22 18:00,25,Reception,,28007,yes,instagram
+DC-0229,Gonzalo Rubio,(+34) 751.710.522,Maya,Bichon Frisé,2026-06-16 19:40,2026-06-25 08:30,2026-06-25 18:00,25,WhatsApp,,28007,yes,instagram
+DC-0230,Marcos Romero,(+34) 793.439.673,Frida,Bichon Frisé,2025-04-23 19:40,2025-05-02 08:30,2025-05-02 18:00,25,WhatsApp,,28009,yes,whatsapp
+DC-0231,marcos romero,0034 793 439673,Frida,Bichon Frisé,2025-03-27 19:40,2025-04-05 08:30,2025-04-05 18:00,25,WhatsApp,,28009,yes,whatsapp
+DC-0232,Marcos Romero,+34 793439673,Frida,Bichon Frisé,2025-03-18 19:40,2025-03-27 08:30,2025-03-27 18:00,25,Reception,,28009,yes,whatsapp
+DC-0233,Héctor Sánchez,775-215-124,Maya,German Shepherd,2026-08-14 19:40,2026-08-23 08:30,2026-08-23 18:00,25,WhatsApp,,28020,yes,whatsapp
+DC-0234,PEDRO CASTRO,788-279-757,Thor,French Bulldog,2026-10-20 19:40,2026-10-29 08:30,2026-10-29 18:00,25,WhatsApp,,28010,yes,email
+DC-0235,Pedro Castro,788279757,Thor,French Bulldog,2026-10-11 19:40,2026-10-20 08:30,2026-10-20 18:00,25,WhatsApp,,28010,yes,email
+DC-0236,Pedro Castro,(+34) 788.279.757,Thor,French Bulldog,2026-09-16 19:40,2026-09-25 08:30,2026-09-25 18:00,25,Reception,,28010,yes,email
+DC-0237,Pedro Castro,0034 788 279757,Thor,French Bulldog,2026-08-29 19:40,2026-09-07 08:30,2026-09-07 18:00,25,Reception,,28010,yes,email
+DC-0238,Marcos Sanz,+34 745182614,Luna,Border Collie,2026-09-08 19:40,2026-09-17 08:30,2026-09-17 18:00,25,WhatsApp,,28009,no,instagram
+DC-0239,Marcos Sanz,745-182-614,Luna,Border Collie,2026-08-22 19:40,2026-08-31 08:30,2026-08-31 18:00,25,WhatsApp,,28009,no,instagram
+DC-0240,Marcos Sanz,+34 745182614,Luna,Border Collie,2026-08-09 19:40,2026-08-18 08:30,2026-08-18 18:00,25,WhatsApp,,28009,no,instagram
+DC-0241,MARCOS SANZ,745-182-614,Luna,Border Collie,2026-07-11 19:40,2026-07-20 08:30,2026-07-20 18:00,25,WhatsApp,,28009,no,instagram
+DC-0242,Raquel Castro,0034 723 430822,Mia,Border Collie,2025-03-08 19:40,2025-03-17 08:30,2025-03-17 18:00,25,WhatsApp,,28108,yes,whatsapp
+DC-0243,Raquel Castro,0034 723 430822,Mia,Border Collie,2025-03-03 19:40,2025-03-12 08:30,2025-03-12 18:00,25,WhatsApp,,28108,yes,whatsapp
+DC-0244,Raquel Castro,0034 723 430822,Mia,Border Collie,2025-02-05 19:40,2025-02-14 08:30,2025-02-14 18:00,25,WhatsApp,,28108,yes,whatsapp
+DC-0245,RAQUEL CASTRO,0034 723 430822,Mia,Border Collie,2025-01-31 19:40,2025-02-09 08:30,2025-02-09 18:00,25,WhatsApp,,28108,yes,whatsapp
+DC-0246,Raquel Castro,723-430-822,Mia,Border Collie,2025-01-11 19:40,2025-01-20 08:30,2025-01-20 18:00,25,Reception,,28108,yes,whatsapp
+DC-0247,ruben jimenez,795 676 436,Rocky,Jack Russell,2026-10-07 19:40,2026-10-16 08:30,2026-10-16 18:00,25,WhatsApp,,28043,,email
+DC-0248,Rubén Jiménez,+34 795676436,Rocky,Jack Russell,2026-09-13 19:40,2026-09-22 08:30,2026-09-22 18:00,25,WhatsApp,,28043,,email
+DC-0249,795676436,,Rocky,Jack Russell,2026-08-16 19:40,2026-08-25 08:30,2026-08-25 18:00,25,WhatsApp,,28043,,email
+DC-0250,757147205,757-147-205,Pipa,Chihuahua,2026-08-28 19:40,2026-09-06 08:30,2026-09-06 18:00,25,WhatsApp,,28033,yes,whatsapp
+DC-0251,Héctor Morales,0034 757 147205,Pipa,Chihuahua,2026-07-29 19:40,2026-08-07 08:30,2026-08-07 18:00,25,WhatsApp,,28033,yes,whatsapp
+DC-0252,Héctor  Morales,0034 757 147205,Pipa,Chihuahua,2026-07-22 19:40,2026-07-31 08:30,2026-07-31 18:00,25,Reception,,28033,yes,whatsapp
+DC-0253, Héctor Morales ,(+34) 757.147.205,Pipa,Chihuahua,2026-07-09 19:40,2026-07-18 08:30,2026-07-18 18:00,25,WhatsApp,,28033,yes,whatsapp
+DC-0254,Héctor Morales,757-147-205,Pipa,Chihuahua,2026-06-21 19:40,2026-06-30 08:30,2026-06-30 18:00,25,WhatsApp,,28033,yes,whatsapp
+DC-0255,757147205,757147205,Pipa,Chihuahua,2026-05-31 19:40,2026-06-09 08:30,2026-06-09 18:00,25,WhatsApp,,28033,yes,whatsapp
+DC-0256,Héctor Morales,757 147 205,Pipa,Chihuahua,2026-05-23 19:40,2026-06-01 08:30,2026-06-01 18:00,25,WhatsApp,,28033,yes,whatsapp
+DC-0257,hector morales,757-147-205,Pipa,Chihuahua,2026-05-11 19:40,2026-05-20 08:30,2026-05-20 18:00,25,WhatsApp,,28033,yes,whatsapp
+DC-0258,Mario Marín,0034 756 250791,Chispa,Schnauzer,2026-01-02 19:40,2026-01-11 08:30,2026-01-11 18:00,25,WhatsApp,,28039,yes,email
+DC-0259,Mario Marín,756250791,Chispa,Schnauzer,2025-12-24 19:40,2026-01-02 08:30,2026-01-02 18:00,25,WhatsApp,,28039,yes,email
+DC-0260,Mario Marín,(+34) 756.250.791,Chispa,Schnauzer,2025-12-09 19:40,2025-12-18 08:30,2025-12-18 18:00,25,WhatsApp,,28039,yes,email
+DC-0261,Mario Marín,756250791,Chispa,Schnauzer,2025-11-23 19:40,2025-12-02 08:30,2025-12-02 18:00,25,WhatsApp,,28039,yes,email
+DC-0262, Mario Marín ,+34 756250791,Chispa,Schnauzer,2025-11-13 19:40,2025-11-22 08:30,2025-11-22 18:00,25,WhatsApp,,28039,yes,email
+DC-0263,Mario Marín,0034 756 250791,Chispa,Schnauzer,2025-11-04 19:40,2025-11-13 08:30,2025-11-13 18:00,25,WhatsApp,,28039,yes,email
+DC-0264,Mario  Marín,0034 756 250791,Chispa,Schnauzer,2025-10-28 19:40,2025-11-06 08:30,2025-11-06 18:00,25,Reception,,28039,yes,email
+DC-0265,Rubén Garrido,756-887-959,Thor,Border Collie,2025-07-19 19:40,2025-07-28 08:30,2025-07-28 18:00,25,Reception,,28009,yes,instagram
+DC-0266,Rubén Garrido,+34 756887959,Thor,Border Collie,2025-06-20 19:40,2025-06-29 08:30,2025-06-29 18:00,25,WhatsApp,,28009,yes,instagram
+DC-0267,Rubén Garrido,756887959,Thor,Border Collie,2025-05-21 19:40,2025-05-30 08:30,2025-05-30 18:00,25,WhatsApp,,28009,yes,instagram
+DC-0268,Rubén Garrido,(+34) 756.887.959,Thor,Border Collie,2025-05-16 19:40,2025-05-25 08:30,2025-05-25 18:00,25,WhatsApp,,28009,yes,instagram
+DC-0269,Rubén Garrido,+34 756887959,Thor,Border Collie,2025-04-29 19:40,2025-05-08 08:30,2025-05-08 18:00,25,WhatsApp,,28009,yes,instagram
+DC-0270,Rubén Garrido,756-887-959,Thor,Border Collie,2025-04-02 19:40,2025-04-11 08:30,2025-04-11 18:00,25,WhatsApp,,28009,yes,instagram
+DC-0271,Eva Castillo,734 622 093,Nina,Shih Tzu,2025-03-21 19:40,2025-03-30 08:30,2025-03-30 18:00,25,Reception,,28020,yes,whatsapp
+DC-0272,Eva Castillo,734-622-093,Nina,Shih Tzu,2025-02-26 19:40,2025-03-07 08:30,2025-03-07 18:00,25,Reception,,28020,yes,whatsapp
+DC-0273,Eva Castillo,+34 734622093,Nina,Shih Tzu,2025-02-07 19:40,2025-02-16 08:30,2025-02-16 18:00,25,WhatsApp,,28020,yes,whatsapp
+DC-0274, Eva Castillo ,734 622 093,Nina,Shih Tzu,2025-02-03 19:40,2025-02-12 08:30,2025-02-12 18:00,25,WhatsApp,,28020,yes,whatsapp
+DC-0275,Eva Castillo,(+34) 734.622.093,Nina,Shih Tzu,2025-01-17 19:40,2025-01-26 08:30,2025-01-26 18:00,25,WhatsApp,,28020,yes,whatsapp
+DC-0276,Rubén Cortés,794 115 086,Mia,Mixed breed,2026-10-16 19:40,2026-10-25 08:30,2026-10-25 18:00,25,WhatsApp,,28003,yes,whatsapp
+DC-0277,Rubén Cortés,0034 794 115086,Mia,Mixed breed,2026-09-17 19:40,2026-09-26 08:30,2026-09-26 18:00,25,WhatsApp,,28003,yes,whatsapp
+DC-0278,Rubén Cortés,0034 794 115086,Mia,Mixed breed,2026-09-02 19:40,2026-09-11 08:30,2026-09-11 18:00,25,WhatsApp,,28003,yes,whatsapp
+DC-0279,Rubén Cortés,794-115-086,Mia,Mixed breed,2026-08-20 19:40,2026-08-29 08:30,2026-08-29 18:00,25,WhatsApp,,28003,yes,whatsapp
+DC-0280,Rubén Cortés,+34 794115086,Mia,Mixed breed,2026-08-14 19:40,2026-08-23 08:30,2026-08-23 18:00,25,WhatsApp,,28003,yes,whatsapp
+DC-0281,Rubén Cortés,794-115-086,Mia,Mixed breed,2026-08-06 19:40,2026-08-15 08:30,2026-08-15 18:00,25,Reception,,28003,yes,whatsapp
+DC-0282,Rubén Cortés,(+34) 794.115.086,Mia,Mixed breed,2026-07-08 19:40,2026-07-17 08:30,2026-07-17 18:00,25,WhatsApp,,28003,yes,whatsapp
+DC-0283,Rubén Cortés,794-115-086,Mia,Mixed breed,2026-06-16 19:40,2026-06-25 08:30,2026-06-25 18:00,25,Reception,,28003,yes,whatsapp
+DC-0284,Luis  Castillo,+34 762195971,Pipa,Schnauzer,2026-09-13 19:40,2026-09-22 08:30,2026-09-22 18:00,25,WhatsApp,,28036,yes,email
+DC-0285,Luis Castillo,+34 762195971,Pipa,Schnauzer,2026-08-21 19:40,2026-08-30 08:30,2026-08-30 18:00,25,Reception,,28036,yes,email
+DC-0286,Luis Castillo,762 195 971,Pipa,Schnauzer,2026-08-05 19:40,2026-08-14 08:30,2026-08-14 18:00,25,WhatsApp,,28036,yes,email
+DC-0287,738758380,738-758-380,Nala,Shih Tzu,2025-03-30 19:40,2025-04-08 08:30,2025-04-08 18:00,25,WhatsApp,,28108,no,instagram
+DC-0288,RUBÉN ÁLVAREZ,0034 738 758380,Nala,Shih Tzu,2025-03-26 19:40,2025-04-04 08:30,2025-04-04 18:00,25,Reception,,28108,no,instagram
+DC-0289,Rubén Álvarez,0034 738 758380,Nala,Shih Tzu,2025-03-21 19:40,2025-03-30 08:30,2025-03-30 18:00,25,WhatsApp,,28108,no,instagram
+DC-0290,Rubén Álvarez,738758380,Nala,Shih Tzu,2025-02-28 19:40,2025-03-09 08:30,2025-03-09 18:00,25,WhatsApp,,28108,no,instagram
+DC-0291,Verónica  Cortés,778-659-947,Lúa,Maltese,2025-11-11 19:40,2025-11-20 08:30,2025-11-20 18:00,25,Reception,,28020,yes,email
+DC-0292,Verónica Cortés,(+34) 778.659.947,Lúa,Maltese,2025-10-19 19:40,2025-10-28 08:30,2025-10-28 18:00,25,WhatsApp,,28020,yes,email
+DC-0293,veronica cortes,778659947,Lúa,Maltese,2025-09-21 19:40,2025-09-30 08:30,2025-09-30 18:00,25,Reception,,28020,yes,email
+DC-0294,veronica cortes,(+34) 778.659.947,Lúa,Maltese,2025-09-01 19:40,2025-09-10 08:30,2025-09-10 18:00,25,WhatsApp,,28020,yes,email
+DC-0295,Verónica Cortés,778 659 947,Lúa,Maltese,2025-08-13 19:40,2025-08-22 08:30,2025-08-22 18:00,25,WhatsApp,,28020,yes,email
+DC-0296,Verónica Cortés,778 659 947,Lúa,Maltese,2025-08-01 19:40,2025-08-10 08:30,2025-08-10 18:00,25,WhatsApp,,28020,yes,email
+DC-0297,Sra. Eva Morales,724 389 690,Mia,Chihuahua,2026-08-23 19:40,2026-09-01 08:30,2026-09-01 18:00,25,Reception,,28009,,whatsapp
+DC-0298,Eva Morales,724-389-690,Mia,Chihuahua,2026-08-13 19:40,2026-08-22 08:30,2026-08-22 18:00,25,Reception,,28009,,whatsapp
+DC-0299,Eva Morales,(+34) 724.389.690,Mia,Chihuahua,2026-07-31 19:40,2026-08-09 08:30,2026-08-09 18:00,25,WhatsApp,,28009,,whatsapp
+DC-0300,Eva Morales,724-389-690,Mia,Chihuahua,2026-07-11 19:40,2026-07-20 08:30,2026-07-20 18:00,25,WhatsApp,,28009,,whatsapp
+DC-0301,Eva Morales,(+34) 724.389.690,Mia,Chihuahua,2026-06-23 19:40,2026-07-02 08:30,2026-07-02 18:00,25,WhatsApp,,28009,,whatsapp
+DC-0302,Eva Morales,724-389-690,Mia,Chihuahua,2026-06-08 19:40,2026-06-17 08:30,2026-06-17 18:00,25,WhatsApp,,28009,,whatsapp
+DC-0303,Eva Morales,0034 724 389690,Mia,Chihuahua,2026-05-22 19:40,2026-05-31 08:30,2026-05-31 18:00,25,WhatsApp,,28009,,whatsapp
+DC-0304,Eva Morales,724 389 690,Mia,Chihuahua,2026-05-05 19:40,2026-05-14 08:30,2026-05-14 18:00,25,WhatsApp,,28009,,whatsapp
+DC-0305,Eva Morales,(+34) 724.389.690,Mia,Chihuahua,2026-04-22 19:40,2026-05-01 08:30,2026-05-01 18:00,25,Reception,no_show,28009,,whatsapp
+DC-0306,Rubén Castillo,+34 785824922,Chispa,Beagle,2025-08-21 19:40,2025-08-30 08:30,2025-08-30 18:00,25,WhatsApp,,28036,yes,instagram
+DC-0307,Rubén Castillo,(+34) 785.824.922,Chispa,Beagle,2025-07-26 19:40,2025-08-04 08:30,2025-08-04 18:00,25,WhatsApp,,28036,yes,instagram
+DC-0308,ruben castillo,785 824 922,Chispa,Beagle,2025-07-21 19:40,2025-07-30 08:30,2025-07-30 18:00,25,Reception,,28036,yes,instagram
+DC-0309,Rubén Castillo,0034 785 824922,Chispa,Beagle,2025-07-04 19:40,2025-07-13 08:30,2025-07-13 18:00,25,Reception,,28036,yes,instagram
+DC-0310,Rubén Castillo,785-824-922,Chispa,Beagle,2025-06-26 19:40,2025-07-05 08:30,2025-07-05 18:00,25,Reception,,28036,yes,instagram
+DC-0311,Fernando Romero,+34 716940817,Pipa,Beagle,2026-09-28 19:40,2026-10-07 08:30,2026-10-07 18:00,25,WhatsApp,,28007,no,whatsapp
+DC-0312,Fernando Romero,+34 716940817,Pipa,Beagle,2026-09-01 19:40,2026-09-10 08:30,2026-09-10 18:00,25,WhatsApp,,28007,no,whatsapp
+DC-0313,Fernando  Romero,(+34) 716.940.817,Pipa,Beagle,2026-08-04 19:40,2026-08-13 08:30,2026-08-13 18:00,25,WhatsApp,,28007,no,whatsapp
+DC-0314,Sra. Jorge Álvarez,(+34) 738.543.466,Ron,Chihuahua,2025-12-24 19:40,2026-01-02 08:30,2026-01-02 18:00,25,Reception,,28043,yes,email
+DC-0315,Jorge Álvarez,738 543 466,Ron,Chihuahua,2025-12-16 19:40,2025-12-25 08:30,2025-12-25 18:00,25,WhatsApp,,28043,yes,email
+DC-0316,Verónica Alonso,(+34) 788.633.214,Bruno,Chihuahua,2026-11-16 19:40,2026-11-25 08:30,2026-11-25 18:00,25,WhatsApp,,28015,yes,whatsapp
+DC-0317,veronica alonso,(+34) 788.633.214,Bruno,Chihuahua,2026-10-28 19:40,2026-11-06 08:30,2026-11-06 18:00,25,WhatsApp,,28015,yes,whatsapp
+DC-0318,Verónica Alonso,0034 788 633214,Bruno,Chihuahua,2026-10-22 19:40,2026-10-31 08:30,2026-10-31 18:00,25,WhatsApp,,28015,yes,whatsapp
+DC-0319,Verónica Alonso,788-633-214,Bruno,Chihuahua,2026-10-14 19:40,2026-10-23 08:30,2026-10-23 18:00,25,WhatsApp,,28015,yes,whatsapp
+DC-0320,Verónica Alonso,0034 788 633214,Bruno,Chihuahua,2026-10-04 19:40,2026-10-13 08:30,2026-10-13 18:00,25,Reception,,28015,yes,whatsapp
+DC-0321,Verónica Alonso,(+34) 788.633.214,Bruno,Chihuahua,2026-09-09 19:40,2026-09-18 08:30,2026-09-18 18:00,25,Reception,,28015,yes,whatsapp
+DC-0322,Verónica Alonso,+34 788633214,Bruno,Chihuahua,2026-08-22 19:40,2026-08-31 08:30,2026-08-31 18:00,25,WhatsApp,,28015,yes,whatsapp
+DC-0323,Óscar Serrano,710-407-985,Lola,Labrador,2025-09-15 19:40,2025-09-24 08:30,2025-09-24 18:00,25,WhatsApp,,28016,yes,email
+DC-0324,Óscar  Serrano,+34 710407985,Lola,Labrador,2025-08-16 19:40,2025-08-25 08:30,2025-08-25 18:00,25,WhatsApp,,28016,yes,email
+DC-0325,Sra. Óscar Serrano,710-407-985,Lola,Labrador,2025-07-29 19:40,2025-08-07 08:30,2025-08-07 18:00,25,Reception,,28016,yes,email
+DC-0326,Óscar Serrano,+34 710407985,Lola,Labrador,2025-07-13 19:40,2025-07-22 08:30,2025-07-22 18:00,25,Reception,,28016,yes,email
+DC-0327,Óscar  Serrano,+34 710407985,Lola,Labrador,2025-07-02 19:40,2025-07-11 08:30,2025-07-11 18:00,25,WhatsApp,,28016,yes,email
+DC-0328,Óscar Serrano,0034 710 407985,Lola,Labrador,2025-06-03 19:40,2025-06-12 08:30,2025-06-12 18:00,25,Reception,,28016,yes,email
+DC-0329,oscar serrano,710407985,Lola,Labrador,2025-05-27 19:40,2025-06-05 08:30,2025-06-05 18:00,25,WhatsApp,,28016,yes,email
+DC-0330,Óscar Iglesias,(+34) 771.753.039,Simba,Bichon Frisé,2025-07-18 19:40,2025-07-27 08:30,2025-07-27 18:00,25,Reception,,28020,yes,whatsapp
+DC-0331,Óscar Iglesias,0034 771 753039,Simba,Bichon Frisé,2025-06-30 19:40,2025-07-09 08:30,2025-07-09 18:00,25,WhatsApp,,28020,yes,whatsapp
+DC-0332,Óscar  Iglesias,771753039,Simba,Bichon Frisé,2025-06-21 19:40,2025-06-30 08:30,2025-06-30 18:00,25,WhatsApp,,28020,yes,whatsapp
+DC-0333,Jorge Fernández,790 303 296,Sol,Galgo,2025-12-21 19:40,2025-12-30 08:30,2025-12-30 18:00,25,Reception,,28006,yes,whatsapp
+DC-0334,JORGE FERNÁNDEZ,0034 790 303296,Sol,Galgo,2025-12-10 19:40,2025-12-19 08:30,2025-12-19 18:00,25,WhatsApp,,28006,yes,whatsapp
+DC-0335,Jorge Fernández,790303296,Sol,Galgo,2025-11-26 19:40,2025-12-05 08:30,2025-12-05 18:00,25,Reception,,28006,yes,whatsapp
+DC-0336,Jorge Fernández,(+34) 790.303.296,Sol,Galgo,2025-11-21 19:40,2025-11-30 08:30,2025-11-30 18:00,25,WhatsApp,,28006,yes,whatsapp
+DC-0337,Jorge Fernández,(+34) 790.303.296,Sol,Galgo,2025-10-22 19:40,2025-10-31 08:30,2025-10-31 18:00,25,Reception,,28006,yes,whatsapp
+DC-0338,JORGE FERNÁNDEZ,0034 790 303296,Sol,Galgo,2025-09-27 19:40,2025-10-06 08:30,2025-10-06 18:00,25,WhatsApp,,28006,yes,whatsapp
+DC-0339,Jorge Fernández,+34 790303296,Sol,Galgo,2025-09-16 19:40,2025-09-25 08:30,2025-09-25 18:00,25,WhatsApp,,28006,yes,whatsapp
+DC-0340,Jorge Fernández,790-303-296,Sol,Galgo,2025-08-31 19:40,2025-09-09 08:30,2025-09-09 18:00,25,WhatsApp,no_show,28006,yes,whatsapp
+DC-0341,Jorge Fernández,+34 790303296,Sol,Galgo,2025-08-17 19:40,2025-08-26 08:30,2025-08-26 18:00,25,WhatsApp,,28006,yes,whatsapp
+DC-0342,Fernando Navarro,+34 720756034,Max,Jack Russell,2026-08-21 19:40,2026-08-30 08:30,2026-08-30 18:00,25,WhatsApp,no_show,28015,no,whatsapp
+DC-0343,fernando navarro,720756034,Max,Jack Russell,2026-07-29 19:40,2026-08-07 08:30,2026-08-07 18:00,25,Reception,,28015,no,whatsapp
+DC-0344,Gonzalo Suárez,737599887,Rocky,Maltese,2026-10-16 19:40,2026-10-25 08:30,2026-10-25 18:00,25,WhatsApp,,28016,no,email
+DC-0345,Gonzalo Suárez,+34 737599887,Rocky,Maltese,2026-09-19 19:40,2026-09-28 08:30,2026-09-28 18:00,25,Reception,,28016,no,email
+DC-0346,gonzalo suarez,0034 737 599887,Rocky,Maltese,2026-08-28 19:40,2026-09-06 08:30,2026-09-06 18:00,25,WhatsApp,,28016,no,email
+DC-0347,Gonzalo  Suárez,737 599 887,Rocky,Maltese,2026-08-08 19:40,2026-08-17 08:30,2026-08-17 18:00,25,WhatsApp,,28016,no,email
+DC-0348,Gonzalo Suárez,+34 737599887,Rocky,Maltese,2026-07-19 19:40,2026-07-28 08:30,2026-07-28 18:00,25,WhatsApp,,28016,no,email
+DC-0349,Gonzalo Suárez,737-599-887,Rocky,Maltese,2026-07-08 19:40,2026-07-17 08:30,2026-07-17 18:00,25,WhatsApp,,28016,no,email
+DC-0350,Fernando Gutiérrez,741685225,Bimba,Maltese,2025-05-01 19:40,2025-05-10 08:30,2025-05-10 18:00,25,WhatsApp,,28006,yes,instagram
+DC-0351,Javier Sanz,729344235,Simba,Maltese,2026-09-21 19:40,2026-09-30 08:30,2026-09-30 18:00,25,Reception,,28016,no,email
+DC-0352, Daniel Ramos ,749560725,Nala,German Shepherd,2026-07-04 19:40,2026-07-13 08:30,2026-07-13 18:00,25,WhatsApp,,28015,yes,email
+DC-0353,BEATRIZ ÁLVAREZ,(+34) 727.659.841,Maya,Labrador,2026-07-15 19:40,2026-07-24 08:30,2026-07-24 18:00,25,WhatsApp,,28036,yes,whatsapp
+DC-0354,734965701,,Bobby,German Shepherd,2026-02-28 19:40,2026-03-09 08:30,2026-03-09 18:00,25,Reception,,28001,,whatsapp
+DC-0355,Gonzalo Rubio,(+34) 751.710.522,Maya,Bichon Frisé,2026-08-22 19:40,2026-08-31 08:30,2026-08-31 18:00,25,WhatsApp,,28007,yes,instagram
+DC-0356,Marcos Sanz,+34 745182614,Luna,Border Collie,2026-09-08 19:40,2026-09-17 08:30,2026-09-17 18:00,25,WhatsApp,,28009,no,instagram
+DC-0357, Mario Marín ,+34 756250791,Chispa,Schnauzer,2025-11-13 19:40,2025-11-22 08:30,2025-11-22 18:00,25,WhatsApp,,28039,yes,email
+DC-0358,veronica alonso,(+34) 788.633.214,Bruno,Chihuahua,2026-10-28 19:40,2026-11-06 08:30,2026-11-06 18:00,25,WhatsApp,,28015,yes,whatsapp
+DC-0359,Óscar  Serrano,+34 710407985,Lola,Labrador,2025-08-16 19:40,2025-08-25 08:30,2025-08-25 18:00,25,WhatsApp,,28016,yes,email
+DC-0360,Jorge Fernández,790303296,Sol,Galgo,2025-11-26 19:40,2025-12-05 08:30,2025-12-05 18:00,25,Reception,,28006,yes,whatsapp

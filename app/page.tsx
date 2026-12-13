@@ -7,7 +7,8 @@ import { evaluate, type Criteria } from "@/lib/segments";
 import { evaluateTrigger, triggerSummary, TRIGGER } from "@/lib/trigger";
 import { SSOT_PARAGRAPH } from "@/lib/ssot";
 import { Bar, Button, Card, ErrorBox, Flash, Loading, PageHeader, Stat } from "@/components/ui";
-import { date, eur, LIFECYCLE_LABEL, LIFECYCLE_ORDER, num, pct } from "@/lib/format";
+import { date, eur, num, pct } from "@/lib/format";
+import { STAGES, stageOf } from "@/lib/lifecycle";
 import { setReferenceDate } from "./actions";
 
 export default function OverviewPage(props: PageProps<"/">) {
@@ -50,7 +51,7 @@ async function OverviewData({ searchParams }: { searchParams: PageProps<"/">["se
   const reviewCross = links.filter((l) => l.review_status === "needs_review" && l.match_method === "cross_check_review").length;
   const provisional = links.filter((l) => l.match_method === "probable_name_dog" && l.review_status === "needs_review").length;
   const trig = triggerSummary(evaluateTrigger(persons, interactions, ref));
-  const stages = LIFECYCLE_ORDER.map((s) => ({ s, n: active.filter((p) => p.lifecycle_stage === s).length }));
+  const stages = STAGES.map((s) => ({ s: s.key, label: s.name, short: s.short, n: active.filter((p) => stageOf(p) === s.key).length }));
   const maxStage = Math.max(1, ...stages.map((x) => x.n));
 
   const quality = [
@@ -69,7 +70,7 @@ async function OverviewData({ searchParams }: { searchParams: PageProps<"/">["se
         <Stat
           label="Active unique persons"
           value={num(active.length)}
-          hint={`from ${num(dq.raw_rows)} raw rows in 3 sources${provisional ? ` · includes ${provisional} provisional person (probable match awaiting review)` : ""}`}
+          hint={`from ${num(dq.raw_rows)} raw rows in 3 sources${provisional ? ` · includes ${provisional} provisional ${provisional === 1 ? "person" : "persons"} (probable match awaiting review)` : ""}`}
         />
         <Stat
           label="Raw rows resolved"
@@ -84,17 +85,17 @@ async function OverviewData({ searchParams }: { searchParams: PageProps<"/">["se
       <div className="mt-6 grid gap-6 lg:grid-cols-3">
         <Card title="Lifecycle stage">
           <ul className="space-y-3">
-            {stages.map(({ s, n }) => (
+            {stages.map(({ s, label, short, n }) => (
               <li key={s}>
                 <div className="flex justify-between text-sm">
-                  <Link href={`/contacts?stage=${s}`} className="link">{LIFECYCLE_LABEL[s]}</Link>
+                  <span><Link href={`/contacts?stage=${s}`} className="link">{label}</Link> <span className="text-xs text-slate-500">{short}</span></span>
                   <span className="tabular-nums text-slate-600">{n}</span>
                 </div>
                 <Bar value={n} max={maxStage} tone="bg-amber-500" />
               </li>
             ))}
           </ul>
-          <p className="mt-3 text-xs text-slate-500">Prospect: no visit yet · First-time: 1 visit · Repeat: 2+ visits · Lapsed: last visit over 365 days ago.</p>
+          <p className="mt-3 text-xs text-slate-500">Every active person is in exactly one stage. <Link href="/segments" className="link">What each stage gets</Link>.</p>
         </Card>
 
         <Card title="Segments (live)">
@@ -144,7 +145,7 @@ async function OverviewData({ searchParams }: { searchParams: PageProps<"/">["se
 
       <Card title="Reference date" className="mt-6">
         <p className="text-sm text-slate-700">
-          Recency, lifecycle, &quot;future booking&quot; and the 21-day trigger are computed against <strong>{date(ref)}</strong>. It is fixed so the synthetic
+          Recency, lifecycle, &quot;future booking&quot; and the welcome journey (day 21 / day 42) are computed against <strong>{date(ref)}</strong>. It is fixed so the synthetic
           scenarios stay stable; move it to see customers age.
         </p>
         <form action={setReferenceDate} className="mt-3 flex flex-wrap items-center gap-2">

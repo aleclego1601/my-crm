@@ -11,6 +11,10 @@
  *   4. Priority          if someone fits several segments, the most time-sensitive one wins:
  *                        journey > New Leads > At Risk > Loyals > Champions > custom segments.
  *
+ *   5. Defined stop      At Risk gets ONE reactivation message. Whoever has not visited within
+ *                        STOP_DAYS of it is treated as suppressed for every message, and the
+ *                        At Risk card offers to add them to the suppression list for good.
+ *
  * Pure functions over data the pages already load: counts, send buttons, the send page,
  * the server action and the CSV export all use the same rules.
  */
@@ -19,6 +23,7 @@ import type { TriggerRow } from "./trigger";
 import type { Person } from "./types";
 
 export const CAP_DAYS = 30;
+export const STOP_DAYS = 60;
 export const PRIORITY = ["journey", "New Leads", "At Risk", "Loyals", "Champions"] as const;
 export const rankOf = (name: string) => {
   const i = (PRIORITY as readonly string[]).indexOf(name);
@@ -28,7 +33,7 @@ export const rankOf = (name: string) => {
 const DAY = 86_400_000;
 
 export type Audience = { kind: "journey" } | { kind: "segment"; segmentId: number; name: string };
-export type HoldCode = "frequency_cap" | "already_received" | "journey_first" | "higher_priority";
+export type HoldCode = "frequency_cap" | "already_received" | "journey_first" | "higher_priority" | "reactivation_stop";
 export interface Hold { code: HoldCode; text: string; until?: string }
 
 interface Msg { person_id: string; campaign_id: number; status: string; sent_at: string }
@@ -40,7 +45,29 @@ export const HOLD_LABEL: Record<HoldCode, string> = {
   already_received: "already got this message",
   journey_first: "journey goes first",
   higher_priority: "higher-priority segment",
+  reactivation_stop: "ignored reactivation",
 };
+
+/**
+ * The At Risk stop: for each person who got the reactivation message, did they come back within
+ * STOP_DAYS? "stopped" = no visit and the STOP_DAYS are over: suppress them.
+ */
+export function reactivationStops(input: { persons: Person[]; campaigns: Camp[]; messages: Msg[]; segments: Seg[]; now?: number }) {
+  const now = input.now ?? Date.now();
+  const atRisk = new Set(input.segments.filter((s) => (s.criteria as Criteria)?.stage === "at_risk").map((s) => Number(s.segment_id)));
+  const reactivation = new Set(input.campaigns.filter((c) => c.kind === "segment" && c.segment_id != null && atRisk.has(Number(c.segment_id))).map((c) => Number(c.campaign_id)));
+  const byId = new Map(input.persons.map((p) => [p.person_id, p]));
+  const out: { person: Person; sentAt: string; stopDate: string; status: "waiting" | "came_back" | "stopped" }[] = [];
+  for (const m of input.messages) {
+    if (!reactivation.has(Number(m.campaign_id)) || (m.status !== "sent" && m.status !== "logged")) continue;
+    const p = byId.get(m.person_id);
+    if (!p || p.merged_into_person_id) continue;
+    const stop = Date.parse(m.sent_at) + STOP_DAYS * DAY;
+    const cameBack = p.last_visit_at != null && p.last_visit_at > m.sent_at;
+    out.push({ person: p, sentAt: m.sent_at, stopDate: new Date(stop).toISOString().slice(0, 10), status: cameBack ? "came_back" : now >= stop ? "stopped" : "waiting" });
+  }
+  return out;
+}
 
 export function buildPolicy(input: { persons: Person[]; segments: Seg[]; triggerRows: TriggerRow[]; campaigns: Camp[]; messages: Msg[]; now?: number }) {
   const now = input.now ?? Date.now();
@@ -76,7 +103,11 @@ export function buildPolicy(input: { persons: Person[]; segments: Seg[]; trigger
     }
   }
 
+  const stopped = new Map(reactivationStops({ ...input, now }).filter((r) => r.status === "stopped").map((r) => [r.person.person_id, r]));
+
   function hold(personId: string, aud: Audience): Hold | null {
+    const st = stopped.get(personId);
+    if (st) return { code: "reactivation_stop", text: `got the reactivation message on ${st.sentAt.slice(0, 10)} and did not come back in ${STOP_DAYS} days: no more messages` };
     if (aud.kind === "segment") {
       const when = got.get(personId)?.get(aud.segmentId);
       if (when) return { code: "already_received", text: `received on ${when.slice(0, 10)}; the same message is never sent twice` };

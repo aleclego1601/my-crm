@@ -68,7 +68,7 @@ function groom(w: Who, dog: string, breed: string, daysAgo: number, time: string
 function daycare(w: Who, dog: string, breed: string, daysAgo: number, o: { amount?: string; channel?: string; status?: string; bookedDaysBefore?: number; bookedTime?: string; inTime?: string; outTime?: string; style?: "iso" | "es" } = {}) {
   const id = `DC-${String(++s).padStart(4, "0")}`;
   stays.push({
-    raw_daycare_id: id, owner_name: w.name, phone: w.phone ?? "", email: w.email ?? "", dog_name: dog, breed,
+    raw_daycare_id: id, owner_name: w.name, phone: w.phone ?? "", dog_name: dog, breed, // no email: this source never asks for one
     requested_at: at(daysAgo + (o.bookedDaysBefore ?? 9), o.bookedTime ?? "19:40", o.style),
     check_in_at: at(daysAgo, o.inTime ?? "08:30", o.style), check_out_at: at(daysAgo, o.outTime ?? "18:00", o.style),
     amount_eur: o.amount ?? "25",
@@ -99,7 +99,7 @@ const note = (row: string, source: string, f: { size_or_age?: string; care_notes
   groom(b, "Bruno", "Golden Retriever", 240, "11:30", { detail: "Bath & brush", amount: "40", channel: "web" });
   const r3 = groom(c, "Nala", "Cocker Spaniel", 170, "16:15", { detail: "Full groom + nail trim", amount: "48", style: "es" });
   daycare(b, "Bruno", "Golden Retriever", 128, { channel: "Reception", bookedDaysBefore: 40, bookedTime: "12:20" });
-  daycare(c, "Nala", "Cocker Spaniel", 75, { inTime: "08:05", outTime: "17:45" });
+  daycare({ ...c, phone: "612.345.101" }, "Nala", "Cocker Spaniel", 75, { inTime: "08:05", outTime: "17:45" });
   groom(a, "Bruno", "Golden Retriever", 60, "09:30", { detail: "Full groom", amount: "55" });
   groom(b, "Nala", "Cocker Spaniel", 14, "12:00", { detail: "Bath & brush", amount: "35", channel: "web", bookedTime: "23:41" });
   groom(a, "Bruno", "Golden Retriever", -8, "10:30", { detail: "Christmas full groom", amount: "55", status: "scheduled", bookedDaysBefore: 20 });
@@ -145,10 +145,10 @@ const note = (row: string, source: string, f: { size_or_age?: string; care_notes
 {
   // daycare-only regular: Loyals through the second branch (2+ daycare days, never grooming)
   const a = { name: "Elena Navarro", email: "elena.navarro@example.com", phone: "655 600 505", postal: "28036", consent: "yes", consentChannel: "instagram" };
-  daycare(a, "Coco", "Toy Poodle", 140, { channel: "web", bookedDaysBefore: 6, bookedTime: "10:12" });
-  daycare(a, "Coco", "Toy Poodle", 90, { channel: "web" });
-  daycare(a, "Coco", "Toy Poodle", 35, { channel: "web", bookedTime: "00:15" });
-  daycare(a, "Coco", "Toy Poodle", -15, { status: "cancelled", channel: "web", bookedDaysBefore: 20 });
+  daycare(a, "Coco", "Toy Poodle", 140, { channel: "WhatsApp", bookedDaysBefore: 6, bookedTime: "10:12" });
+  daycare(a, "Coco", "Toy Poodle", 90, { channel: "WhatsApp" });
+  daycare(a, "Coco", "Toy Poodle", 35, { channel: "WhatsApp", bookedTime: "00:15" });
+  daycare(a, "Coco", "Toy Poodle", -15, { status: "cancelled", channel: "WhatsApp", bookedDaysBefore: 20 });
 }
 {
   const a = { name: "Sergio Castillo", email: "sergio.castillo@example.com", phone: "666 700 606", postal: "28020", consent: "yes", consentChannel: "email" };
@@ -171,12 +171,12 @@ const note = (row: string, source: string, f: { size_or_age?: string; care_notes
 }
 // ---------------------------------------------------------------- Journey trigger cases
 {
-  const a = { name: "Nuria Vidal", email: "nuria.vidal@example.com", phone: "611 010 909", postal: "28033", consent: "yes", consentChannel: "email" };
-  const r1 = daycare(a, "Simba", "Golden Retriever", 23, { channel: "web", bookedDaysBefore: 13, bookedTime: "13:30" });
+  const a = { name: "Nuria Vidal", email: "nuria.vidal@example.com", phone: "611 010 909", postal: "28033", consent: "yes", consentChannel: "whatsapp" };
+  const r1 = daycare(a, "Simba", "Golden Retriever", 23, { channel: "WhatsApp", bookedDaysBefore: 13, bookedTime: "13:30" });
   note(r1, "source_daycare", { size_or_age: "Large, 2 years", care_notes: "Eats twice a day, own food provided.", vaccine_status: "Up to date" });
 }
 {
-  const a = { name: "Diego Prieto", email: "diego.prieto@example.com", phone: "622 020 910", postal: "28033", consent: "yes", consentChannel: "email" };
+  const a = { name: "Diego Prieto", email: "diego.prieto@example.com", phone: "622 020 910", postal: "28033", consent: "yes", consentChannel: "whatsapp" };
   daycare(a, "Luna", "Beagle", 62, { channel: "Reception", inTime: "09:10", outTime: "19:15" });
 }
 {
@@ -191,11 +191,11 @@ const note = (row: string, source: string, f: { size_or_age?: string; care_notes
   groom(a, "Nala", "Border Collie", 29, "10:00", { amount: "45", channel: "web", bookedDaysBefore: 11, bookedTime: "09:05" });
 }
 {
-  const a = { name: "Andrés León", email: "andres.leon@example.com", phone: "655 050 913", postal: "28100", consent: "yes", consentChannel: "email" };
-  daycare(a, "Pipa", "Mixed breed", 12, { channel: "web" });
+  const a = { name: "Andrés León", email: "andres.leon@example.com", phone: "655 050 913", postal: "28100", consent: "yes", consentChannel: "whatsapp" };
+  daycare(a, "Pipa", "Mixed breed", 12, { channel: "WhatsApp" });
 }
 {
-  const a = { name: "Hugo Santos", email: "hugo.santos@example.com", phone: "666 060 914", postal: "28108", consent: "yes", consentChannel: "email" };
+  const a = { name: "Hugo Santos", email: "hugo.santos@example.com", phone: "666 060 914", postal: "28108", consent: "yes", consentChannel: "whatsapp" };
   daycare(a, "Kai", "Siberian Husky", 30, { channel: "Reception", bookedDaysBefore: 13 });
   daycare(a, "Kai", "Siberian Husky", -12, { channel: "Reception", status: "scheduled", bookedDaysBefore: 37, bookedTime: "18:50" });
 }
@@ -221,6 +221,154 @@ lead({ name: "Paula Ibáñez", email: "Paula.Ibanez@example.com", phone: "611 22
 lead({ name: "Clara Soto", email: "clara.soto@example.com", phone: "622 333 444", postal: "28015" }, "Trufa", "daycare", 12, "22:10", "no");
 
 
+// ---------------------------------------------------------------- background population, with defects ON PURPOSE
+// The named people above each demonstrate one case. Below, a realistic crowd of invented customers
+// (deterministic: same seed, same files) with the defects real sources have. Every injected defect is
+// counted and written to data/DEFECTS.md: that list is the ground truth the ingest is checked against.
+let seed = Number(process.env.GEN_SEED ?? 20261212);
+const rnd = () => {
+  seed = (seed + 0x6d2b79f5) | 0;
+  let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+  t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+};
+const pick = <T,>(a: readonly T[]) => a[Math.floor(rnd() * a.length)];
+const int = (a: number, b: number) => a + Math.floor(rnd() * (b - a + 1));
+const chance = (p: number) => rnd() < p;
+
+const FIRST = ["Alba", "Adrián", "Beatriz", "Carlos", "Cristina", "Daniel", "Elena", "Fernando", "Gloria", "Héctor", "Isabel", "Jorge", "Julia", "Luis",
+  "María", "Mario", "Natalia", "Óscar", "Patricia", "Raquel", "Rubén", "Silvia", "Teresa", "Víctor", "Ángela", "Álvaro", "Carmen", "David", "Eva", "Gonzalo",
+  "Irene", "Javier", "Lorena", "Marcos", "Noelia", "Pedro", "Rocío", "Sara", "Tomás", "Verónica"] as const;
+const LAST = ["García", "Martínez", "López", "Sánchez", "Pérez", "Gómez", "Fernández", "Jiménez", "Ruiz", "Hernández", "Díaz", "Moreno", "Muñoz", "Álvarez",
+  "Romero", "Alonso", "Gutiérrez", "Navarro", "Torres", "Domínguez", "Vázquez", "Ramos", "Gil", "Serrano", "Blanco", "Molina", "Morales", "Suárez", "Ortega",
+  "Delgado", "Castro", "Ortiz", "Rubio", "Marín", "Sanz", "Iglesias", "Medina", "Garrido", "Cortés", "Castillo"] as const;
+const DOGS = ["Toby", "Luna", "Rocky", "Nala", "Coco", "Max", "Lola", "Bruno", "Kira", "Thor", "Mia", "Simba", "Chispa", "Canela", "Leo", "Nina", "Zeus",
+  "Maya", "Olivia", "Duke", "Trufa", "Bimba", "Ron", "Lúa", "Pipa", "Sol", "Golfo", "Laika", "Bobby", "Frida"] as const;
+const BREEDS = ["Labrador", "Golden Retriever", "Border Collie", "Yorkshire", "Chihuahua", "French Bulldog", "Beagle", "Shih Tzu", "Cocker Spaniel",
+  "Mixed breed", "Poodle", "Jack Russell", "Maltese", "German Shepherd", "Schnauzer", "Bichon Frisé", "Galgo", "Pomeranian"] as const;
+const POSTALS = ["28001", "28006", "28009", "28007", "28010", "28015", "28003", "28020", "28039", "28016", "28036", "28043", "28033", "28108", "28100", "28223"] as const;
+const TIMES = ["09:00", "09:30", "10:15", "11:00", "11:45", "12:30", "16:00", "16:45", "17:30", "18:15"] as const;
+const ascii = (x: string) => x.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+
+const D = {
+  people: 0, partners: 0, emailVariant: 0, nameVariant: 0, phoneFormat: 0, esDate: 0, secondEmail: 0, emptyEmail: 0,
+  phoneInNameKept: 0, phoneInNameLost: 0, exactDuplicate: 0, invalidEmail: 0, probableNewContact: 0, noEmailPeople: 0,
+};
+
+const used = new Set<string>();
+const phoneDigits = () => {
+  for (;;) {
+    const p = `7${int(10, 99)}${int(100000, 999999)}`;
+    if (!used.has(p)) return used.add(p), p;
+  }
+};
+/** One of the formats people really type. */
+const phoneAs = (d: string) => {
+  const f = int(0, 5);
+  if (f > 0) D.phoneFormat++;
+  return [d, `${d.slice(0, 3)} ${d.slice(3, 6)} ${d.slice(6)}`, `+34 ${d}`, `0034 ${d.slice(0, 3)} ${d.slice(3)}`, `${d.slice(0, 3)}-${d.slice(3, 6)}-${d.slice(6)}`, `(+34) ${d.slice(0, 3)}.${d.slice(3, 6)}.${d.slice(6)}`][f];
+};
+const nameAs = (n: string) => {
+  if (!chance(0.25)) return n;
+  D.nameVariant++;
+  return pick([n.toUpperCase(), ascii(n), n.replace(" ", "  "), `Sra. ${n}`, ` ${n} `]);
+};
+const emailAs = (e: string) => {
+  if (!chance(0.25)) return e;
+  D.emailVariant++;
+  return pick([e.toUpperCase(), ` ${e}`, `${e} `, e.charAt(0).toUpperCase() + e.slice(1)]);
+};
+
+interface Bg { first: string; last: string; email: string | null; phone: string; dog: string; breed: string; postal: string; consent: string; channel: string }
+const crowd: Bg[] = [];
+const names = new Set<string>();
+while (crowd.length < 110) {
+  const first = pick(FIRST), last = pick(LAST);
+  if (names.has(first + last)) continue;
+  names.add(first + last);
+  const hasEmail = chance(0.85);
+  if (!hasEmail) D.noEmailPeople++;
+  crowd.push({
+    first, last, email: hasEmail ? `${ascii(first)}.${ascii(last)}${int(1, 99)}@example.com` : null, phone: phoneDigits(),
+    dog: pick(DOGS), breed: pick(BREEDS), postal: pick(POSTALS),
+    consent: chance(0.72) ? "yes" : chance(0.7) ? "no" : "", channel: pick(["email", "email", "email", "whatsapp", "whatsapp", "instagram"]),
+  });
+}
+D.people = crowd.length;
+
+const sameRows: { kind: "g" | "d"; row: Raw }[] = [];
+for (const [i, b] of crowd.entries()) {
+  const full = `${b.first} ${b.last}`;
+  const who = (o: Partial<Who> = {}): Who => ({ name: nameAs(full), email: b.email ? emailAs(b.email) : "", phone: phoneAs(b.phone), postal: b.postal, consent: b.consent, consentChannel: b.channel, ...o });
+  // what this person does: lead only, grooming, daycare or both; and how recently
+  const r = rnd();
+  const lines = r < 0.1 ? "lead" : r < 0.48 ? "g" : r < 0.72 ? "d" : "gd";
+  const lastAgo = chance(0.6) ? int(1, 120) : chance(0.45) ? int(121, 270) : int(271, 650);
+  if (lines === "lead" || chance(0.15)) {
+    lead({ name: nameAs(full), email: b.email ?? `${ascii(b.first)}.${ascii(b.last)}.web@example.com`, phone: phoneAs(b.phone), postal: b.postal },
+      b.dog, pick(["grooming", "daycare"]), lines === "lead" ? int(2, 80) : lastAgo + int(20, 120), pick(TIMES), b.consent || "yes", b.channel === "whatsapp" ? "whatsapp" : "email");
+    if (lines === "lead") continue;
+  }
+  if (lines.includes("g")) {
+    let ago = lastAgo + int(0, 20) * (lines === "gd" ? 1 : 0);
+    for (let k = int(1, 6); k > 0; k--, ago += int(35, 75)) {
+      if (ago > 700) break;
+      const status = chance(0.05) ? pick(["no_show", "cancelled"]) : "";
+      let w = who();
+      if (b.email && chance(0.1)) { w = { ...w, email: "" }; D.emptyEmail++; }
+      else if (b.email && chance(0.04)) { w = { ...w, email: pick([b.email.replace("@", "@@"), "no tiene", b.email.replace(".com", "")]) }; D.invalidEmail++; }
+      const es = chance(0.25);
+      if (es) D.esDate++;
+      const id = groom(w, b.dog, b.breed, ago, pick(TIMES), { amount: String(pick([32, 35, 38, 40, 45, 48, 55, 60])), channel: pick(["Reception", "WhatsApp", "web"]), status, style: es ? "es" : "iso" });
+      if (chance(0.03)) sameRows.push({ kind: "g", row: grooming.find((x) => x.raw_grooming_id === id)! });
+    }
+    if (lastAgo < 60 && chance(0.25)) groom(who(), b.dog, b.breed, -int(5, 40), pick(TIMES), { status: "scheduled", bookedDaysBefore: int(10, 40) });
+  }
+  if (lines.includes("d")) {
+    let ago = lastAgo;
+    for (let k = int(1, 9); k > 0; k--, ago += int(4, 30)) {
+      if (ago > 700) break;
+      let w = who();
+      if (chance(0.03)) {
+        // the phone typed into the name field: the name is lost; sometimes the phone column too
+        const lost = chance(0.5);
+        w = { ...w, name: b.phone, phone: lost ? "" : w.phone };
+        if (lost) D.phoneInNameLost++; else D.phoneInNameKept++;
+      }
+      const id = daycare(w, b.dog, b.breed, ago, { channel: pick(["WhatsApp", "WhatsApp", "Reception"]), status: chance(0.04) ? "no_show" : "" });
+      if (chance(0.03)) sameRows.push({ kind: "d", row: stays.find((x) => x.raw_daycare_id === id)! });
+    }
+    if (lastAgo < 30 && chance(0.3)) daycare(who(), b.dog, b.breed, -int(3, 20), { status: "scheduled", bookedDaysBefore: int(5, 20) });
+  }
+  // the same phone, a second email for the same person (work address on one booking)
+  if (b.email && lines.includes("g") && i % 9 === 0) {
+    groom(who({ email: `${ascii(b.first)}.${ascii(b.last)}@work-example.com` }), b.dog, b.breed, lastAgo + 3, pick(TIMES), { amount: "38" });
+    D.secondEmail++;
+  }
+  // a partner using the same phone, with another name and another dog: must NOT merge automatically
+  if (i % 17 === 0) {
+    const partner = `${pick(FIRST.filter((f) => f !== b.first))} ${b.last}`;
+    groom({ name: partner, phone: phoneAs(b.phone), postal: b.postal, consent: "yes", consentChannel: "whatsapp" }, pick(DOGS.filter((x) => x !== b.dog)), pick(BREEDS), lastAgo + 10, pick(TIMES), { amount: "40" });
+    D.partners++;
+  }
+  // same name and same dog on a web form, but a new email and a new phone: only a human can say it is them
+  if (i % 37 === 5) {
+    lead({ name: full, email: `${ascii(b.first)}${int(100, 999)}@example.com`, phone: `6${int(10, 99)}${int(100000, 999999)}`, postal: b.postal }, b.dog, "daycare", int(3, 25), pick(TIMES), "yes");
+    D.probableNewContact++;
+  }
+}
+// exact duplicates: the same row exported twice with a new id
+for (const { kind, row } of sameRows) {
+  if (kind === "g") grooming.push({ ...row, raw_grooming_id: `G-${String(++g).padStart(4, "0")}` });
+  else stays.push({ ...row, raw_daycare_id: `DC-${String(++s).padStart(4, "0")}` });
+  D.exactDuplicate++;
+}
+// a person whose ONLY rows lost their phone into the name field is not an extra person: they are just unrecognisable
+const digitsOf = (v: string) => (v ?? "").replace(/\D/g, "").replace(/^(0034|34)(?=\d{9}$)/, "");
+const traceable = new Set([...grooming, ...stays, ...leads].flatMap((r) => [digitsOf(r.phone), (r.email ?? "").trim().toLowerCase()]).filter(Boolean));
+const lostOnly = crowd.filter((b) => [...stays].some((r) => r.owner_name === b.phone) && !traceable.has(b.phone) && !(b.email && traceable.has(b.email))).length;
+const bgUnsubscribes = crowd.filter((b) => b.email && b.consent === "yes").slice(3, 6);
+
 // ---------------------------------------------------------------- write CSVs
 function csv(rows: Raw[], cols: string[]): string {
   const esc = (v: string) => (/[",\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v);
@@ -234,6 +382,61 @@ writeFileSync(join(dir, "source_web_lead.csv"), csv(leads, RAW_COLUMNS.source_we
 writeFileSync(join(dir, "dog_notes.csv"), csv(dogNotes, ["source_name", "source_row_id", "size_or_age", "care_notes", "grooming_notes", "vaccine_status"]));
 writeFileSync(
   join(dir, "suppression_list.csv"),
-  csv([{ email: "Sergio.Castillo@example.com", phone: "", reason: "Unsubscribed via email link", suppressed_at: at(20, "08:14") }], ["email", "phone", "reason", "suppressed_at"]),
+  csv(
+    [
+      { email: "Sergio.Castillo@example.com", phone: "", reason: "Unsubscribed via email link", suppressed_at: at(20, "08:14") },
+      ...bgUnsubscribes.map((b, k) => ({ email: b.email!, phone: "", reason: "Unsubscribed via email link", suppressed_at: at(15 + k * 11, "09:02") })),
+    ],
+    ["email", "phone", "reason", "suppressed_at"],
+  ),
 );
-console.log(`wrote data/: ${grooming.length} grooming, ${stays.length} daycare days, ${leads.length} web leads, ${dogNotes.length} dog notes, 1 suppression`);
+// ---------------------------------------------------------------- ground truth: the defects injected above
+const curatedPeople = 21; // the named scenarios at the top of this file (one human each, Marta counted once)
+const humans = curatedPeople + D.people + D.partners; // a probable-match lead is the same human, not a new one
+writeFileSync(
+  join(dir, "DEFECTS.md"),
+  `# Ground truth: defects injected on purpose
+
+Generated by \`npm run generate\` (seed 20261212, same files every run). Every number below is counted while the
+rows are written, so it is the answer key the ingest is checked against.
+
+| Rows written | Count |
+|---|---|
+| Grooming rows | ${grooming.length} |
+| Daycare rows | ${stays.length} |
+| Web leads | ${leads.length} |
+| Suppression list | ${1 + bgUnsubscribes.length} |
+
+| Defect | Rows | What the ingest should do |
+|---|---|---|
+| Phone typed in other formats (spaces, +34, 0034, dashes, dots) | ${D.phoneFormat} | Normalise to 9 digits, match by phone |
+| Name in another form (CAPS, no accents, double space, "Sra.", padding) | ${D.nameVariant} | Clean for display; never used alone to merge |
+| Email in another form (caps, spaces) | ${D.emailVariant} | Lowercase and trim, match by email |
+| Dates as DD/MM/YYYY instead of ISO | ${D.esDate} | Parse both |
+| Email left empty on a booking | ${D.emptyEmail} | Fall back to the phone |
+| Email that is not an email ("@@", "no tiene", no domain) | ${D.invalidEmail} | Treated as empty, fall back to the phone |
+| A second (work) email for the same person | ${D.secondEmail} | Same phone, so exact_phone: one person, two emails |
+| Partner sharing the phone, other name and other dog | ${D.partners} | cross_check_review: NOT merged automatically |
+| Same name and dog, new email and new phone, on a web form | ${D.probableNewContact} | probable_name_dog: sent to review |
+| Phone typed in the name field, phone column kept | ${D.phoneInNameKept} | Matched by the phone column |
+| Phone typed in the name field, phone column empty | ${D.phoneInNameLost} | Nothing to match on: becomes an extra unnamed person (a known false split) |
+| The same row exported twice with a new id | ${D.exactDuplicate} | exact_duplicate: linked, not counted again |
+| Crowd customers with no email at all | ${D.noEmailPeople} | Phone only: reachable by WhatsApp, not by email |
+
+## Expected result (what Identity & Sources must show after \`npm run ingest\`)
+
+- Real humans in the files: **${humans}** (${curatedPeople} named scenarios + ${D.people} background customers + ${D.partners} partners).
+- Partners (${D.partners} here + Ana Moreno) are linked *provisionally* to the person whose phone they share and wait in
+  review: they are not new people until someone presses "Separate". If the partner's row is older, it is the other
+  person who ends up in review; a partner with a second row (e.g. a future booking) sends that row to review too.
+- Probable matches (${D.probableNewContact} here + Marta Gil) stay as separate provisional people until confirmed.
+- Rows with the phone in the name and an empty phone column have nothing to match on: each one becomes an unnamed
+  person (${D.phoneInNameLost}). This is a known false split, listed so nobody mistakes it for a bug.
+  ${lostOnly ? `${lostOnly} of those customers had no other row at all, so they are not extra: they just appear unnamed.` : ""}
+- Expected people in the CRM = ${humans} − ${D.partners + 1} partners in review + ${D.probableNewContact + 1} provisional
+  + ${D.phoneInNameLost - lostOnly} extra unnamed = **${humans - (D.partners + 1) + D.probableNewContact + 1 + D.phoneInNameLost - lostOnly}**.
+- Expected exact_duplicate links: **${D.exactDuplicate}**.
+`,
+);
+console.log(`wrote data/: ${grooming.length} grooming, ${stays.length} daycare days, ${leads.length} web leads, ${dogNotes.length} dog notes, ${1 + bgUnsubscribes.length} suppressions, DEFECTS.md`);
+

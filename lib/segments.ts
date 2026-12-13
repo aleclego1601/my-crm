@@ -40,7 +40,6 @@ export const CRITERIA_FIELDS: { key: keyof Criteria; label: string; kind: "numbe
   { key: "recencyDaysGt", label: "recency_days >", kind: "number" },
   { key: "spendGte", label: "total_spend_eur ≥", kind: "number" },
   { key: "hasFutureBooking", label: "has_future_booking =", kind: "boolean" },
-  { key: "lifecycleStages", label: "lifecycle_stage in", kind: "stages" },
   { key: "postalPrefix", label: "postal_code starts with", kind: "text" },
   { key: "oneServiceVisitsGte", label: "visits on ONE line only (the other line = 0) ≥", kind: "number" },
   { key: "leadRecencyDaysLte", label: "days since web lead ≤", kind: "number" },

@@ -1,4 +1,5 @@
 import type { ButtonHTMLAttributes, ReactNode } from "react";
+import { STAGE_BY_KEY, type Stage } from "@/lib/lifecycle";
 
 export function PageHeader({ title, subtitle, children }: { title: string; subtitle?: ReactNode; children?: ReactNode }) {
   return (
@@ -49,18 +50,17 @@ export function Badge({ children, tone = "slate" }: { children: ReactNode; tone?
   return <span className={`inline-flex items-center whitespace-nowrap rounded-md px-2 py-0.5 text-xs font-medium ring-1 ring-inset ${TONES[tone]}`}>{children}</span>;
 }
 
-const LIFECYCLE_TONE: Record<string, keyof typeof TONES> = { prospect: "violet", first_time: "blue", repeat: "green", lapsed: "amber" };
-const LIFECYCLE_TEXT: Record<string, string> = { prospect: "Prospect", first_time: "First-time", repeat: "Repeat", lapsed: "Lapsed" };
-export function LifecycleBadge({ stage }: { stage: string | null }) {
-  if (!stage) return <Badge>—</Badge>;
-  return <Badge tone={LIFECYCLE_TONE[stage] ?? "slate"}>{LIFECYCLE_TEXT[stage] ?? stage}</Badge>;
+const STAGE_TONE: Record<Stage, keyof typeof TONES> = { new_lead: "violet", new_customer: "blue", loyal: "green", champion: "amber", at_risk: "red" };
+/** The person's lifecycle stage: one of the five, the same everywhere in the CRM. */
+export function LifecycleBadge({ stage }: { stage: Stage }) {
+  return <Badge tone={STAGE_TONE[stage]}>{STAGE_BY_KEY[stage].name}</Badge>;
 }
 
 export function ReachBadge({ reachable }: { reachable: boolean }) {
   return reachable ? <Badge tone="green">Reachable</Badge> : <Badge tone="red">Not reachable</Badge>;
 }
 
-const METHOD_TONE: Record<string, keyof typeof TONES> = { exact_email: "green", exact_phone: "green", probable_name_dog: "amber", cross_check_review: "amber", new_person: "blue" };
+const METHOD_TONE: Record<string, keyof typeof TONES> = { exact_email: "green", exact_phone: "green", probable_name_dog: "amber", cross_check_review: "amber", new_person: "blue", exact_duplicate: "slate" };
 export function MethodBadge({ method }: { method: string }) {
   return <Badge tone={METHOD_TONE[method] ?? "slate"}>{method}</Badge>;
 }

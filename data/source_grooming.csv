@@ -26,3 +26,281 @@ G-0024,Marta Gil,677 800 707,marta.gil@example.com,Lola,French Bulldog,Bath & br
 G-0025,Sofía Marín,644 040 912,sofia.marin@example.com,Nala,Border Collie,Bath & brush,2026-11-02 09:05,2026-11-13 10:00,45,web,,28007,yes,email
 G-0026,Lucas Vera,688 080 916,lucas.vera@example.com,Bimba,Shih Tzu,Full groom,2026-10-07 10:12,2026-10-13 11:30,48,web,,28014,yes,email
 G-0027,Inés Ramos,699 090 917,ines.ramos@example.com,Ron,Cavalier King Charles,Bath & brush,2026-11-05 10:12,2026-11-12 17:00,40,Reception,,28012,yes,email
+G-0028,Daniel Cortés,+34 746336917,daniel.cortes37@example.com,Rocky,Maltese,Bath & brush,16/03/2026 10:12,22/03/2026 16:45,38,Reception,,28033,no,email
+G-0029,Daniel Cortés,(+34) 746.336.917,daniel.cortes37@example.com ,Rocky,Maltese,Bath & brush,2026-02-07 10:12,2026-02-13 10:15,45,WhatsApp,,28033,no,email
+G-0030,DANIEL CORTÉS,0034 746 336917,daniel.cortes37@example.com ,Rocky,Maltese,Bath & brush,2025-12-26 10:12,2026-01-01 09:30,40,web,,28033,no,email
+G-0031,Daniel Cortés,+34 746336917,daniel.cortes37@example.com,Rocky,Maltese,Bath & brush,2025-11-15 10:12,2025-11-21 11:00,40,web,,28033,no,email
+G-0032,Daniel Cortés,746-336-917, daniel.cortes37@example.com,Rocky,Maltese,Bath & brush,2025-09-25 10:12,2025-10-01 11:00,45,Reception,,28033,no,email
+G-0033,Daniel Cortés,0034 746 336917,daniel.cortes@work-example.com,Rocky,Maltese,Bath & brush,2026-03-13 10:12,2026-03-19 10:15,38,Reception,,28033,no,email
+G-0034,Carmen Cortés,746-336-917,,Trufa,Cocker Spaniel,Bath & brush,2026-03-06 10:12,2026-03-12 16:00,40,Reception,,28033,yes,whatsapp
+G-0035,Sra. Ángela Sanz,+34 742191331,angela.sanz72@example.com,Luna,Cocker Spaniel,Bath & brush,2026-10-13 10:12,2026-10-19 16:45,40,WhatsApp,,28036,no,whatsapp
+G-0036,Sra. Ángela Sanz,(+34) 742.191.331,angela.sanz72@example.com,Luna,Cocker Spaniel,Bath & brush,2026-08-02 10:12,2026-08-08 09:00,45,web,,28036,no,whatsapp
+G-0037,Ángela Sanz,742-191-331,angela.sanz72@example.com,Luna,Cocker Spaniel,Bath & brush,21/05/2026 10:12,27/05/2026 17:30,55,web,,28036,no,whatsapp
+G-0038,Ángela Sanz,742191331,angela.sanz72@example.com,Luna,Cocker Spaniel,Bath & brush,25/03/2026 10:12,31/03/2026 11:45,60,WhatsApp,,28036,no,whatsapp
+G-0039,Patricia Álvarez,0034 711 162349,patricia.alvarez59@example.com,Duke,Labrador,Bath & brush,2026-06-26 10:12,2026-07-02 11:00,60,web,,28043,yes,email
+G-0040,Daniel Torres,777-670-675,daniel.torres78@example.com,Chispa,Yorkshire,Bath & brush,2025-05-20 10:12,2025-05-26 16:00,38,WhatsApp,,28010,,email
+G-0041,Daniel Torres,777 670 675,daniel.torres78@example.com,Chispa,Yorkshire,Bath & brush,2025-04-10 10:12,2025-04-16 16:45,45,web,,28010,,email
+G-0042,Daniel Torres,777-670-675,daniel.torres78@example.com,Chispa,Yorkshire,Bath & brush,2025-03-06 10:12,2025-03-12 12:30,40,web,,28010,,email
+G-0043,Daniel Torres,+34 777670675,Daniel.torres78@example.com,Chispa,Yorkshire,Bath & brush,2025-01-28 10:12,2025-02-03 09:00,45,WhatsApp,,28010,,email
+G-0044,ISABEL HERNÁNDEZ,+34 767907700,,Bobby,Labrador,Bath & brush,2026-10-24 10:12,2026-10-30 11:45,60,web,,28043,no,email
+G-0045,Sra. Marcos Pérez,762-289-087,marcos.perez98@example.com,Lola,Schnauzer,Bath & brush,2026-03-15 10:12,2026-03-21 09:30,40,web,,28039,yes,whatsapp
+G-0046,Marcos Pérez,762289087,marcos.perez98@example.com,Lola,Schnauzer,Bath & brush,2026-02-02 10:12,2026-02-08 16:45,40,WhatsApp,,28039,yes,whatsapp
+G-0047,Marcos Pérez,+34 762289087,marcos.perez98@example.com,Lola,Schnauzer,Bath & brush,22/12/2025 10:12,28/12/2025 12:30,45,Reception,,28039,yes,whatsapp
+G-0048,Marcos Pérez,(+34) 762.289.087,marcos.perez98@example.com,Lola,Schnauzer,Bath & brush,2025-11-07 10:12,2025-11-13 12:30,60,WhatsApp,cancelled,28039,yes,whatsapp
+G-0049,David Moreno,757 174 785,david.moreno68@example.com,Max,French Bulldog,Bath & brush,29/03/2026 10:12,04/04/2026 17:30,35,Reception,,28006,yes,email
+G-0050,Carmen Serrano,(+34) 757.994.394,,Luna,Bichon Frisé,Bath & brush,2026-09-18 10:12,2026-09-24 09:30,38,Reception,,28009,yes,instagram
+G-0051,Carmen Serrano,+34 757994394,,Luna,Bichon Frisé,Bath & brush,2026-07-07 10:12,2026-07-13 10:15,60,WhatsApp,no_show,28009,yes,instagram
+G-0052,carmen serrano,(+34) 757.994.394,,Luna,Bichon Frisé,Bath & brush,2026-05-18 10:12,2026-05-24 17:30,35,web,,28009,yes,instagram
+G-0053,Carmen Serrano,0034 757 994394,,Luna,Bichon Frisé,Bath & brush,01/04/2026 10:12,07/04/2026 10:15,40,WhatsApp,,28009,yes,instagram
+G-0054,Cristina Martínez,+34 789927640,,Duke,Cocker Spaniel,Bath & brush,2026-10-30 10:12,2026-11-05 18:15,55,web,,28015,yes,email
+G-0055,Cristina Martínez,+34 789927640,cristina.martinez62@example.com,Duke,Cocker Spaniel,Bath & brush,2026-09-13 10:12,2026-09-19 09:00,55,web,,28015,yes,email
+G-0056,Cristina  Martínez,789 927 640,cristina.martinez62@example.com,Duke,Cocker Spaniel,Bath & brush,2026-07-15 10:12,2026-07-21 09:30,48,WhatsApp,,28015,yes,email
+G-0057, Cristina Martínez ,789-927-640,cristina.martinez62@example.com,Duke,Cocker Spaniel,Bath & brush,18/05/2026 10:12,24/05/2026 12:30,45,Reception,,28015,yes,email
+G-0058,Cristina Martínez,(+34) 789.927.640,cristina.martinez62@example.com ,Duke,Cocker Spaniel,Bath & brush,2026-03-04 10:12,2026-03-10 09:00,35,web,,28015,yes,email
+G-0059,Silvia López,(+34) 789.958.515,silvia.lopez66@example.com ,Thor,French Bulldog,Bath & brush,2025-08-31 10:12,2025-09-06 09:30,45,Reception,,28007,no,email
+G-0060,Silvia López,+34 789958515,silvia.lopez66@example.com,Thor,French Bulldog,Bath & brush,2025-07-20 10:12,2025-07-26 10:15,38,WhatsApp,,28007,no,email
+G-0061,Silvia López,0034 789 958515,SILVIA.LOPEZ66@EXAMPLE.COM,Thor,French Bulldog,Bath & brush,17/05/2025 10:12,23/05/2025 16:00,38,Reception,,28007,no,email
+G-0062, Silvia López ,789 958 515,silvia.lopez@work-example.com,Thor,French Bulldog,Bath & brush,2025-08-28 10:12,2025-09-03 18:15,38,Reception,,28007,no,email
+G-0063, Gonzalo Alonso ,744-985-959,gonzalo.alonso49@example.com,Coco,German Shepherd,Bath & brush,2026-09-07 10:12,2026-09-13 16:45,32,WhatsApp,,28006,yes,email
+G-0064,Gonzalo Alonso,(+34) 744.985.959,gonzalo.alonso49@example.com ,Coco,German Shepherd,Bath & brush,2026-07-04 10:12,2026-07-10 16:00,35,Reception,,28006,yes,email
+G-0065,Lorena Alonso,+34 738956048,,Duke,Bichon Frisé,Bath & brush,2026-10-11 10:12,2026-10-17 11:00,48,WhatsApp,,28016,no,instagram
+G-0066,Lorena Alonso,738-956-048,,Duke,Bichon Frisé,Bath & brush,2026-08-11 10:12,2026-08-17 17:30,40,WhatsApp,,28016,no,instagram
+G-0067,Lorena Alonso,738956048,,Duke,Bichon Frisé,Bath & brush,2026-05-28 10:12,2026-06-03 18:15,35,web,,28016,no,instagram
+G-0068,Lorena Alonso,738956048,,Duke,Bichon Frisé,Bath & brush,03/04/2026 10:12,09/04/2026 11:00,60,WhatsApp,,28016,no,instagram
+G-0069, Lorena Alonso ,0034 738 956048,,Duke,Bichon Frisé,Bath & brush,2026-02-24 10:12,2026-03-02 12:30,38,WhatsApp,,28016,no,instagram
+G-0070, Lorena Alonso ,(+34) 738.956.048,,Duke,Bichon Frisé,Bath & brush,16/01/2026 10:12,22/01/2026 12:30,48,WhatsApp,,28016,no,instagram
+G-0071,Lorena Sánchez,724276640,lorena.sanchez74@example.com,Max,Cocker Spaniel,Bath & brush,2026-10-05 10:12,2026-10-11 12:30,60,WhatsApp,,28003,yes,email
+G-0072,Lorena Sánchez,724276640,lorena.sanchez74@example.com ,Max,Cocker Spaniel,Bath & brush,2026-08-21 10:12,2026-08-27 11:45,38,web,,28003,yes,email
+G-0073,Natalia Blanco,(+34) 760.751.976,natalia.blanco2@example.com,Max,Chihuahua,Bath & brush,2026-04-07 10:12,2026-04-13 09:00,45,Reception,,28100,,whatsapp
+G-0074,Natalia Blanco,760-751-976,NATALIA.BLANCO2@EXAMPLE.COM,Max,Chihuahua,Bath & brush,08/02/2026 10:12,14/02/2026 09:30,48,web,,28100,,whatsapp
+G-0075,Natalia Blanco,760 751 976,natalia.blanco2@example.com,Max,Chihuahua,Bath & brush,2025-12-11 10:12,2025-12-17 16:00,48,web,,28100,,whatsapp
+G-0076,Natalia Blanco,760751976,natalia.blanco2@example.com,Max,Chihuahua,Bath & brush,06/10/2025 10:12,12/10/2025 11:00,35,WhatsApp,,28100,,whatsapp
+G-0077,Natalia  Blanco,760751976,Natalia.blanco2@example.com,Max,Chihuahua,Bath & brush,2025-08-10 10:12,2025-08-16 16:45,32,WhatsApp,no_show,28100,,whatsapp
+G-0078,Julia Domínguez,+34 741860589,,Pipa,Schnauzer,Bath & brush,2026-08-28 10:12,2026-09-03 09:00,60,Reception,,28036,yes,whatsapp
+G-0079,Julia Domínguez,741860589,julia.dominguez92@example.com,Pipa,Schnauzer,Bath & brush,2026-07-22 10:12,2026-07-28 11:00,38,WhatsApp,,28036,yes,whatsapp
+G-0080,Julia Domínguez,0034 741 860589,julia.dominguez92@example.com,Pipa,Schnauzer,Bath & brush,10/06/2026 10:12,16/06/2026 16:00,48,WhatsApp,,28036,yes,whatsapp
+G-0081,Sra. Daniel Ramos,(+34) 749.560.725,daniel.ramos83@example.com,Nala,German Shepherd,Bath & brush,2026-08-27 10:12,2026-09-02 11:45,38,web,,28015,yes,email
+G-0082,Sra. Sara Cortés,742420450, sara.cortes59@example.com,Mia,Border Collie,Bath & brush,01/04/2025 10:12,07/04/2025 16:00,45,Reception,,28223,yes,email
+G-0083,Sara Cortés,(+34) 742.420.450,sara.cortes59@example.com ,Mia,Border Collie,Bath & brush,2025-02-16 10:12,2025-02-22 11:45,60,web,,28223,yes,email
+G-0084, Gonzalo Fernández ,+34 723372090,Gonzalo.fernandez72@example.com,Kira,Chihuahua,Bath & brush,2026-05-02 10:12,2026-05-08 11:45,35,web,,28033,,instagram
+G-0085, Gonzalo Fernández ,723372090,gonzalo.fernandez72@example.com,Kira,Chihuahua,Bath & brush,2026-03-21 10:12,2026-03-27 16:45,35,Reception,,28033,,instagram
+G-0086,Gonzalo Fernández,723372090, gonzalo.fernandez72@example.com,Kira,Chihuahua,Bath & brush,2026-01-14 10:12,2026-01-20 17:30,40,Reception,,28033,,instagram
+G-0087,Gonzalo Fernández,723 372 090,gonzalo.fernandez72@example.com,Kira,Chihuahua,Bath & brush,2025-11-03 10:12,2025-11-09 16:00,55,Reception,,28033,,instagram
+G-0088,Gonzalo Fernández,723 372 090,no tiene,Kira,Chihuahua,Bath & brush,2025-09-02 10:12,2025-09-08 09:30,48,web,,28033,,instagram
+G-0089,gonzalo fernandez,+34 723372090,gonzalo.fernandez72@example.com,Kira,Chihuahua,Bath & brush,2025-07-13 10:12,2025-07-19 16:00,38,web,,28033,,instagram
+G-0090,Carmen Sanz,+34 777176815,carmen.sanz71@example.com,Leo,Galgo,Bath & brush,30/08/2026 10:12,05/09/2026 12:30,40,Reception,,28033,yes,whatsapp
+G-0091,Carmen Sanz,777 176 815,,Leo,Galgo,Bath & brush,2026-06-18 10:12,2026-06-24 16:00,40,WhatsApp,,28033,yes,whatsapp
+G-0092,Sara Iglesias,756-538-182,sara.iglesias9@example.com,Bimba,Pomeranian,Bath & brush,04/07/2026 10:12,10/07/2026 10:15,40,web,,28010,yes,email
+G-0093,Sara Iglesias,756 538 182,,Bimba,Pomeranian,Bath & brush,05/05/2026 10:12,11/05/2026 16:00,40,Reception,,28010,yes,email
+G-0094,Eva Iglesias,756538182,,Golfo,Border Collie,Bath & brush,2026-07-11 10:12,2026-07-17 11:45,40,Reception,,28010,yes,whatsapp
+G-0095,Luis López,0034 760 596951,luis.lopez19@example.com,Chispa,Golden Retriever,Bath & brush,2026-08-30 10:12,2026-09-05 16:45,32,Reception,,28020,no,email
+G-0096,Natalia Rubio,713 802 414,natalia.rubio66@example.com,Lúa,Galgo,Bath & brush,2026-09-28 10:12,2026-10-04 16:00,55,WhatsApp,,28007,yes,email
+G-0097,Natalia Rubio,(+34) 713.802.414,natalia.rubio66@example.com,Lúa,Galgo,Bath & brush,2026-08-22 10:12,2026-08-28 16:00,55,web,,28007,yes,email
+G-0098,Sra. Natalia Rubio,713-802-414,natalia.rubio66@example.com,Lúa,Galgo,Bath & brush,2026-07-06 10:12,2026-07-12 16:00,55,WhatsApp,,28007,yes,email
+G-0099,Natalia Rubio,+34 713802414,,Lúa,Galgo,Bath & brush,18/05/2026 10:12,24/05/2026 16:45,38,WhatsApp,,28007,yes,email
+G-0100,Natalia Rubio,+34 713802414,natalia.rubio66@example.com,Lúa,Galgo,Bath & brush,2026-03-25 10:12,2026-03-31 17:30,45,WhatsApp,,28007,yes,email
+G-0101,Natalia  Rubio,713 802 414,no tiene,Lúa,Galgo,Bath & brush,01/02/2026 10:12,07/02/2026 11:45,32,WhatsApp,,28007,yes,email
+G-0102,Natalia Rubio,0034 713 802414,natalia.rubio@work-example.com,Lúa,Galgo,Bath & brush,2026-09-25 10:12,2026-10-01 17:30,38,Reception,,28007,yes,email
+G-0103,Beatriz Rubio,+34 714687457,beatriz.rubio96@example.com,Lola,Cocker Spaniel,Bath & brush,2026-08-18 10:12,2026-08-24 09:00,32,Reception,,28020,no,email
+G-0104,Beatriz Rubio,+34 714687457,beatriz.rubio96@example.com,Lola,Cocker Spaniel,Bath & brush,03/07/2026 10:12,09/07/2026 09:30,60,WhatsApp,,28020,no,email
+G-0105,Beatriz Rubio,0034 714 687457,,Lola,Cocker Spaniel,Bath & brush,2026-04-21 10:12,2026-04-27 11:00,32,web,,28020,no,email
+G-0106,Beatriz Rubio,714-687-457,BEATRIZ.RUBIO96@EXAMPLE.COM,Lola,Cocker Spaniel,Bath & brush,2026-03-07 10:12,2026-03-13 09:30,38,web,,28020,no,email
+G-0107,Teresa Garrido,+34 767716124,,Olivia,Jack Russell,Bath & brush,2026-11-04 10:12,2026-11-10 10:15,40,Reception,,28003,yes,email
+G-0108,Teresa Garrido,767 716 124,,Olivia,Jack Russell,Bath & brush,2026-09-26 10:12,2026-10-02 10:15,48,WhatsApp,,28003,yes,email
+G-0109,Teresa Garrido,767716124,,Olivia,Jack Russell,Bath & brush,2026-08-08 10:12,2026-08-14 18:15,40,WhatsApp,,28003,yes,email
+G-0110,Teresa Garrido,767-716-124,,Olivia,Jack Russell,Bath & brush,2026-06-12 10:12,2026-06-18 10:15,48,WhatsApp,,28003,yes,email
+G-0111,Teresa  Garrido,0034 767 716124,,Olivia,Jack Russell,Bath & brush,2026-04-03 10:12,2026-04-09 16:00,32,web,,28003,yes,email
+G-0112,Teresa Garrido,767716124,,Olivia,Jack Russell,Bath & brush,2026-01-22 10:12,2026-01-28 10:15,55,web,,28003,yes,email
+G-0113,Daniel Jiménez,0034 754 360917,daniel.jimenez40@example.com,Sol,Galgo,Bath & brush,08/09/2026 10:12,14/09/2026 09:30,38,WhatsApp,cancelled,28007,yes,instagram
+G-0114,Sra. Raquel Martínez,766 607 445,,Duke,Schnauzer,Bath & brush,2026-06-12 10:12,2026-06-18 10:15,60,WhatsApp,,28006,yes,whatsapp
+G-0115,Raquel Martínez,+34 766607445,,Duke,Schnauzer,Bath & brush,31/03/2026 10:12,06/04/2026 17:30,32,WhatsApp,,28006,yes,whatsapp
+G-0116,Raquel Martínez,(+34) 766.607.445,,Duke,Schnauzer,Bath & brush,2026-02-02 10:12,2026-02-08 18:15,45,Reception,,28006,yes,whatsapp
+G-0117,Raquel Martínez,766 607 445,,Duke,Schnauzer,Bath & brush,24/12/2025 10:12,30/12/2025 16:00,40,web,,28006,yes,whatsapp
+G-0118,Raquel Martínez,+34 766607445,,Duke,Schnauzer,Bath & brush,13/11/2025 10:12,19/11/2025 16:45,45,Reception,,28006,yes,whatsapp
+G-0119,Héctor Ortiz,+34 763830162,hector.ortiz72@example.com,Lúa,Border Collie,Bath & brush,2026-09-18 10:12,2026-09-24 10:15,35,web,,28009,yes,email
+G-0120,Álvaro Fernández,+34 798187288,alvaro.fernandez29@example.com,Laika,Shih Tzu,Bath & brush,2026-08-14 10:12,2026-08-20 11:45,48,Reception,,28039,no,email
+G-0121,Álvaro Fernández,798187288,,Laika,Shih Tzu,Bath & brush,2026-07-06 10:12,2026-07-12 11:00,40,WhatsApp,,28039,no,email
+G-0122,David Álvarez,0034 772 736794,david.alvarez60@example.com,Leo,Border Collie,Bath & brush,2026-10-19 10:12,2026-10-25 16:45,55,Reception,,28015,no,email
+G-0123,Silvia Blanco,773190436,,Trufa,Beagle,Bath & brush,2026-08-08 10:12,2026-08-14 09:30,35,WhatsApp,,28003,yes,instagram
+G-0124,Silvia Blanco,(+34) 773.190.436,,Trufa,Beagle,Bath & brush,2026-06-29 10:12,2026-07-05 11:45,38,web,,28003,yes,instagram
+G-0125,Silvia  Blanco,773-190-436,,Trufa,Beagle,Bath & brush,2026-04-28 10:12,2026-05-04 09:30,40,WhatsApp,,28003,yes,instagram
+G-0126,Silvia Blanco,773190436,,Trufa,Beagle,Bath & brush,20/02/2026 10:12,26/02/2026 11:00,40,Reception,,28003,yes,instagram
+G-0127,Carlos Ortiz,(+34) 778.319.074,carlos.ortiz75@example.com,Olivia,Border Collie,Bath & brush,2025-08-19 10:12,2025-08-25 16:00,32,Reception,,28015,,email
+G-0128,Carlos Ortiz,778-319-074,carlos.ortiz75@example.com,Olivia,Border Collie,Bath & brush,2025-06-06 10:12,2025-06-12 09:00,32,Reception,,28015,,email
+G-0129,Carlos Ortiz,778 319 074,,Olivia,Border Collie,Bath & brush,2025-04-04 10:12,2025-04-10 16:45,40,web,,28015,,email
+G-0130,Carlos Ortiz,+34 778319074,carlos.ortiz75@example.com,Olivia,Border Collie,Bath & brush,10/02/2025 10:12,16/02/2025 17:30,60,web,,28015,,email
+G-0131,Cristina López,0034 723 212618,cristina.lopez6@example.com,Zeus,Yorkshire,Bath & brush,2025-09-29 10:12,2025-10-05 09:00,40,WhatsApp,cancelled,28009,no,email
+G-0132,CRISTINA LÓPEZ,723212618,cristina.lopez6@example.com,Zeus,Yorkshire,Bath & brush,14/08/2025 10:12,20/08/2025 09:30,48,Reception,,28009,no,email
+G-0133,Cristina López,(+34) 723.212.618,cristina.lopez6@example.com,Zeus,Yorkshire,Bath & brush,2025-06-19 10:12,2025-06-25 09:00,55,WhatsApp,,28009,no,email
+G-0134,Cristina López,723212618,cristina.lopez6@example.com,Zeus,Yorkshire,Bath & brush,2025-04-26 10:12,2025-05-02 09:30,38,WhatsApp,,28009,no,email
+G-0135, Cristina López ,723 212 618, cristina.lopez6@example.com,Zeus,Yorkshire,Bath & brush,2025-03-15 10:12,2025-03-21 11:45,38,web,,28009,no,email
+G-0136,Cristina Iglesias,738 384 399,cristina.iglesias70@example.com ,Chispa,Beagle,Bath & brush,2026-11-01 10:12,2026-11-07 17:30,48,web,,28003,yes,email
+G-0137,Cristina Iglesias,(+34) 738.384.399,cristina.iglesias70@example.com,Chispa,Beagle,Bath & brush,2026-09-11 10:12,2026-09-17 10:15,55,WhatsApp,,28003,yes,email
+G-0138,cristina iglesias,(+34) 738.384.399,no tiene,Chispa,Beagle,Bath & brush,02/08/2026 10:12,08/08/2026 12:30,55,Reception,,28003,yes,email
+G-0139,Cristina Iglesias,738 384 399,cristina.iglesias70@example.com,Chispa,Beagle,Bath & brush,2026-06-02 10:12,2026-06-08 10:15,35,WhatsApp,,28003,yes,email
+G-0140,cristina iglesias,738-384-399,cristina.iglesias70@example.com,Chispa,Beagle,Bath & brush,2026-04-13 10:12,2026-04-19 10:15,55,WhatsApp,,28003,yes,email
+G-0141,Cristina Iglesias,0034 738 384399,cristina.iglesias70@example.com,Chispa,Beagle,Bath & brush,2026-02-06 10:12,2026-02-12 16:00,55,Reception,,28003,yes,email
+G-0142,Silvia Ortega,794468950,silvia.ortega67@example.com,Coco,Bichon Frisé,Bath & brush,01/05/2025 10:12,07/05/2025 17:30,48,WhatsApp,,28015,,whatsapp
+G-0143,Silvia Ortega,+34 794468950,silvia.ortega67@example.com,Coco,Bichon Frisé,Bath & brush,2025-03-22 10:12,2025-03-28 10:15,32,web,,28015,,whatsapp
+G-0144,Silvia Ortega,+34 794468950,silvia.ortega67@@example.com,Coco,Bichon Frisé,Bath & brush,2025-01-08 10:12,2025-01-14 12:30,40,Reception,,28015,,whatsapp
+G-0145,Patricia Romero,+34 732350775,patricia.romero17@example.com,Bruno,Cocker Spaniel,Bath & brush,2026-10-18 10:12,2026-10-24 12:30,35,WhatsApp,cancelled,28036,yes,instagram
+G-0146,Patricia Romero,+34 732350775,patricia.romero17@example.com,Bruno,Cocker Spaniel,Bath & brush,2026-12-19 10:12,2027-01-07 18:15,38,Reception,scheduled,28036,yes,instagram
+G-0147,Álvaro Romero,0034 732 350775,,Sol,Mixed breed,Bath & brush,2026-10-08 10:12,2026-10-14 16:45,40,Reception,,28036,yes,whatsapp
+G-0148,Jorge Gutiérrez,715 182 259,,Thor,Galgo,Bath & brush,2026-06-25 10:12,2026-07-01 12:30,55,Reception,cancelled,28033,,whatsapp
+G-0149,Cristina Delgado,(+34) 787.142.113,cristina.delgado35@example.com,Olivia,Jack Russell,Bath & brush,2026-08-16 10:12,2026-08-22 10:15,48,web,,28043,yes,email
+G-0150,Cristina Delgado,(+34) 787.142.113,,Olivia,Jack Russell,Bath & brush,2026-06-28 10:12,2026-07-04 09:30,32,WhatsApp,,28043,yes,email
+G-0151,cristina delgado,0034 787 142113,cristina.delgado35@example.com,Olivia,Jack Russell,Bath & brush,2026-04-16 10:12,2026-04-22 09:30,35,web,cancelled,28043,yes,email
+G-0152,Cristina Delgado,(+34) 787.142.113,cristina.delgado35@example.com,Olivia,Jack Russell,Bath & brush,2026-02-18 10:12,2026-02-24 18:15,40,WhatsApp,,28043,yes,email
+G-0153,Cristina Delgado,(+34) 787.142.113,cristina.delgado35@example.com,Olivia,Jack Russell,Bath & brush,2025-12-05 10:12,2025-12-11 11:45,32,web,,28043,yes,email
+G-0154,Cristina Delgado,787 142 113,cristina.delgado35@example.com,Olivia,Jack Russell,Bath & brush,2025-10-25 10:12,2025-10-31 09:30,60,web,,28043,yes,email
+G-0155,Pedro Álvarez,783 338 004,pedro.alvarez7@example.com,Leo,Labrador,Bath & brush,2026-11-01 10:12,2026-11-07 11:00,55,web,,28033,yes,email
+G-0156,Pedro Álvarez,783-338-004,,Leo,Labrador,Bath & brush,2026-09-20 10:12,2026-09-26 09:00,45,WhatsApp,,28033,yes,email
+G-0157,pedro alvarez,783 338 004,PEDRO.ALVAREZ7@EXAMPLE.COM,Leo,Labrador,Bath & brush,2026-08-10 10:12,2026-08-16 09:00,45,web,,28033,yes,email
+G-0158,Pedro Álvarez,(+34) 783.338.004,pedro.alvarez@work-example.com,Leo,Labrador,Bath & brush,2026-10-29 10:12,2026-11-04 16:00,38,Reception,,28033,yes,email
+G-0159,Patricia Ramos,766751931,patricia.ramos50@example.com,Simba,Bichon Frisé,Bath & brush,03/10/2026 10:12,09/10/2026 12:30,48,Reception,,28015,yes,instagram
+G-0160,Patricia Ramos,766 751 931,PATRICIA.RAMOS50@EXAMPLE.COM,Simba,Bichon Frisé,Bath & brush,2026-08-15 10:12,2026-08-21 10:15,60,Reception,,28015,yes,instagram
+G-0161,Beatriz Ruiz,(+34) 783.513.208,beatriz.ruiz68@example.com ,Chispa,Mixed breed,Bath & brush,29/06/2025 10:12,05/07/2025 10:15,48,Reception,,28036,yes,whatsapp
+G-0162,Beatriz Ruiz,783513208,beatriz.ruiz68@example.com,Chispa,Mixed breed,Bath & brush,2025-04-26 10:12,2025-05-02 11:45,35,WhatsApp,,28036,yes,whatsapp
+G-0163,Lorena Medina,+34 771462402,lorena.medina97@example.com,Olivia,Shih Tzu,Bath & brush,2026-05-26 10:12,2026-06-01 17:30,32,web,,28036,yes,whatsapp
+G-0164,LORENA MEDINA,771 462 402, lorena.medina97@example.com,Olivia,Shih Tzu,Bath & brush,2026-04-14 10:12,2026-04-20 16:45,55,WhatsApp,,28036,yes,whatsapp
+G-0165,Héctor Suárez,0034 725 334047,,Kira,Labrador,Bath & brush,12/08/2026 10:12,18/08/2026 11:45,55,web,,28016,,instagram
+G-0166,Héctor Suárez,(+34) 725.334.047,,Kira,Labrador,Bath & brush,2026-06-23 10:12,2026-06-29 10:15,45,web,,28016,,instagram
+G-0167,hector suarez,725 334 047,,Kira,Labrador,Bath & brush,2026-04-09 10:12,2026-04-15 18:15,35,web,,28016,,instagram
+G-0168,DANIEL ÁLVAREZ,791-460-500,daniel.alvarez38@example,Frida,Shih Tzu,Bath & brush,2026-10-19 10:12,2026-10-25 16:00,55,web,,28010,no,email
+G-0169,Daniel Álvarez,791-460-500,daniel.alvarez38@example.com,Frida,Shih Tzu,Bath & brush,2026-08-31 10:12,2026-09-06 17:30,38,web,,28010,no,email
+G-0170,Daniel Álvarez,(+34) 791.460.500,daniel.alvarez38@example.com,Frida,Shih Tzu,Bath & brush,2026-07-24 10:12,2026-07-30 10:15,45,WhatsApp,,28010,no,email
+G-0171,Daniel  Álvarez,(+34) 791.460.500,daniel.alvarez38@example.com,Frida,Shih Tzu,Bath & brush,2026-05-13 10:12,2026-05-19 16:00,40,WhatsApp,,28010,no,email
+G-0172,Daniel Álvarez,791-460-500,daniel.alvarez38@example.com,Frida,Shih Tzu,Bath & brush,2026-04-05 10:12,2026-04-11 10:15,32,WhatsApp,,28010,no,email
+G-0173,Sra. Daniel Álvarez,791460500,daniel.alvarez38@example.com,Frida,Shih Tzu,Bath & brush,2026-12-05 10:12,2026-12-25 16:45,38,Reception,scheduled,28010,no,email
+G-0174,Javier Fernández,0034 755 994680,javier.fernandez30@example.com,Bobby,French Bulldog,Bath & brush,2026-08-28 10:12,2026-09-03 10:15,35,web,,28015,yes,instagram
+G-0175,Fernando Morales,(+34) 721.435.306,,Golfo,Jack Russell,Bath & brush,2026-09-19 10:12,2026-09-25 17:30,32,WhatsApp,,28033,yes,email
+G-0176,Fernando Morales,(+34) 721.435.306,,Golfo,Jack Russell,Bath & brush,2026-07-22 10:12,2026-07-28 18:15,35,web,,28033,yes,email
+G-0177,Fernando Morales,0034 721 435306,,Golfo,Jack Russell,Bath & brush,2026-06-07 10:12,2026-06-13 16:45,45,web,,28033,yes,email
+G-0178,Fernando Morales,721-435-306,,Golfo,Jack Russell,Bath & brush,2026-04-05 10:12,2026-04-11 16:00,40,web,,28033,yes,email
+G-0179,David Molina,0034 734 965701,david.molina84@example.com,Bobby,German Shepherd,Bath & brush,2026-04-18 10:12,2026-04-24 17:30,32,Reception,no_show,28001,,whatsapp
+G-0180,David Molina,734 965 701,david.molina84@example.com,Bobby,German Shepherd,Bath & brush,2026-03-04 10:12,2026-03-10 09:00,32,WhatsApp,,28001,,whatsapp
+G-0181,David Molina,734-965-701,david.molina84@example.com,Bobby,German Shepherd,Bath & brush,2026-01-09 10:12,2026-01-15 16:45,40,Reception,,28001,,whatsapp
+G-0182,David Molina,734965701,david.molina84@example.com ,Bobby,German Shepherd,Bath & brush,2025-11-22 10:12,2025-11-28 11:45,60,web,,28001,,whatsapp
+G-0183,David Molina,734 965 701,david.molina@work-example.com,Bobby,German Shepherd,Bath & brush,2026-04-28 10:12,2026-05-04 11:00,38,Reception,,28001,,whatsapp
+G-0184,Cristina Cortés,+34 728456232,,Sol,Poodle,Bath & brush,2026-09-23 10:12,2026-09-29 16:00,45,web,,28033,yes,email
+G-0185,Cristina Cortés,+34 728456232,,Sol,Poodle,Bath & brush,14/08/2026 10:12,20/08/2026 12:30,38,web,,28033,yes,email
+G-0186,Cristina Cortés,728456232,,Sol,Poodle,Bath & brush,2026-07-07 10:12,2026-07-13 16:00,55,web,,28033,yes,email
+G-0187,Cristina Cortés,(+34) 728.456.232,,Sol,Poodle,Bath & brush,14/05/2026 10:12,20/05/2026 11:00,40,Reception,,28033,yes,email
+G-0188,Elena Jiménez,(+34) 733.971.864,elena.jimenez31@example.com,Maya,French Bulldog,Bath & brush,2025-12-18 10:12,2025-12-24 18:15,55,WhatsApp,,28009,,email
+G-0189,Elena Jiménez,+34 733971864,elena.jimenez31@example.com,Maya,French Bulldog,Bath & brush,2025-10-27 10:12,2025-11-02 11:00,55,WhatsApp,,28009,,email
+G-0190,Elena Jiménez,0034 733 971864,Elena.jimenez31@example.com,Maya,French Bulldog,Bath & brush,27/08/2025 10:12,02/09/2025 11:45,60,WhatsApp,,28009,,email
+G-0191,Elena Jiménez,733 971 864,elena.jimenez31@example.com,Maya,French Bulldog,Bath & brush,2025-07-21 10:12,2025-07-27 18:15,40,Reception,no_show,28009,,email
+G-0192, Álvaro Romero ,+34 749493453,,Bobby,Bichon Frisé,Bath & brush,03/11/2026 10:12,09/11/2026 11:45,38,WhatsApp,,28043,yes,email
+G-0193,Álvaro Romero,749493453,,Bobby,Bichon Frisé,Bath & brush,2026-08-29 10:12,2026-09-04 10:15,35,web,,28043,yes,email
+G-0194,Álvaro Romero,(+34) 749.493.453,,Bobby,Bichon Frisé,Bath & brush,2026-06-26 10:12,2026-07-02 16:00,38,WhatsApp,,28043,yes,email
+G-0195,Álvaro Romero,+34 749493453,,Bobby,Bichon Frisé,Bath & brush,2026-05-15 10:12,2026-05-21 09:00,60,web,,28043,yes,email
+G-0196,Isabel Garrido,792-890-698,Isabel.garrido17@example.com,Trufa,Jack Russell,Bath & brush,2026-08-18 10:12,2026-08-24 16:00,32,web,,28009,yes,instagram
+G-0197,Isabel Garrido,0034 792 890698,,Trufa,Jack Russell,Bath & brush,2026-06-23 10:12,2026-06-29 10:15,45,Reception,,28009,yes,instagram
+G-0198,Isabel Garrido,792 890 698,isabel.garrido17@example.com,Trufa,Jack Russell,Bath & brush,2026-04-16 10:12,2026-04-22 11:45,60,web,cancelled,28009,yes,instagram
+G-0199,Daniel Delgado,(+34) 753.871.209,,Canela,French Bulldog,Bath & brush,2026-10-31 10:12,2026-11-06 16:00,40,Reception,,28223,yes,whatsapp
+G-0200,Marcos Romero,793-439-673,marcos.romero13@example.com,Frida,Bichon Frisé,Bath & brush,2025-04-23 10:12,2025-04-29 18:15,35,WhatsApp,,28009,yes,whatsapp
+G-0201,Marcos Romero,793439673,,Frida,Bichon Frisé,Bath & brush,13/03/2025 10:12,19/03/2025 11:45,35,web,,28009,yes,whatsapp
+G-0202,Marcos Romero,+34 793439673,Marcos.romero13@example.com,Frida,Bichon Frisé,Bath & brush,2025-01-26 10:12,2025-02-01 16:00,32,web,,28009,yes,whatsapp
+G-0203,Sara Delgado,+34 775768442,sara.delgado85@example.com ,Nala,German Shepherd,Bath & brush,2026-11-05 10:12,2026-11-11 11:45,45,web,,28016,yes,instagram
+G-0204,Sara Delgado,775 768 442,sara.delgado85@example.com,Nala,German Shepherd,Bath & brush,31/08/2026 10:12,06/09/2026 11:00,55,web,,28016,yes,instagram
+G-0205,SARA DELGADO,0034 775 768442,sara.delgado85@example.com,Nala,German Shepherd,Bath & brush,25/07/2026 10:12,31/07/2026 18:15,35,WhatsApp,,28016,yes,instagram
+G-0206,Sara Delgado,(+34) 775.768.442,sara.delgado85@example.com,Nala,German Shepherd,Bath & brush,19/06/2026 10:12,25/06/2026 10:15,38,Reception,,28016,yes,instagram
+G-0207,Sara Delgado,0034 775 768442,,Nala,German Shepherd,Bath & brush,2026-04-20 10:12,2026-04-26 18:15,35,Reception,,28016,yes,instagram
+G-0208,Sara Delgado,(+34) 775.768.442,SARA.DELGADO85@EXAMPLE.COM,Nala,German Shepherd,Bath & brush,15/02/2026 10:12,21/02/2026 18:15,40,Reception,,28016,yes,instagram
+G-0209,Sara Delgado,0034 775 768442,sara.delgado@work-example.com,Nala,German Shepherd,Bath & brush,2026-11-02 10:12,2026-11-08 11:00,38,Reception,,28016,yes,instagram
+G-0210,Pedro Castro,788279757, pedro.castro2@example.com,Thor,French Bulldog,Bath & brush,2026-10-16 10:12,2026-10-22 10:15,45,Reception,,28010,yes,email
+G-0211,Pedro Castro,788 279 757,pedro.castro2@example.com ,Thor,French Bulldog,Bath & brush,2026-08-12 10:12,2026-08-18 17:30,32,WhatsApp,,28010,yes,email
+G-0212,Pedro  Castro,+34 788279757,PEDRO.CASTRO2@EXAMPLE.COM,Thor,French Bulldog,Bath & brush,2026-06-21 10:12,2026-06-27 18:15,40,WhatsApp,,28010,yes,email
+G-0213,pedro castro,788 279 757,,Thor,French Bulldog,Bath & brush,2026-05-14 10:12,2026-05-20 18:15,60,Reception,,28010,yes,email
+G-0214,Pedro Castro,788 279 757,pedro.castro2@example.com,Thor,French Bulldog,Bath & brush,27/03/2026 10:12,02/04/2026 16:00,55,web,,28010,yes,email
+G-0215,Isabel Serrano,+34 753860219,ISABEL.SERRANO80@EXAMPLE.COM,Maya,Galgo,Bath & brush,2026-06-11 10:12,2026-06-17 12:30,35,WhatsApp,,28003,yes,whatsapp
+G-0216,Isabel Serrano,(+34) 753.860.219,isabel.serrano80@example.com,Maya,Galgo,Bath & brush,10/04/2026 10:12,16/04/2026 16:45,48,WhatsApp,,28003,yes,whatsapp
+G-0217,Isabel Serrano,0034 753 860219,isabel.serrano80@example.com,Maya,Galgo,Bath & brush,05/02/2026 10:12,11/02/2026 16:00,32,WhatsApp,,28003,yes,whatsapp
+G-0218,maria sanz,+34 742499701,maria.sanz94@example.com,Olivia,Schnauzer,Bath & brush,2026-10-07 10:12,2026-10-13 17:30,45,WhatsApp,,28108,yes,whatsapp
+G-0219,María Sanz,0034 742 499701,Maria.sanz94@example.com,Olivia,Schnauzer,Bath & brush,2026-08-21 10:12,2026-08-27 18:15,32,web,,28108,yes,whatsapp
+G-0220,Gonzalo García,(+34) 759.826.899,,Frida,Cocker Spaniel,Bath & brush,2025-10-20 10:12,2025-10-26 16:00,55,web,,28100,yes,email
+G-0221,Gonzalo García,759 826 899,gonzalo.garcia44@example.com,Frida,Cocker Spaniel,Bath & brush,2025-09-09 10:12,2025-09-15 12:30,45,WhatsApp,,28100,yes,email
+G-0222,Gonzalo García,759-826-899,gonzalo.garcia44@example.com,Frida,Cocker Spaniel,Bath & brush,2025-07-12 10:12,2025-07-18 11:45,35,Reception,,28100,yes,email
+G-0223,Gonzalo García,759-826-899,gonzalo.garcia44@example.com ,Frida,Cocker Spaniel,Bath & brush,12/05/2025 10:12,18/05/2025 16:00,60,WhatsApp,,28100,yes,email
+G-0224,Gonzalo García,(+34) 759.826.899,gonzalo.garcia44@example.com,Frida,Cocker Spaniel,Bath & brush,2025-03-10 10:12,2025-03-16 16:00,55,web,,28100,yes,email
+G-0225,Gonzalo García,+34 759826899,gonzalo.garcia44@example.com ,Frida,Cocker Spaniel,Bath & brush,2025-02-01 10:12,2025-02-07 12:30,40,web,,28100,yes,email
+G-0226,Marcos Sanz,745182614,marcos.sanz13@example.com,Luna,Border Collie,Bath & brush,2026-09-10 10:12,2026-09-16 17:30,48,WhatsApp,,28009,no,instagram
+G-0227,Marcos Sanz,745-182-614,marcos.sanz13@example.com,Luna,Border Collie,Bath & brush,2026-07-28 10:12,2026-08-03 09:30,38,WhatsApp,,28009,no,instagram
+G-0228,Marcos Sanz,745-182-614,marcos.sanz13@example.com,Luna,Border Collie,Bath & brush,2026-06-06 10:12,2026-06-12 09:30,38,web,,28009,no,instagram
+G-0229,Marcos Sanz,745-182-614,marcos.sanz13@example.com,Luna,Border Collie,Bath & brush,2026-04-21 10:12,2026-04-27 09:30,45,Reception,,28009,no,instagram
+G-0230,Marcos  Sanz,0034 745 182614,marcos.sanz13@example.com,Luna,Border Collie,Bath & brush,2026-02-24 10:12,2026-03-02 16:00,55,Reception,cancelled,28009,no,instagram
+G-0231,Marcos Sanz,0034 745 182614,,Luna,Border Collie,Bath & brush,18/01/2026 10:12,24/01/2026 16:45,45,web,no_show,28009,no,instagram
+G-0232,Raquel Castro,723 430 822,raquel.castro13@example.com,Mia,Border Collie,Bath & brush,2025-03-10 10:12,2025-03-16 18:15,60,Reception,,28108,yes,whatsapp
+G-0233,Mario Marín,+34 756250791,mario.marin51@example.com ,Chispa,Schnauzer,Bath & brush,2025-12-24 10:12,2025-12-30 17:30,45,web,,28039,yes,email
+G-0234,Mario  Marín,(+34) 756.250.791,mario.marin51@example.com,Chispa,Schnauzer,Bath & brush,2025-10-15 10:12,2025-10-21 17:30,40,web,,28039,yes,email
+G-0235,Mario Marín,756-250-791,mario.marin51@example.com,Chispa,Schnauzer,Bath & brush,2025-08-02 10:12,2025-08-08 16:45,48,Reception,,28039,yes,email
+G-0236,MARIO MARÍN,756-250-791,mario.marin51@example.com,Chispa,Schnauzer,Bath & brush,31/05/2025 10:12,06/06/2025 12:30,45,WhatsApp,,28039,yes,email
+G-0237,Mario Marín,(+34) 756.250.791,mario.marin@work-example.com,Chispa,Schnauzer,Bath & brush,2026-01-02 10:12,2026-01-08 11:00,38,Reception,,28039,yes,email
+G-0238,Daniel Castro,749259167,daniel.castro52@@example.com,Zeus,Mixed breed,Bath & brush,2026-10-27 10:12,2026-11-02 16:00,45,WhatsApp,no_show,28020,,email
+G-0239,Daniel Castro,749 259 167,daniel.castro52@example.com,Zeus,Mixed breed,Bath & brush,2026-09-19 10:12,2026-09-25 16:45,35,Reception,,28020,,email
+G-0240,Rubén Garrido,(+34) 756.887.959,ruben.garrido8@example.com ,Thor,Border Collie,Bath & brush,15/07/2025 10:12,21/07/2025 10:15,35,WhatsApp,,28009,yes,instagram
+G-0241,Rocío Muñoz,717446018,rocio.munoz33@example.com,Nina,Bichon Frisé,Bath & brush,2026-12-01 10:12,2026-12-07 18:15,40,web,,28043,yes,instagram
+G-0242,Rocío Muñoz,717-446-018,Rocio.munoz33@example.com,Nina,Bichon Frisé,Bath & brush,2026-09-18 10:12,2026-09-24 09:00,55,Reception,,28043,yes,instagram
+G-0243,Rocío Muñoz,0034 717 446018,rocio.munoz33@example.com,Nina,Bichon Frisé,Bath & brush,16/07/2026 10:12,22/07/2026 16:45,32,web,,28043,yes,instagram
+G-0244,Rocío Muñoz,(+34) 717.446.018,ROCIO.MUNOZ33@EXAMPLE.COM,Nina,Bichon Frisé,Bath & brush,2026-06-07 10:12,2026-06-13 10:15,48,Reception,,28043,yes,instagram
+G-0245,Rocío Muñoz,0034 717 446018,rocio.munoz33@example.com,Nina,Bichon Frisé,Bath & brush,2026-05-02 10:12,2026-05-08 11:45,32,WhatsApp,,28043,yes,instagram
+G-0246,Rubén Cortés,+34 794115086,ruben.cortes65@example.com,Mia,Mixed breed,Bath & brush,2026-10-02 10:12,2026-10-08 09:30,45,Reception,,28003,yes,whatsapp
+G-0247,Rubén Cortés,0034 794 115086,ruben.cortes65@example.com,Mia,Mixed breed,Bath & brush,24/07/2026 10:12,30/07/2026 16:45,55,web,,28003,yes,whatsapp
+G-0248,Rubén Cortés,0034 794 115086,ruben.cortes65@example.com,Mia,Mixed breed,Bath & brush,2026-06-02 10:12,2026-06-08 16:45,60,Reception,,28003,yes,whatsapp
+G-0249,Rubén Cortés,794115086,ruben.cortes65@example.com,Mia,Mixed breed,Bath & brush,06/04/2026 10:12,12/04/2026 17:30,40,Reception,,28003,yes,whatsapp
+G-0250,Patricia Hernández,+34 750823553,PATRICIA.HERNANDEZ13@EXAMPLE.COM,Chispa,French Bulldog,Bath & brush,04/09/2026 10:12,10/09/2026 12:30,55,Reception,,28009,yes,instagram
+G-0251,Patricia Hernández,(+34) 750.823.553,patricia.hernandez13@example.com,Chispa,French Bulldog,Bath & brush,2026-07-31 10:12,2026-08-06 11:00,35,Reception,,28009,yes,instagram
+G-0252,Patricia Hernández,750823553,patricia.hernandez13@example.com,Chispa,French Bulldog,Bath & brush,03/06/2026 10:12,09/06/2026 11:00,45,Reception,,28009,yes,instagram
+G-0253,Sra. Patricia Hernández,750 823 553, patricia.hernandez13@example.com,Chispa,French Bulldog,Bath & brush,2026-04-03 10:12,2026-04-09 16:00,35,web,,28009,yes,instagram
+G-0254,Patricia Hernández,750823553,PATRICIA.HERNANDEZ13@EXAMPLE.COM,Chispa,French Bulldog,Bath & brush,2026-01-31 10:12,2026-02-06 10:15,38,WhatsApp,,28009,yes,instagram
+G-0255,Patricia Hernández,750-823-553,patricia.hernandez13@example.com,Chispa,French Bulldog,Bath & brush,2025-12-27 10:12,2026-01-02 12:30,45,WhatsApp,,28009,yes,instagram
+G-0256, Patricia Hernández ,0034 750 823553,patricia.hernandez@work-example.com,Chispa,French Bulldog,Bath & brush,2026-09-01 10:12,2026-09-07 12:30,38,Reception,,28009,yes,instagram
+G-0257,Beatriz Marín,797587492,beatriz.marin59@example.com,Bobby,Pomeranian,Bath & brush,2025-10-10 10:12,2025-10-16 09:30,32,web,no_show,28043,yes,email
+G-0258,beatriz marin,797-587-492,BEATRIZ.MARIN59@EXAMPLE.COM,Bobby,Pomeranian,Bath & brush,2025-08-26 10:12,2025-09-01 18:15,60,WhatsApp,,28043,yes,email
+G-0259,Beatriz Marín,797-587-492,beatriz.marin59@example.com,Bobby,Pomeranian,Bath & brush,2025-06-17 10:12,2025-06-23 16:45,55,Reception,,28043,yes,email
+G-0260,Beatriz Marín,797587492,beatriz.marin59@example.com ,Bobby,Pomeranian,Bath & brush,2025-05-03 10:12,2025-05-09 17:30,32,Reception,,28043,yes,email
+G-0261,Beatriz Marín,797-587-492,beatriz.marin59@@example.com,Bobby,Pomeranian,Bath & brush,18/02/2025 10:12,24/02/2025 16:00,35,WhatsApp,,28043,yes,email
+G-0262,Sra. Adrián Ruiz,796360035,adrian.ruiz7@example.com,Sol,Bichon Frisé,Bath & brush,2026-11-26 10:12,2026-12-02 17:30,55,web,,28009,yes,email
+G-0263,Beatriz Jiménez,0034 759 577389,beatriz.jimenez6@example.com,Sol,Mixed breed,Bath & brush,2026-02-11 10:12,2026-02-17 17:30,35,web,,28043,no,instagram
+G-0264,Beatriz Jiménez,(+34) 759.577.389,beatriz.jimenez6@example.com,Sol,Mixed breed,Bath & brush,2025-12-10 10:12,2025-12-16 16:45,48,WhatsApp,,28043,no,instagram
+G-0265,BEATRIZ JIMÉNEZ,+34 759577389,beatriz.jimenez6@example.com ,Sol,Mixed breed,Bath & brush,2025-10-25 10:12,2025-10-31 09:00,60,web,,28043,no,instagram
+G-0266,Beatriz Jiménez,759 577 389,beatriz.jimenez6@example.com,Sol,Mixed breed,Bath & brush,2025-09-02 10:12,2025-09-08 18:15,32,web,,28043,no,instagram
+G-0267,Beatriz Jiménez,759-577-389,beatriz.jimenez@work-example.com,Sol,Mixed breed,Bath & brush,2026-02-08 10:12,2026-02-14 09:30,38,Reception,,28043,no,instagram
+G-0268,Isabel Cortés,752 479 013,ISABEL.CORTES25@EXAMPLE.COM,Bobby,German Shepherd,Bath & brush,2025-11-07 10:12,2025-11-13 17:30,45,Reception,,28003,yes,instagram
+G-0269,Isabel  Cortés,752479013, isabel.cortes25@example.com,Bobby,German Shepherd,Bath & brush,14/09/2025 10:12,20/09/2025 16:00,35,WhatsApp,,28003,yes,instagram
+G-0270,Isabel  Cortés,752-479-013,isabel.cortes25@example.com,Bobby,German Shepherd,Bath & brush,2025-07-14 10:12,2025-07-20 10:15,35,Reception,,28003,yes,instagram
+G-0271,Isabel Cortés,752479013,isabel.cortes25@example.com,Bobby,German Shepherd,Bath & brush,2025-05-09 10:12,2025-05-15 11:45,45,web,,28003,yes,instagram
+G-0272,Isabel Cortés,0034 752 479013,Isabel.cortes25@example.com,Bobby,German Shepherd,Bath & brush,26/03/2025 10:12,01/04/2025 18:15,35,web,,28003,yes,instagram
+G-0273,Héctor Alonso,0034 788 633214,,Bobby,Yorkshire,Bath & brush,2026-11-09 10:12,2026-11-15 18:15,40,Reception,,28015,yes,whatsapp
+G-0274,Óscar Serrano,0034 710 407985,,Lola,Labrador,Bath & brush,2025-09-10 10:12,2025-09-16 09:30,40,Reception,,28016,yes,email
+G-0275,Óscar Serrano,(+34) 710.407.985,oscar.serrano98@example.com,Lola,Labrador,Bath & brush,2025-07-23 10:12,2025-07-29 18:15,38,WhatsApp,,28016,yes,email
+G-0276,Óscar Serrano,710407985,oscar.serrano98@example.com,Lola,Labrador,Bath & brush,2025-06-18 10:12,2025-06-24 09:00,55,web,,28016,yes,email
+G-0277,Óscar Serrano,710-407-985, oscar.serrano98@example.com,Lola,Labrador,Bath & brush,2025-04-16 10:12,2025-04-22 12:30,55,Reception,,28016,yes,email
+G-0278,Óscar Serrano,+34 710407985,oscar.serrano98@example.com,Lola,Labrador,Bath & brush,2025-02-22 10:12,2025-02-28 11:00,38,web,cancelled,28016,yes,email
+G-0279,Óscar Serrano,710 407 985,oscar.serrano98@example.com,Lola,Labrador,Bath & brush,08/01/2025 10:12,14/01/2025 17:30,55,WhatsApp,,28016,yes,email
+G-0280,Jorge Fernández,0034 790 303296,,Sol,Galgo,Bath & brush,2025-12-06 10:12,2025-12-12 10:15,40,WhatsApp,,28006,yes,whatsapp
+G-0281,Jorge Fernández,0034 790 303296,,Sol,Galgo,Bath & brush,03/10/2025 10:12,09/10/2025 11:45,35,WhatsApp,,28006,yes,whatsapp
+G-0282,Sra. Jorge Fernández,790 303 296,,Sol,Galgo,Bath & brush,2025-07-23 10:12,2025-07-29 10:15,32,web,,28006,yes,whatsapp
+G-0283,Jorge Fernández,790303296,,Sol,Galgo,Bath & brush,2025-05-31 10:12,2025-06-06 18:15,32,web,,28006,yes,whatsapp
+G-0284,Jorge Fernández,+34 790303296,,Sol,Galgo,Bath & brush,2025-04-06 10:12,2025-04-12 10:15,48,WhatsApp,,28006,yes,whatsapp
+G-0285, Jorge Fernández ,790 303 296,,Sol,Galgo,Bath & brush,2025-02-04 10:12,2025-02-10 09:30,45,WhatsApp,,28006,yes,whatsapp
+G-0286,Fernando Navarro,720756034,,Max,Jack Russell,Bath & brush,21/08/2026 10:12,27/08/2026 16:00,38,WhatsApp,no_show,28015,no,whatsapp
+G-0287,Fernando Navarro,(+34) 720.756.034,,Max,Jack Russell,Bath & brush,2026-07-05 10:12,2026-07-11 11:45,45,WhatsApp,,28015,no,whatsapp
+G-0288, Fernando Navarro ,720756034,,Max,Jack Russell,Bath & brush,2026-04-30 10:12,2026-05-06 16:45,38,WhatsApp,,28015,no,whatsapp
+G-0289,Fernando Navarro,+34 720756034,,Max,Jack Russell,Bath & brush,2026-03-16 10:12,2026-03-22 12:30,55,web,,28015,no,whatsapp
+G-0290,Fernando Navarro,(+34) 720.756.034,,Max,Jack Russell,Bath & brush,01/01/2026 10:12,07/01/2026 16:00,38,WhatsApp,,28015,no,whatsapp
+G-0291, Marcos Sánchez ,+34 718367487,marcos.sanchez44@example.com ,Bimba,Bichon Frisé,Bath & brush,2026-09-11 10:12,2026-09-17 16:00,45,web,,28036,,email
+G-0292,Marcos Sánchez,(+34) 718.367.487,no tiene,Bimba,Bichon Frisé,Bath & brush,2026-07-08 10:12,2026-07-14 18:15,40,web,,28036,,email
+G-0293,Marcos Sánchez,(+34) 718.367.487,marcos.sanchez44@example.com,Bimba,Bichon Frisé,Bath & brush,07/05/2026 10:12,13/05/2026 12:30,32,web,,28036,,email
+G-0294,Marcos Sánchez,(+34) 718.367.487,marcos.sanchez44@example.com,Bimba,Bichon Frisé,Bath & brush,2026-02-28 10:12,2026-03-06 10:15,35,web,,28036,,email
+G-0295,Marcos Sánchez,718-367-487,,Bimba,Bichon Frisé,Bath & brush,2026-01-24 10:12,2026-01-30 12:30,32,web,,28036,,email
+G-0296,Gonzalo Suárez,(+34) 737.599.887,gonzalo.suarez98@@example.com,Rocky,Maltese,Bath & brush,30/09/2026 10:12,06/10/2026 11:00,40,WhatsApp,,28016,no,email
+G-0297,Gonzalo Suárez,(+34) 737.599.887,,Rocky,Maltese,Bath & brush,2026-07-26 10:12,2026-08-01 18:15,48,web,,28016,no,email
+G-0298,Gonzalo Suárez,+34 737599887, gonzalo.suarez98@example.com,Rocky,Maltese,Bath & brush,2026-06-16 10:12,2026-06-22 12:30,60,Reception,,28016,no,email
+G-0299,Gonzalo Suárez,(+34) 737.599.887,gonzalo.suarez98@example.com,Rocky,Maltese,Bath & brush,2026-04-14 10:12,2026-04-20 11:00,45,Reception,,28016,no,email
+G-0300,Gonzalo Suárez,737-599-887,gonzalo.suarez98@example.com,Rocky,Maltese,Bath & brush,2026-12-09 10:12,2026-12-26 11:45,38,Reception,scheduled,28016,no,email
+G-0301,GONZALO SUÁREZ,(+34) 737.599.887,gonzalo.suarez@work-example.com,Rocky,Maltese,Bath & brush,2026-10-16 10:12,2026-10-22 18:15,38,Reception,,28016,no,email
+G-0302,Carlos Ortiz,778 319 074,,Olivia,Border Collie,Bath & brush,2025-04-04 10:12,2025-04-10 16:45,40,web,,28015,,email
+G-0303,Cristina Iglesias,0034 738 384399,cristina.iglesias70@example.com,Chispa,Beagle,Bath & brush,2026-02-06 10:12,2026-02-12 16:00,55,Reception,,28003,yes,email
+G-0304,Isabel Serrano,+34 753860219,ISABEL.SERRANO80@EXAMPLE.COM,Maya,Galgo,Bath & brush,2026-06-11 10:12,2026-06-17 12:30,35,WhatsApp,,28003,yes,whatsapp
+G-0305,Isabel Serrano,(+34) 753.860.219,isabel.serrano80@example.com,Maya,Galgo,Bath & brush,10/04/2026 10:12,16/04/2026 16:45,48,WhatsApp,,28003,yes,whatsapp

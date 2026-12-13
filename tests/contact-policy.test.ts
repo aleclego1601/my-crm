@@ -76,3 +76,28 @@ test("someone in two segments gets the higher-priority one first", () => {
   assert.equal(policy.hold("P-001", champions), null);
   assert.equal(policy.hold("P-001", custom)?.code, "higher_priority");
 });
+
+test("At Risk has a defined stop: no visit 60 days after the reactivation message means suppression", async () => {
+  const { reactivationStops } = await import("../lib/contact-policy");
+  const atRisk = { segment_id: 4, name: "At Risk", criteria: { stage: "at_risk" } };
+  const camps = [...campaigns, { campaign_id: 3, kind: "segment", segment_id: 4, name: "Segment: At Risk" }];
+  const persons = [
+    P("P-001", { last_visit_at: "2025-12-01T10:00:00Z" }), // ignored it, 72 days ago -> stopped
+    P("P-002", { last_visit_at: "2026-11-02T10:00:00Z" }), // came back after the message
+    P("P-003", { last_visit_at: "2025-11-01T10:00:00Z" }), // message 20 days ago -> still waiting
+  ];
+  const messages = [
+    { person_id: "P-001", campaign_id: 3, status: "sent", sent_at: "2026-10-02T10:00:00Z" },
+    { person_id: "P-002", campaign_id: 3, status: "sent", sent_at: "2026-10-02T10:00:00Z" },
+    { person_id: "P-003", campaign_id: 3, status: "logged", sent_at: "2026-11-23T10:00:00Z" },
+  ];
+  const stops = reactivationStops({ persons, campaigns: camps, messages, segments: [atRisk], now: NOW });
+  const by = Object.fromEntries(stops.map((s) => [s.person.person_id, s]));
+  assert.equal(by["P-001"].status, "stopped");
+  assert.equal(by["P-001"].stopDate, "2026-12-01");
+  assert.equal(by["P-002"].status, "came_back");
+  assert.equal(by["P-003"].status, "waiting");
+
+  const policy = buildPolicy({ persons, segments: [atRisk, segments[0]], triggerRows: [], campaigns: camps, messages, now: NOW });
+  assert.equal(policy.hold("P-001", champions)?.code, "reactivation_stop", "nobody writes again to someone who ignored the reactivation");
+});

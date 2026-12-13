@@ -66,3 +66,11 @@ test("same dog name, different owner is NOT a match (two dogs called Luna)", () 
   const d = resolveRow(groom({ client_name: "Diego Prieto", email: "diego@example.com", dog_name: "Luna" }), [pablo]);
   assert.equal(d.method, "new_person");
 });
+
+test("an identical row exported twice is recognised by its signature (id ignored, spaces trimmed)", async () => {
+  const { rowSignature } = await import("../lib/pipeline");
+  const a = { raw_grooming_id: "G-0001", client_name: "Ana Gil", phone: "612345678", email: "ana@example.com", dog_name: "Toby", appointment_at: "2026-01-01 10:00" };
+  assert.equal(rowSignature("source_grooming", a), rowSignature("source_grooming", { ...a, raw_grooming_id: "G-0999", client_name: " Ana Gil " }));
+  assert.notEqual(rowSignature("source_grooming", a), rowSignature("source_grooming", { ...a, appointment_at: "2026-02-01 10:00" }));
+  assert.notEqual(rowSignature("source_grooming", a), rowSignature("source_daycare", a));
+});

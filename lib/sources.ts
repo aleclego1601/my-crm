@@ -18,7 +18,7 @@ export type RawRow = Record<string, string | null>;
 
 export const SOURCES: { name: SourceName; idColumn: string; file: string; label: string; nameColumn: string }[] = [
   { name: "source_grooming", idColumn: "raw_grooming_id", file: "source_grooming.csv", label: "Grooming bookings", nameColumn: "client_name" },
-  { name: "source_daycare", idColumn: "raw_daycare_id", file: "source_daycare.csv", label: "Daycare days", nameColumn: "owner_name" },
+  { name: "source_daycare", idColumn: "raw_daycare_id", file: "source_daycare.csv", label: "Daycare days (phone only, no email)", nameColumn: "owner_name" },
   { name: "source_web_lead", idColumn: "raw_lead_id", file: "source_web_lead.csv", label: "Website leads", nameColumn: "contact_name" },
 ];
 export const SOURCE_BY_NAME = Object.fromEntries(SOURCES.map((s) => [s.name, s])) as Record<SourceName, (typeof SOURCES)[number]>;
@@ -26,7 +26,7 @@ export const SOURCE_BY_NAME = Object.fromEntries(SOURCES.map((s) => [s.name, s])
 /** Raw columns per source, in the order the spec lists them (plus our small additions at the end). */
 export const RAW_COLUMNS: Record<SourceName, string[]> = {
   source_grooming: ["raw_grooming_id", "client_name", "phone", "email", "dog_name", "breed", "service_detail", "requested_at", "appointment_at", "amount_eur", "channel", "booking_status", "postal_code", "marketing_consent", "consent_channel"],
-  source_daycare: ["raw_daycare_id", "owner_name", "phone", "email", "dog_name", "breed", "requested_at", "check_in_at", "check_out_at", "amount_eur", "channel", "booking_status", "postal_code", "marketing_consent", "consent_channel"],
+  source_daycare: ["raw_daycare_id", "owner_name", "phone", "dog_name", "breed", "requested_at", "check_in_at", "check_out_at", "amount_eur", "channel", "booking_status", "postal_code", "marketing_consent", "consent_channel"],
   source_web_lead: ["raw_lead_id", "contact_name", "phone", "email", "dog_name", "interest_service", "postal_code", "submitted_at", "consent_given", "consent_channel"],
 };
 
@@ -60,6 +60,8 @@ export interface NormRow {
     detail: string | null;
   } | null;
   consent: { consent_marketing: boolean; consent_channel: ConsentChannel; captured_at: string } | null;
+  /** every raw value except the row id: two rows with the same signature are the same row typed twice */
+  signature?: string;
 }
 
 const clean = (v: string | null | undefined) => (v == null || v.trim() === "" ? null : v.trim());

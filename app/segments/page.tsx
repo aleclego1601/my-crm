@@ -4,13 +4,13 @@ import { connection } from "next/server";
 import { loadCampaigns, loadInteractions, loadPersons, loadReferenceDate, loadSegments, type Campaign, type CampaignMessage } from "@/lib/data";
 import { CRITERIA_FIELDS, describe, evaluate, type Criteria } from "@/lib/segments";
 import { leadConversion } from "@/lib/leads";
-import { buildPolicy, CAP_DAYS, HOLD_LABEL, PRIORITY, type Hold } from "@/lib/contact-policy";
+import { buildPolicy, CAP_DAYS, HOLD_LABEL, PRIORITY, reactivationStops, STOP_DAYS, type Hold } from "@/lib/contact-policy";
 import { awaitingMessage, evaluateTrigger, lineName, LINES, triggerSummary, TRIGGER, type Line, type TriggerRow } from "@/lib/trigger";
 import { stageOf, STAGES, type Stage } from "@/lib/lifecycle";
 import type { Person } from "@/lib/types";
 import { Badge, Button, Card, ErrorBox, Flash, LifecycleBadge, Loading, PageHeader, Table, Td } from "@/components/ui";
-import { CONSENT_CHANNEL_LABEL, date, dateTime, LIFECYCLE_LABEL, LIFECYCLE_ORDER, pct, TYPE_ICON, TYPE_LABEL } from "@/lib/format";
-import { deleteSegment, saveSegment } from "../actions";
+import { CONSENT_CHANNEL_LABEL, date, dateTime, pct, TYPE_ICON, TYPE_LABEL } from "@/lib/format";
+import { applyReactivationStop, deleteSegment, saveSegment } from "../actions";
 
 export default function SegmentsPage(props: PageProps<"/segments">) {
   return (
@@ -70,6 +70,7 @@ async function SegmentsData({ searchParams }: { searchParams: PageProps<"/segmen
   const [persons, segments, interactions, ref, { campaigns, messages }] = loaded;
   const trigger = evaluateTrigger(persons, interactions, ref);
   const policy = buildPolicy({ persons, segments, triggerRows: trigger, campaigns, messages });
+  const stops = reactivationStops({ persons, campaigns, messages, segments });
   const lastSent = (segmentId: number) => campaigns.find((c) => c.kind === "segment" && Number(c.segment_id) === segmentId);
 
   const renderSegment = (s: (typeof segments)[number]) => {
@@ -114,6 +115,29 @@ async function SegmentsData({ searchParams }: { searchParams: PageProps<"/segmen
                   </p>
                 );
               })()}
+              {(s.criteria as Criteria).stage === "at_risk" && s.is_preset && (
+                <div className="rounded bg-rose-50 p-2 text-xs text-rose-900">
+                  <p>
+                    <strong>Defined stop:</strong> one reactivation message only, never a discount. Whoever does not come back within {STOP_DAYS} days of it gets
+                    nothing else from the CRM, and goes on the suppression list.
+                  </p>
+                  {stops.length === 0 ? (
+                    <p className="mt-1">Nobody has received the reactivation message yet.</p>
+                  ) : (
+                    <ul className="mt-1 list-disc pl-4">
+                      {stops.map((x) => (
+                        <li key={x.person.person_id + x.sentAt}>
+                          {x.person.person_id} {x.person.full_name}: sent {x.sentAt.slice(0, 10)} ·{" "}
+                          {x.status === "came_back" ? "came back ✓" : x.status === "waiting" ? `waiting until ${x.stopDate}` : x.person.suppressed_flag ? "suppressed" : "reached the stop"}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                  {stops.some((x) => x.status === "stopped" && !x.person.suppressed_flag) && (
+                    <form action={applyReactivationStop} className="mt-2"><Button tone="danger">Add the ones who reached the stop to the suppression list</Button></form>
+                  )}
+                </div>
+              )}
               {last && <p className="text-xs text-slate-500">Last campaign: <Link href={`/segments/campaigns/${last.campaign_id}`} className="link">{dateTime(last.created_at)}</Link></p>}
             </div>
             <dl className="grid grid-cols-4 gap-2 text-center">
@@ -157,10 +181,10 @@ async function SegmentsData({ searchParams }: { searchParams: PageProps<"/segmen
     <>
       <Flash msg={msg} />
       <LifecycleStrip counts={counts} />
-      <HowItWorks />
       <div className="space-y-6">
-        {presetFor("new_lead").map(renderSegment)}
         <TriggerCard rows={trigger} refDate={ref} campaigns={campaigns} messages={messages} holdFor={(id) => policy.hold(id, { kind: "journey" })} count={counts.new_customer} />
+        <HowItWorks />
+        {presetFor("new_lead").map(renderSegment)}
         {presetFor("loyal").map(renderSegment)}
         {presetFor("champion").map(renderSegment)}
         {presetFor("at_risk").map(renderSegment)}
@@ -242,7 +266,7 @@ function PeopleTable({ title, people }: { title: string; people: Person[] }) {
             <tr key={p.person_id}>
               <Td><Link href={`/contacts/${p.person_id}`} className="link font-mono">{p.person_id}</Link></Td>
               <Td>{p.full_name}</Td>
-              <Td><LifecycleBadge stage={p.lifecycle_stage} /></Td>
+              <Td><LifecycleBadge stage={stageOf(p)} /></Td>
               <Td className="tabular-nums">{p.grooming_count}</Td>
               <Td className="tabular-nums">{p.daycare_count}</Td>
               <Td className="tabular-nums">{p.recency_days == null ? "never" : `${p.recency_days} days ago`}</Td>
@@ -263,7 +287,7 @@ function TriggerCard({ rows, refDate, campaigns, messages, holdFor, count }: { r
 
   return (
     <Card
-      title={<span id="new-customers">New Customers · welcome journey (automatic, no Write &amp; send)</span>}
+      title={<span id="new-customers">⚡ Journey trigger (automatic) · New Customers</span>}
       actions={
         <div className="flex flex-wrap gap-2">
           {LINES.map((l) =>
@@ -286,8 +310,8 @@ function TriggerCard({ rows, refDate, campaigns, messages, holdFor, count }: { r
             then proposes the message, timed to how often each need comes back:
           </p>
           <ul className="ml-4 list-disc text-slate-700">
-            <li><strong>Daycare first → day {TRIGGER.waitDays.daycare}.</strong> Daycare is a weekly or fortnightly habit, so three weeks is when a first-timer has clearly not come back. Message: &quot;How did {"{dog_name}"} enjoy daycare?&quot; + second day half price within {TRIGGER.windowDays} days.</li>
-            <li><strong>Grooming first → day {TRIGGER.waitDays.grooming}.</strong> A coat needs the next groom after about six weeks, so writing earlier would be too soon. Message: &quot;Time for {"{dog_name}"}&apos;s next groom?&quot; + free nail trim within {TRIGGER.windowDays} days.</li>
+            <li><strong>Daycare first → day {TRIGGER.waitDays.daycare}.</strong> Daycare is a weekly or fortnightly habit, so three weeks is when a first-timer has clearly not come back. Message: &quot;How did {"{dog_name}"} enjoy daycare?&quot; and an invitation to book the second day. No discount.</li>
+            <li><strong>Grooming first → day {TRIGGER.waitDays.grooming}.</strong> A coat needs the next groom after about six weeks, so writing earlier would be too soon. Message: &quot;Time for {"{dog_name}"}&apos;s next groom?&quot;, same groomer and notes. No discount.</li>
           </ul>
           <p className="text-xs text-slate-500">
             Who is left out: people we may not contact, merged duplicates, and anyone who already booked again. Of those who get in, <strong>80 % get the message</strong> and
@@ -401,9 +425,6 @@ function Builder() {
             )}
             {f.kind === "boolean" && (
               <select name={f.key} className="input w-full"><option value="">any</option><option value="true">true</option><option value="false">false</option></select>
-            )}
-            {f.kind === "stages" && (
-              <select name={f.key} multiple className="input h-20 w-full">{LIFECYCLE_ORDER.map((s) => <option key={s} value={s}>{LIFECYCLE_LABEL[s]}</option>)}</select>
             )}
           </label>
         ))}

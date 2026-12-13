@@ -2,6 +2,7 @@ import { loadCampaigns, loadInteractions, loadPersons, loadReferenceDate, loadSe
 import { buildPolicy } from "@/lib/contact-policy";
 import { evaluateTrigger } from "@/lib/trigger";
 import { evaluate, type Criteria } from "@/lib/segments";
+import { STAGE_BY_KEY, stageOf } from "@/lib/lifecycle";
 
 /** CSV of the members of a segment who can get the message NOW (consent + contact rules): only what a campaign tool needs. */
 export async function GET(_req: Request, ctx: RouteContext<"/api/segments/[id]/export">) {
@@ -12,14 +13,14 @@ export async function GET(_req: Request, ctx: RouteContext<"/api/segments/[id]/e
     if (!seg) return new Response("Segment not found", { status: 404 });
     const policy = buildPolicy({ persons, segments, triggerRows: evaluateTrigger(persons, interactions, ref), campaigns, messages });
     const reachable = policy.split(evaluate(persons, seg.criteria as Criteria).reachable, { kind: "segment", segmentId: Number(seg.segment_id), name: seg.name }).ready;
-    const cols = ["person_id", "full_name", "consent_channel", "email_norm", "phone_norm", "lifecycle_stage", "recency_days"] as const;
+    const cols = ["person_id", "full_name", "consent_channel", "email_norm", "phone_norm", "stage", "recency_days"] as const;
     const esc = (v: unknown) => {
       const s = v == null ? "" : String(v);
       return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
     };
     // only the address for the channel they consented to
     const rows = reachable.map((p) =>
-      cols.map((c) => esc(c === "email_norm" && p.consent_channel === "whatsapp_sms" ? null : c === "phone_norm" && p.consent_channel === "email" ? null : p[c])).join(","),
+      cols.map((c) => esc(c === "email_norm" && p.consent_channel === "whatsapp_sms" ? null : c === "phone_norm" && p.consent_channel === "email" ? null : c === "stage" ? STAGE_BY_KEY[stageOf(p)].name : p[c])).join(","),
     );
     const body = [cols.join(","), ...rows].join("\n") + "\n";
     const file = seg.name.toLowerCase().replace(/[^a-z0-9]+/g, "-");

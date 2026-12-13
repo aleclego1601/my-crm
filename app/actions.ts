@@ -14,7 +14,7 @@ import { criteriaFromForm, evaluate, type Criteria } from "@/lib/segments";
 import { deliveryMode, personalize, sendViaResend, toRecipients, withFooter } from "@/lib/campaigns";
 import { awaitingMessage, evaluateTrigger, journeyName, type Line } from "@/lib/trigger";
 import { loadCampaigns, loadDogs, loadInteractions, loadPersons, loadReferenceDate, loadSegments } from "@/lib/data";
-import { buildPolicy } from "@/lib/contact-policy";
+import { buildPolicy, reactivationStops, STOP_DAYS } from "@/lib/contact-policy";
 import type { Person } from "@/lib/types";
 
 const str = (f: FormData, k: string) => {
@@ -249,6 +249,24 @@ export async function saveSegment(f: FormData) {
   const { error } = await supabaseAdmin().from("segment").insert({ name, description: str(f, "description"), action: str(f, "action"), criteria, is_preset: false });
   if (error) go(back, error.message);
   go("/segments", `Segment "${name}" saved as a rule. Its count updates by itself as the data changes.`);
+}
+
+/** At Risk defined stop: whoever ignored the reactivation message for STOP_DAYS goes on the suppression list for good. */
+export async function applyReactivationStop() {
+  const back = "/segments#stage-at_risk";
+  const [persons, segments, { campaigns, messages }] = await Promise.all([loadPersons(), loadSegments(), loadCampaigns()]);
+  const stopped = reactivationStops({ persons, campaigns, messages, segments }).filter((r) => r.status === "stopped" && !r.person.suppressed_flag);
+  if (!stopped.length) go(back, "Nobody has reached the stop yet.");
+  const sb = supabaseAdmin();
+  for (const r of stopped) {
+    const { error } = await sb.from("suppression").insert({
+      person_id: r.person.person_id, original_person_id: r.person.person_id, email_norm: r.person.email_norm, phone_norm: r.person.phone_norm,
+      reason: `Ignored reactivation of ${r.sentAt.slice(0, 10)} (no visit in ${STOP_DAYS} days)`, suppressed_at: nowLocal(),
+    });
+    if (error) go(back, error.message);
+  }
+  revalidatePath("/", "layout");
+  go(back, `${stopped.length} ${stopped.length === 1 ? "person" : "people"} added to the suppression list. They keep their history but get no more marketing.`);
 }
 
 export async function deleteSegment(f: FormData) {

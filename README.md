@@ -1,106 +1,57 @@
-# Barkwell CRM: dog grooming & dog daycare
+# Barkwell CRM: one customer view for a dog grooming salon and a dog daycare
 
-**Live CRM:** `https://YOUR-PROJECT.vercel.app` (replace after deploying) · **Stack:** Next.js + Tailwind CSS + Supabase (Postgres) on Vercel · no login
+**Live CRM:** `https://YOUR-PROJECT.vercel.app` (replace after deploying) · All data is synthetic: every person, dog, email (`example.com`) and phone is invented. Setup and code: [docs/SETUP.md](docs/SETUP.md).
 
-> All data is synthetic. Every person, dog, email (`example.com`) and phone number is invented.
+## The problem
 
-## Why a single source of truth
+Barkwell has two lines that answer two different needs: **grooming** (every 4 to 8 weeks) and **daycare** (often weekly). The same family books through reception, WhatsApp and the web form, and types its name, email or phone differently each time. Daycare does not even ask for an email. So the business thinks it has more customers than it has, cannot see who uses one line but not the other, and cannot tell who has agreed to hear from it.
 
-A dog grooming salon and dog daycare (two separate business lines, two different needs) needs a single source of truth because the same family books one-off baths and single daycare days through different channels (reception/POS, the web form or WhatsApp/bookings), typing their name or phone number differently each time. Without it, the business believes it has more customers than it really has, cannot see which grooming customers have never tried daycare (or which daycare customers have never had a groom), sends communications without being clear about consent or the valid channel, and loses key context about the dog (such as vaccines, allergies, reactivity or grooming preferences) when the dog changes service or staff member.
-
-## Architecture
+## The model
 
 ```
- source_grooming ───────┐   (raw, untouched)
- source_daycare ──┼──▶ person_source_link ──▶ person_core (person_id P-001, merged_into_person_id)
- source_web_lead ───────┘    match_method +              │
-                             review_status               ├──▶ dog          (dog_id D-001 → person_id)
-                                                         ├──▶ interaction  (lead / grooming / daycare)
-                                                         ├──▶ consent_event (every answer, latest wins)
-                                                         ├──▶ suppression, merge_log
-                                                         └──▶ campaign_message (what we sent, or held_out)
- VIEW person = person_core + live derived attributes + lifecycle + consent + is_reachable
- segment (JSON rule) ──evaluated live──▶ Segments & Activation · journey trigger (lib/trigger.ts)
+ 3 raw sources (never edited)          one person_id per human           what the person did / agreed
+ grooming · daycare (phone only) ──▶ person_source_link ──▶ person ──▶ dogs · visits · consent · messages sent
+ · web leads                           (how each row was matched)
 ```
 
-| Layer | Where |
-|---|---|
-| Tables, views, merge / undo functions | `supabase/schema.sql` |
-| Normalisation (pure, tested) | `lib/normalize.ts`, `lib/sources.ts` |
-| Identity rule (pure, tested) | `lib/resolve.ts` |
-| Ingest: raw row → person, dog, link, interaction, consent | `lib/pipeline.ts` (used by `npm run ingest` **and** by the app) |
-| Segments and trigger (pure, tested) | `lib/segments.ts`, `lib/trigger.ts` |
-| Every write (server only, secret key) | `app/actions.ts` |
-| Campaigns: recipients, templates, email delivery | `lib/campaigns.ts`, `app/segments/send`, `app/segments/campaigns` |
-| Synthetic data | `scripts/generate-data.ts` → `data/*.csv` |
+## The identity rule, and what it did to 702 raw rows
 
-The app has exactly five tabs: **Overview**, **Contacts & Dogs**, **Identity & Sources**, **Segments & Activation**, **Interactions**.
-
-## Identity rule
-
-0. **Normalise** without touching the raw row: `email_norm` lower case, no spaces; `phone_norm` `+34XXXXXXXXX`; `name_norm` and `dog_name_norm` lower case, no accents, single spaces, no titles (Sr., Sra.…).
-1. **exact_email**, else **exact_phone**, against an active person → `auto_linked`.
-2. **probable_name_dog**: no email/phone match, but name + dog match → new person_id, `needs_review` (confirm = merge).
-3. **cross_check_review**: email/phone matches but the holder's first name is different (a partner using the same phone) → linked provisionally, `needs_review` (confirm or separate).
-4. **new_person**: nothing matches → a new person_id is minted and counted.
-
-Merges never delete: the merged id keeps `merged_into_person_id`. Every merge and review decision can be undone in the app.
-
-Result on the synthetic data: **52 raw rows (27 grooming, 21 daycare days, 4 web leads) → 21 person_ids** (26 exact_email, 4 exact_phone, 20 new_person, 1 probable_name_dog, 1 cross_check_review).
-
-## Consent and reachability
-
-`is_reachable` = consent_marketing AND not suppressed AND not merged AND a valid address for the consented channel (email → email_norm; whatsapp_sms → phone_norm; social_ads → either). Unreachable people keep their full history but never appear in an audience, an export or the trigger.
-
-## Lifecycle, segments and the welcome journey
-
-Every active person is in **exactly one** of five stages (`lib/lifecycle.ts`), shown as a strip at the top of Segments & Activation. Grooming and daycare are counted apart: they are two different needs.
-
-| Stage | Rule | What they get |
+| Step | Rule | Rows |
 |---|---|---|
-| New Leads | no visit yet (web lead) | Segment: welcome email with a first-visit offer for the service they asked about, while the lead is ≤ 30 days old. Success = % who complete a first visit within 30 days |
-| New Customers | visited, grooming ≤ 1 and daycare ≤ 1 | **No manual send: the welcome journey.** Daycare first → message on day 21; grooming first → day 42 |
-| Loyals | (grooming ≥ 2 AND daycare = 0) OR (daycare ≥ 2 AND grooming = 0) | Segment: cross-sell the other line |
-| Champions | grooming ≥ 1 AND daycare ≥ 1 AND one of them ≥ 2 | Segment: priority booking for busy dates, no discount |
-| At Risk | has visited, last visit > 270 days ago (wins over the others) | Segment: reactivation ("we miss {dog_name}"), only if nothing is booked |
+| 0 | Clean without touching the raw row (email lower case, phone to +34…, names without accents or titles). The same row exported twice is linked once and not counted again | 15 exact duplicates |
+| 1 | Same email, else same phone, as a known person → linked automatically | 148 by email · 395 by phone |
+| 2 | Different contact but same name and same dog → kept apart, waits for a human | 3 |
+| 3 | Same phone or email but another first name (a partner) → linked provisionally, waits for a human | 7 |
+| 4 | Nothing matches → new person | 134 |
 
-All segments also require `is_reachable`.
+**702 rows → 137 people** (rows overstate customers 5×). The answer key in [`data/DEFECTS.md`](data/DEFECTS.md) lists every defect put into the data on purpose and predicts 137 people and 15 duplicates: both match.
 
-**Welcome journey (New Customers).** Event: the person's first completed visit. The line of that visit sets the day, matched to how often the need comes back: daycare day 21 (weekly/fortnightly habit), grooming day 42 (a coat needs the next groom after ~6 weeks). Entry if reachable and no second booking yet; excluded otherwise. Control: 20 % (person_id number divisible by 5) get nothing. Success: second-booking rate within 30 days of entry, activated vs control, shown per line. Full plan: [`docs/ACTIVATION_PLAN.md`](docs/ACTIVATION_PLAN.md).
+## Data quality (live on the Overview)
 
-**Contact rules.** One message per person every 30 days (segments and journey together), never the same message twice, the journey goes first, and priority Journey > New Leads > At Risk > Loyals > Champions. Who is waiting, why and until when is shown on screen. Code: `lib/contact-policy.ts`.
-
-## Sending messages from the CRM
-
-Every segment has a **Write & send** button; the journey has one send button per line (daycare day 21, grooming day 42). The CRM proposes a text that matches the segment's action, personalises it (`{first_name}`, `{dog_name}`), and sends it only to people who can be contacted, each on their consented channel. Every message is stored in `campaign_message` and shown in the customer's profile; the journey's control group is stored as `held_out` and never contacted.
-
-| Delivery | How |
+| Number | Value |
 |---|---|
-| Demo mode (default) | Nothing leaves the CRM: the data is invented. Messages are recorded per person. |
-| Test inbox | Set `RESEND_API_KEY` and `EMAIL_TEST_RECIPIENT` in Vercel. Emails are really sent through Resend, always to your own inbox, with the intended customer in the subject. A public demo without login must never email arbitrary addresses. |
-| Outlook / mail app | "Open in Outlook" opens your mail app with the audience in BCC. |
-| WhatsApp | Each WhatsApp/SMS recipient gets a click-to-chat link with the text ready. |
+| Raw rows that were duplicates of an existing person | 565 / 702 (80 %) |
+| People with a usable email | 89 / 137 (65 %) |
+| People with marketing consent | 100 / 137 (73 %) |
+| People we may contact (consent, not suppressed, valid address for that channel) | 87 / 137 (64 %) |
+| Raw rows waiting for human review | 10 / 702 (1 %) |
+| People with no visit in 24 months | 15 / 137 (11 %) |
 
-## Run it
+## Activation: five stages, everyone in exactly one
 
-```bash
-npm install
-cp env.example .env.local      # fill in the Supabase URL and keys
-# Supabase > SQL Editor: paste supabase/schema.sql and Run
-npm run generate               # writes data/*.csv (already included)
-npm run ingest                 # loads the CSVs and resolves identities
-npm test                       # normalisation, identity rule, segments, trigger, campaigns
-npm run dev                    # http://localhost:3000
-```
+| Stage | People | Rule | Action |
+|---|---|---|---|
+| New Leads | 15 | asked on the web, no visit | Welcome with a free nail trim (the only discount: they are prospects) |
+| New Customers | 22 | one visit per line at most | **Automatic welcome journey**: daycare message on day 21, grooming on day 42, no discount, 20 % control group |
+| Loyals | 61 | repeat customers outside the top 10 % | Cross-sell the line they do not use |
+| Champions | 10 | top 10 % by spend | Priority booking for busy dates, no discount |
+| At Risk | 29 | no visit in 9 months | One reactivation message. No visit 60 days later: suppressed |
 
-All derived numbers use a **reference date** (default 12 Dec 2026, editable on the Overview) so the scenarios stay stable.
+Contact rules stop overlaps: one message per person every 30 days, never the same one twice, the journey first. Journey so far: 2 of 3 daycare and 1 of 2 grooming customers who got the message booked again; nobody has landed in the control group yet, so the effect cannot be measured.
 
-## Security
+## What I'd build next
 
-- `.env.local` is never committed. The secret / service role key is only read in `lib/supabase/admin.ts` (marked `server-only`).
-- Pages read with the public key, which Row Level Security limits to SELECT. Writes go through server actions.
-- No login and no passcode: anyone can try every action (the data is synthetic). If you set `ADMIN_PASSCODE` in Vercel for the old version, you can delete it: it is no longer read.
-
-## More
-
-[`docs/DATA_MODEL.md`](docs/DATA_MODEL.md) · [`docs/ACTIVATION_PLAN.md`](docs/ACTIVATION_PLAN.md) · [`docs/AI_LOG.md`](docs/AI_LOG.md)
+1. Run the journey for several months before reading the result: with about seven new customers a month, the control group is too small.
+2. Ask daycare for an email at drop-off, with consent: it is the source that is hardest to match and to reach.
+3. A weekly review routine for the identity queue, so provisional people do not pile up.
+4. Connect the real booking tools instead of CSV exports, and add a login before any real customer data goes in.

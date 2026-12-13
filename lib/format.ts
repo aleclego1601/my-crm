@@ -32,6 +32,7 @@ export const METHOD_LABEL: Record<string, string> = {
   probable_name_dog: "Probable: name + dog",
   cross_check_review: "Cross-check: shared contact",
   new_person: "New person",
+  exact_duplicate: "Exact duplicate row",
 };
 export const REVIEW_LABEL: Record<string, string> = {
   auto_linked: "Auto-linked",

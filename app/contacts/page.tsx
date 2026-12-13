@@ -4,7 +4,8 @@ import { connection } from "next/server";
 import { loadDogs, loadPersons } from "@/lib/data";
 import { stripAccents } from "@/lib/normalize";
 import { Badge, Button, Card, ErrorBox, Flash, LifecycleBadge, Loading, PageHeader, ReachBadge, Table, Td } from "@/components/ui";
-import { eur, LIFECYCLE_LABEL, LIFECYCLE_ORDER, num } from "@/lib/format";
+import { eur, num } from "@/lib/format";
+import { STAGES, stageOf } from "@/lib/lifecycle";
 import { addRawRecord } from "../actions";
 
 export default function ContactsPage(props: PageProps<"/contacts">) {
@@ -24,6 +25,26 @@ export default function ContactsPage(props: PageProps<"/contacts">) {
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? "";
 const fold = (s: string | null | undefined) => stripAccents(s ?? "").toLowerCase();
 
+const PAGE_SIZE = 25;
+
+function Pager({ page, pages, href }: { page: number; pages: number; href: (n: number) => string }) {
+  const nums = [...new Set([1, page - 1, page, page + 1, pages])].filter((n) => n >= 1 && n <= pages).sort((a, b) => a - b);
+  const cls = "rounded border border-slate-200 px-2 py-1 text-sm";
+  return (
+    <nav aria-label="Pages" className="mt-3 flex flex-wrap items-center gap-1">
+      {page > 1 ? <Link href={href(page - 1)} className={`${cls} hover:bg-slate-50`}>← Previous</Link> : <span className={`${cls} text-slate-300`}>← Previous</span>}
+      {nums.map((n, i) => (
+        <span key={n} className="flex items-center gap-1">
+          {i > 0 && n - nums[i - 1] > 1 && <span className="px-1 text-slate-400">…</span>}
+          {n === page ? <span aria-current="page" className={`${cls} bg-slate-900 text-white`}>{n}</span> : <Link href={href(n)} className={`${cls} hover:bg-slate-50`}>{n}</Link>}
+        </span>
+      ))}
+      {page < pages ? <Link href={href(page + 1)} className={`${cls} hover:bg-slate-50`}>Next →</Link> : <span className={`${cls} text-slate-300`}>Next →</span>}
+      <span className="ml-2 text-xs text-slate-500">page {page} of {pages}</span>
+    </nav>
+  );
+}
+
 async function ContactsData({ searchParams }: { searchParams: PageProps<"/contacts">["searchParams"] }) {
   await connection();
   const sp = await searchParams;
@@ -41,7 +62,7 @@ async function ContactsData({ searchParams }: { searchParams: PageProps<"/contac
   const needle = fold(q);
   const rows = persons.filter((p) => {
     if (merged !== "1" && p.merged_into_person_id) return false;
-    if (stage && p.lifecycle_stage !== stage) return false;
+    if (stage && stageOf(p) !== stage) return false;
     if (reach === "yes" && !p.is_reachable) return false;
     if (reach === "no" && p.is_reachable) return false;
     if (zone && p.district_or_city !== zone && !(p.postal_code ?? "").startsWith(zone)) return false;
@@ -51,6 +72,17 @@ async function ContactsData({ searchParams }: { searchParams: PageProps<"/contac
     }
     return true;
   });
+  // pagination: 25 per page, keeping every filter in the links
+  const pages = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
+  const page = Math.min(pages, Math.max(1, Number.parseInt(one(sp.page), 10) || 1));
+  const shown = rows.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+  const pageHref = (n: number) => {
+    const qs = new URLSearchParams();
+    for (const [k, v] of Object.entries({ q, stage, reach, zone, merged })) if (v) qs.set(k, v);
+    if (n > 1) qs.set("page", String(n));
+    const s = qs.toString();
+    return s ? `/contacts?${s}` : "/contacts";
+  };
 
   return (
     <>
@@ -64,7 +96,7 @@ async function ContactsData({ searchParams }: { searchParams: PageProps<"/contac
           <span className="label">Lifecycle</span>
           <select name="stage" defaultValue={stage} className="input">
             <option value="">All</option>
-            {LIFECYCLE_ORDER.map((s) => <option key={s} value={s}>{LIFECYCLE_LABEL[s]}</option>)}
+            {STAGES.map((s) => <option key={s.key} value={s.key}>{s.name}</option>)}
           </select>
         </label>
         <label>
@@ -87,9 +119,9 @@ async function ContactsData({ searchParams }: { searchParams: PageProps<"/contac
         <Link href="/contacts" className="pb-2 text-sm text-slate-500 hover:underline">Reset</Link>
       </form>
 
-      <Card title={`${rows.length} persons`}>
+      <Card title={`${rows.length} persons${pages > 1 ? ` · showing ${(page - 1) * PAGE_SIZE + 1}–${(page - 1) * PAGE_SIZE + shown.length}` : ""}`}>
         <Table head={["person_id", "Name", "Dogs", "Zone", "Lifecycle", "Reachable", "Grooming", "Daycare", "Spend", "Recency", "Future"]}>
-          {rows.map((p) => (
+          {shown.map((p) => (
             <tr key={p.person_id} className={p.merged_into_person_id ? "opacity-50" : "hover:bg-slate-50"}>
               <Td><Link href={`/contacts/${p.person_id}`} className="link font-mono">{p.person_id}</Link></Td>
               <Td>
@@ -99,7 +131,7 @@ async function ContactsData({ searchParams }: { searchParams: PageProps<"/contac
               </Td>
               <Td>{(dogsBy.get(p.person_id) ?? []).join(", ") || "—"}</Td>
               <Td>{p.district_or_city ?? "—"}<div className="text-xs text-slate-500">{p.postal_code}</div></Td>
-              <Td><LifecycleBadge stage={p.lifecycle_stage} /></Td>
+              <Td><LifecycleBadge stage={stageOf(p)} /></Td>
               <Td><ReachBadge reachable={p.is_reachable} /></Td>
               <Td className="tabular-nums">{p.grooming_count}</Td>
               <Td className="tabular-nums">{p.daycare_count}</Td>
@@ -109,6 +141,7 @@ async function ContactsData({ searchParams }: { searchParams: PageProps<"/contac
             </tr>
           ))}
         </Table>
+        {pages > 1 && <Pager page={page} pages={pages} href={pageHref} />}
       </Card>
 
       <AddRawRecord />
@@ -164,9 +197,8 @@ function AddRawRecord() {
           <form action={addRawRecord} className="mt-3 grid grid-cols-2 gap-2">
             <input type="hidden" name="source" value="source_daycare" />
             {field("owner_name", "owner_name")}
-            {field("phone", "phone")}
-            {field("email", "email", { className: "col-span-2" })}
-            {field("channel", "channel", { options: ["Reception", "WhatsApp", "web"] })}
+            {field("phone", "phone (no email in this source)")}
+            {field("channel", "channel", { options: ["Reception", "WhatsApp"] })}
             {field("booking_status", "booking_status", { options: ["", "completed", "scheduled", "cancelled", "no_show"] })}
             {field("dog_name", "dog_name")}
             {field("breed", "breed")}

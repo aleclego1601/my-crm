@@ -29,6 +29,8 @@ export interface Person {
   last_lead_at: string | null;
   lead_recency_days: number | null;
   lead_interest: string | null;
+  /** 1 = top 10 % of active customers by spend; null = not an active customer */
+  value_decile?: number | null;
 }
 
 export interface Dog {
@@ -66,7 +68,7 @@ export interface Link {
   person_id: string;
   source_name: string;
   source_row_id: string;
-  match_method: "exact_email" | "exact_phone" | "probable_name_dog" | "cross_check_review" | "new_person";
+  match_method: "exact_email" | "exact_phone" | "probable_name_dog" | "cross_check_review" | "new_person" | "exact_duplicate";
   review_status: "auto_linked" | "needs_review" | "confirmed_match" | "separated_cross_data";
   candidate_person_id: string | null;
   original_person_id: string;
