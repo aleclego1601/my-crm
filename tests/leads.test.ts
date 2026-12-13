@@ -11,7 +11,7 @@ const NEW_LEADS: Criteria = { lifecycleStages: ["prospect"], leadRecencyDaysLte:
 const P = (o: Partial<Person>): Person => ({
   person_id: "P-020", merged_into_person_id: null, full_name: "Paula Ibáñez", name_norm: null, email_norm: "paula@example.com", phone_norm: null,
   postal_code: null, district_or_city: null, lifecycle_stage: "prospect", consent_marketing: true, consent_channel: "email", consent_updated_at: null,
-  suppressed_flag: false, suppression_reason: null, is_reachable: true, grooming_count: 0, daycare_hotel_count: 0, total_visits: 0, total_spend_eur: 0,
+  suppressed_flag: false, suppression_reason: null, is_reachable: true, grooming_count: 0, daycare_count: 0, total_visits: 0, total_spend_eur: 0,
   recency_days: null, has_future_booking: false, last_visit_at: null, first_visit_at: null, source_count: 1, dogs_count: 1, open_reviews: 0,
   last_lead_at: "2026-12-03T10:00:00Z", lead_recency_days: 9, lead_interest: "grooming", ...o,
 } as Person);
@@ -28,9 +28,9 @@ test("New Leads: recent prospect without booking and without open review", () =>
 test("welcome email names the service the lead asked about", () => {
   const t = defaultTemplate("New Leads");
   const [groom] = toRecipients([P({})], []);
-  const [hotel] = toRecipients([P({ lead_interest: "hotel" })], []);
+  const [day] = toRecipients([P({ lead_interest: "daycare" })], []);
   assert.match(personalize(t.body, groom), /a grooming session/);
-  assert.match(personalize(t.body, hotel), /a night at our dog hotel/);
+  assert.match(personalize(t.body, day), /a day at daycare/);
   assert.doesNotMatch(personalize(t.body, groom), /\{service\}/);
 });
 

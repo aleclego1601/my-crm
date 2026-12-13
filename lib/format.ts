@@ -20,8 +20,8 @@ export const dateTime = (v: string | null | undefined) =>
 export const LIFECYCLE_LABEL: Record<string, string> = { prospect: "Prospect", first_time: "First-time", repeat: "Repeat", lapsed: "Lapsed" };
 export const LIFECYCLE_ORDER = ["prospect", "first_time", "repeat", "lapsed"];
 
-export const TYPE_LABEL: Record<string, string> = { lead: "Lead", grooming: "Grooming", daycare: "Daycare", hotel: "Hotel" };
-export const TYPE_ICON: Record<string, string> = { lead: "📝", grooming: "✂️", daycare: "🎾", hotel: "🏨" };
+export const TYPE_LABEL: Record<string, string> = { lead: "Lead", grooming: "Grooming", daycare: "Daycare" };
+export const TYPE_ICON: Record<string, string> = { lead: "📝", grooming: "✂️", daycare: "🎾" };
 export const STATUS_LABEL: Record<string, string> = { completed: "Completed", scheduled: "Scheduled", cancelled: "Cancelled", no_show: "No-show" };
 export const CHANNEL_LABEL: Record<string, string> = { web_form: "Web form", reception_tpv: "Reception / POS", phone_whatsapp: "Phone / WhatsApp" };
 export const CONSENT_CHANNEL_LABEL: Record<string, string> = { email: "Email", whatsapp_sms: "WhatsApp / SMS", social_ads: "Social ads", none: "None" };
@@ -41,11 +41,11 @@ export const REVIEW_LABEL: Record<string, string> = {
 };
 export const SOURCE_LABEL: Record<string, string> = {
   source_grooming: "Grooming",
-  source_daycare_hotel: "Daycare & hotel",
+  source_daycare: "Daycare",
   source_web_lead: "Web lead",
   manual: "Added in the CRM",
 };
 
-/** "1 day", "4 nights" */
+/** "1 day" */
 export const units = (type: string, n: number | null | undefined) =>
-  n ? `${n} ${type === "hotel" ? (n === 1 ? "night" : "nights") : n === 1 ? "day" : "days"}` : "—";
+  n ? `${n} ${n === 1 ? "day" : "days"}` : "—";

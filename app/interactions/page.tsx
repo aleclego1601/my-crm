@@ -9,7 +9,7 @@ import { setInteractionStatus } from "../actions";
 export default function InteractionsPage(props: PageProps<"/interactions">) {
   return (
     <>
-      <PageHeader title="Interactions" subtitle="Every lead, grooming appointment, daycare day and hotel stay, newest first. This table is what every derived attribute is computed from." />
+      <PageHeader title="Interactions" subtitle="Every lead, grooming appointment and daycare day, newest first. This table is what every derived attribute is computed from." />
       <Suspense fallback={<Loading />}>
         <InteractionsData searchParams={props.searchParams} />
       </Suspense>

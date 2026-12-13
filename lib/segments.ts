@@ -8,8 +8,8 @@ import type { Person } from "./types";
 export interface Criteria {
   groomingCountGt?: number;
   groomingCountGte?: number;
-  daycareHotelCountGte?: number;
-  daycareHotelCountEq?: number;
+  daycareCountGte?: number;
+  daycareCountEq?: number;
   totalVisitsEq?: number;
   totalVisitsGte?: number;
   recencyDaysLte?: number;
@@ -20,7 +20,7 @@ export interface Criteria {
   postalPrefix?: string;
   leadRecencyDaysLte?: number;
   noOpenReview?: boolean;
-  /** Repeat customer of ONE service line: (grooming ≥ n AND daycare/hotel = 0) OR (daycare/hotel ≥ n AND grooming = 0). */
+  /** Repeat customer of ONE service line: (grooming ≥ n AND daycare = 0) OR (daycare ≥ n AND grooming = 0). */
   oneServiceVisitsGte?: number;
 }
 
@@ -28,8 +28,8 @@ export interface Criteria {
 export const CRITERIA_FIELDS: { key: keyof Criteria; label: string; kind: "number" | "boolean" | "stages" | "text" }[] = [
   { key: "groomingCountGt", label: "grooming_count >", kind: "number" },
   { key: "groomingCountGte", label: "grooming_count ≥", kind: "number" },
-  { key: "daycareHotelCountGte", label: "daycare_hotel_count ≥", kind: "number" },
-  { key: "daycareHotelCountEq", label: "daycare_hotel_count =", kind: "number" },
+  { key: "daycareCountGte", label: "daycare_count ≥", kind: "number" },
+  { key: "daycareCountEq", label: "daycare_count =", kind: "number" },
   { key: "totalVisitsEq", label: "total_visits =", kind: "number" },
   { key: "totalVisitsGte", label: "total_visits ≥", kind: "number" },
   { key: "recencyDaysLte", label: "recency_days ≤", kind: "number" },
@@ -38,7 +38,7 @@ export const CRITERIA_FIELDS: { key: keyof Criteria; label: string; kind: "numbe
   { key: "hasFutureBooking", label: "has_future_booking =", kind: "boolean" },
   { key: "lifecycleStages", label: "lifecycle_stage in", kind: "stages" },
   { key: "postalPrefix", label: "postal_code starts with", kind: "text" },
-  { key: "oneServiceVisitsGte", label: "visits on ONE service line only (the other = 0) ≥", kind: "number" },
+  { key: "oneServiceVisitsGte", label: "visits on ONE line only (the other line = 0) ≥", kind: "number" },
   { key: "leadRecencyDaysLte", label: "days since web lead ≤", kind: "number" },
   { key: "noOpenReview", label: "no open identity review =", kind: "boolean" },
 ];
@@ -49,7 +49,7 @@ export function describe(c: Criteria): string[] {
     const v = c[f.key];
     if (v === undefined || v === null || v === "" || (Array.isArray(v) && !v.length)) continue;
     if (f.key === "oneServiceVisitsGte") {
-      out.push(`((grooming_count ≥ ${v} AND daycare_hotel_count = 0) OR (daycare_hotel_count ≥ ${v} AND grooming_count = 0))`);
+      out.push(`((grooming_count ≥ ${v} AND daycare_count = 0) OR (daycare_count ≥ ${v} AND grooming_count = 0))`);
       continue;
     }
     out.push(`${f.label} ${Array.isArray(v) ? v.join(", ") : String(v)}`);
@@ -62,12 +62,12 @@ export function matchesBehaviour(p: Person, c: Criteria): boolean {
   const n = (x: unknown) => Number(x);
   if (c.groomingCountGt != null && !(n(p.grooming_count) > c.groomingCountGt)) return false;
   if (c.groomingCountGte != null && !(n(p.grooming_count) >= c.groomingCountGte)) return false;
-  if (c.daycareHotelCountGte != null && !(n(p.daycare_hotel_count) >= c.daycareHotelCountGte)) return false;
-  if (c.daycareHotelCountEq != null && !(n(p.daycare_hotel_count) === c.daycareHotelCountEq)) return false;
+  if (c.daycareCountGte != null && !(n(p.daycare_count) >= c.daycareCountGte)) return false;
+  if (c.daycareCountEq != null && !(n(p.daycare_count) === c.daycareCountEq)) return false;
   if (c.totalVisitsEq != null && !(n(p.total_visits) === c.totalVisitsEq)) return false;
   if (c.totalVisitsGte != null && !(n(p.total_visits) >= c.totalVisitsGte)) return false;
   if (c.oneServiceVisitsGte != null) {
-    const g = n(p.grooming_count), dh = n(p.daycare_hotel_count), k = c.oneServiceVisitsGte;
+    const g = n(p.grooming_count), dh = n(p.daycare_count), k = c.oneServiceVisitsGte;
     if (!((g >= k && dh === 0) || (dh >= k && g === 0))) return false;
   }
   if (c.recencyDaysLte != null && !(rec != null && n(rec) <= c.recencyDaysLte)) return false;

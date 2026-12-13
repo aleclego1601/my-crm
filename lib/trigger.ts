@@ -1,10 +1,10 @@
 /**
- * Journey trigger: "After a first stay or daycare day with no second booking (day 21)".
+ * Journey trigger: "After a first daycare day with no second booking (day 21)".
  *
- *   Event      a daycare or hotel interaction becomes `completed` (the person's FIRST one)
- *   Entry      day 21 after check-out, if at that moment the person
+ *   Event      a daycare day becomes `completed` (the person's FIRST one)
+ *   Entry      day 21 after that day, if at that moment the person
  *                - is reachable (consent, not suppressed, not merged, valid address)
- *                - has exactly 1 completed daycare/hotel stay
+ *                - has exactly 1 completed daycare day
  *                - has made no second booking and has nothing scheduled (has_future_booking = false)
  *   Excluded   unreachable, merged, or already booked again before day 21
  *   Control    20 % of entrants are held out (person_id number % 5 = 0), 80 % get the message
@@ -17,11 +17,11 @@ import type { Interaction, Person } from "./types";
 import { unreachableReasons } from "./segments";
 
 export const TRIGGER = {
-  name: "Post first stay or daycare with no second booking (day 21)",
+  name: "After a first daycare day with no second booking (day 21)",
   waitDays: 21,
   windowDays: 30,
   controlShare: 0.2,
-  lookbackDays: 90, // the screen lists first stays that ended in the last 90 days
+  lookbackDays: 90, // the screen lists first daycare days in the last 90 days
 };
 
 const DAY = 86_400_000;
@@ -37,10 +37,10 @@ export type TriggerState = "waiting" | "entered" | "excluded";
 
 export interface TriggerRow {
   person: Person;
-  stay: Interaction;
-  stayEnd: string; // yyyy-mm-dd
+  firstVisit: Interaction;
+  visitDate: string; // yyyy-mm-dd
   entryDate: string;
-  daysSinceStay: number;
+  daysSinceVisit: number;
   state: TriggerState;
   reasons: string[];
   group: "activated" | "control" | null;
@@ -63,16 +63,16 @@ export function evaluateTrigger(persons: Person[], interactions: Interaction[], 
   for (const p of persons) {
     if (p.merged_into_person_id) continue; // merged ids have no interactions of their own
     const mine = (byPerson.get(p.person_id) ?? []).sort((a, b) => a.occurred_at.localeCompare(b.occurred_at));
-    const stays = mine.filter((i) => (i.type === "daycare" || i.type === "hotel") && i.status === "completed");
-    if (!stays.length) continue;
-    const first = stays[0];
-    const stayEnd = (first.ended_at ?? first.occurred_at).slice(0, 10);
-    const daysSinceStay = Math.round((ref - day(stayEnd)) / DAY);
-    if (daysSinceStay < 0 || daysSinceStay > TRIGGER.lookbackDays) continue;
+    const days = mine.filter((i) => i.type === "daycare" && i.status === "completed");
+    if (!days.length) continue;
+    const first = days[0];
+    const visitDate = (first.ended_at ?? first.occurred_at).slice(0, 10);
+    const daysSinceVisit = Math.round((ref - day(visitDate)) / DAY);
+    if (daysSinceVisit < 0 || daysSinceVisit > TRIGGER.lookbackDays) continue;
 
-    const entryDate = addDays(stayEnd, TRIGGER.waitDays);
+    const entryDate = addDays(visitDate, TRIGGER.waitDays);
     const windowEnd = addDays(entryDate, TRIGGER.windowDays);
-    // any later booking (not a lead, not cancelled) made after the first stay began
+    // any later booking (not a lead, not cancelled) made after the first daycare day began
     const later = mine
       .filter((i) => i !== first && i.type !== "lead" && i.status !== "cancelled" && bookedAt(i) > first.occurred_at)
       .sort((a, b) => bookedAt(a).localeCompare(bookedAt(b)));
@@ -103,9 +103,9 @@ export function evaluateTrigger(persons: Person[], interactions: Interaction[], 
       secondBooking = later.find((i) => day(bookedAt(i)) > day(entryDate) && day(bookedAt(i)) <= day(windowEnd)) ?? null;
       converted = secondBooking ? true : day(windowEnd) <= ref ? false : null;
     }
-    rows.push({ person: p, stay: first, stayEnd, entryDate, daysSinceStay, state, reasons, group, secondBooking, converted, windowEnd });
+    rows.push({ person: p, firstVisit: first, visitDate, entryDate, daysSinceVisit, state, reasons, group, secondBooking, converted, windowEnd });
   }
-  return rows.sort((a, b) => a.stayEnd.localeCompare(b.stayEnd));
+  return rows.sort((a, b) => a.visitDate.localeCompare(b.visitDate));
 }
 
 export function triggerSummary(rows: TriggerRow[]) {

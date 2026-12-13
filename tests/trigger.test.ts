@@ -9,7 +9,7 @@ const REF = "2026-12-12";
 const base: Person = {
   person_id: "P-001", merged_into_person_id: null, full_name: "Test", name_norm: "test", email_norm: "t@example.com", phone_norm: null,
   postal_code: "28009", district_or_city: "Retiro", lifecycle_stage: "first_time", consent_marketing: true, consent_channel: "email",
-  consent_updated_at: null, suppressed_flag: false, suppression_reason: null, is_reachable: true, grooming_count: 0, daycare_hotel_count: 1,
+  consent_updated_at: null, suppressed_flag: false, suppression_reason: null, is_reachable: true, grooming_count: 0, daycare_count: 1,
   total_visits: 1, total_spend_eur: 25, recency_days: 30, has_future_booking: false, last_visit_at: null, first_visit_at: null, source_count: 1,
   dogs_count: 1, open_reviews: 0, last_lead_at: null, lead_recency_days: null, lead_interest: null,
 };
@@ -20,7 +20,7 @@ const I = (person_id: string, o: Partial<Interaction>): Interaction => ({
   duration_units: 1, status: "completed", amount_eur: 25, channel: "web_form", detail: null, source_name: "x", source_row_id: String(n), ...o,
 });
 
-test("trigger: first stay 30 days ago, nothing else -> entered", () => {
+test("trigger: first daycare day 30 days ago, nothing else -> entered", () => {
   const p = P({ person_id: "P-001" });
   const [r] = evaluateTrigger([p], [I("P-001", { occurred_at: "2026-11-12T08:00:00Z", ended_at: "2026-11-12T18:00:00Z" })], REF);
   assert.equal(r.state, "entered");
@@ -39,20 +39,20 @@ test("trigger: not reachable -> excluded with the reason", () => {
 });
 
 test("trigger: second booking made before day 21 -> excluded", () => {
-  const stays = [
-    I("P-001", { occurred_at: "2026-11-01T08:00:00Z", ended_at: "2026-11-03T18:00:00Z", type: "hotel" }),
-    I("P-001", { occurred_at: "2026-12-24T08:00:00Z", booked_at: "2026-11-06T10:00:00Z", status: "scheduled", type: "hotel" }),
+  const visits = [
+    I("P-001", { occurred_at: "2026-11-03T08:00:00Z", ended_at: "2026-11-03T18:00:00Z" }),
+    I("P-001", { occurred_at: "2026-12-24T08:00:00Z", booked_at: "2026-11-06T10:00:00Z", status: "scheduled" }),
   ];
-  const [r] = evaluateTrigger([P({ has_future_booking: true })], stays, REF);
+  const [r] = evaluateTrigger([P({ has_future_booking: true })], visits, REF);
   assert.equal(r.state, "excluded");
 });
 
 test("trigger: booking AFTER entry counts as a conversion, not an exclusion", () => {
-  const stays = [
+  const visits = [
     I("P-002", { occurred_at: "2026-10-01T08:00:00Z", ended_at: "2026-10-01T18:00:00Z" }),
     I("P-002", { type: "grooming", occurred_at: "2026-11-15T10:00:00Z", booked_at: "2026-11-01T10:00:00Z" }),
   ];
-  const [r] = evaluateTrigger([P({ person_id: "P-002" })], stays, REF);
+  const [r] = evaluateTrigger([P({ person_id: "P-002" })], visits, REF);
   assert.deepEqual([r.state, r.converted], ["entered", true]);
 });
 
@@ -65,10 +65,10 @@ test("control group: 1 in 5, fixed by person_id", () => {
 });
 
 test("segments: unreachable people match the rule but are excluded from the audience", () => {
-  const champions = { groomingCountGt: 3, daycareHotelCountGte: 1, recencyDaysLte: 180 };
-  const a = P({ person_id: "P-001", grooming_count: 5, daycare_hotel_count: 1, recency_days: 10 });
-  const b = P({ person_id: "P-002", grooming_count: 5, daycare_hotel_count: 1, recency_days: 10, is_reachable: false, consent_marketing: false });
-  const c = P({ person_id: "P-003", grooming_count: 3, daycare_hotel_count: 1, recency_days: 10 }); // 3 is not > 3
+  const champions = { groomingCountGt: 3, daycareCountGte: 1, recencyDaysLte: 180 };
+  const a = P({ person_id: "P-001", grooming_count: 5, daycare_count: 1, recency_days: 10 });
+  const b = P({ person_id: "P-002", grooming_count: 5, daycare_count: 1, recency_days: 10, is_reachable: false, consent_marketing: false });
+  const c = P({ person_id: "P-003", grooming_count: 3, daycare_count: 1, recency_days: 10 }); // 3 is not > 3
   const r = evaluate([a, b, c], champions);
   assert.deepEqual([r.gross.length, r.reachable.length, r.excluded.length], [2, 1, 1]);
 });

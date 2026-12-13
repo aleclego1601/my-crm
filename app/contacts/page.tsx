@@ -88,7 +88,7 @@ async function ContactsData({ searchParams }: { searchParams: PageProps<"/contac
       </form>
 
       <Card title={`${rows.length} persons`}>
-        <Table head={["person_id", "Name", "Dogs", "Zone", "Lifecycle", "Reachable", "Grooming", "Daycare/hotel", "Spend", "Recency", "Future"]}>
+        <Table head={["person_id", "Name", "Dogs", "Zone", "Lifecycle", "Reachable", "Grooming", "Daycare", "Spend", "Recency", "Future"]}>
           {rows.map((p) => (
             <tr key={p.person_id} className={p.merged_into_person_id ? "opacity-50" : "hover:bg-slate-50"}>
               <Td><Link href={`/contacts/${p.person_id}`} className="link font-mono">{p.person_id}</Link></Td>
@@ -102,7 +102,7 @@ async function ContactsData({ searchParams }: { searchParams: PageProps<"/contac
               <Td><LifecycleBadge stage={p.lifecycle_stage} /></Td>
               <Td><ReachBadge reachable={p.is_reachable} /></Td>
               <Td className="tabular-nums">{p.grooming_count}</Td>
-              <Td className="tabular-nums">{p.daycare_hotel_count}</Td>
+              <Td className="tabular-nums">{p.daycare_count}</Td>
               <Td className="tabular-nums">{eur(p.total_spend_eur)}</Td>
               <Td className="tabular-nums">{p.recency_days == null ? "—" : `${num(p.recency_days)} d`}</Td>
               <Td>{p.has_future_booking ? <Badge tone="blue">yes</Badge> : "—"}</Td>
@@ -160,9 +160,9 @@ function AddRawRecord() {
           </form>
         </details>
         <details className="rounded border border-slate-200 p-3" open>
-          <summary className="cursor-pointer text-sm font-semibold">source_daycare_hotel</summary>
+          <summary className="cursor-pointer text-sm font-semibold">source_daycare</summary>
           <form action={addRawRecord} className="mt-3 grid grid-cols-2 gap-2">
-            <input type="hidden" name="source" value="source_daycare_hotel" />
+            <input type="hidden" name="source" value="source_daycare" />
             {field("owner_name", "owner_name")}
             {field("phone", "phone")}
             {field("email", "email", { className: "col-span-2" })}
@@ -170,11 +170,10 @@ function AddRawRecord() {
             {field("booking_status", "booking_status", { options: ["", "completed", "scheduled", "cancelled", "no_show"] })}
             {field("dog_name", "dog_name")}
             {field("breed", "breed")}
-            {field("stay_mode", "stay_mode", { options: ["daycare", "hotel"] })}
             {field("amount_eur", "amount_eur")}
             {field("requested_at", "requested_at", { type: "datetime-local" })}
-            {field("check_in_at", "check_in_at", { type: "datetime-local" })}
-            {field("check_out_at", "check_out_at", { type: "datetime-local" })}
+            {field("check_in_at", "check_in_at (drop-off)", { type: "datetime-local" })}
+            {field("check_out_at", "check_out_at (pick-up, same day)", { type: "datetime-local" })}
             {field("postal_code", "postal_code")}
             {consent}
             <div className="col-span-2 flex gap-2"><Button>Store &amp; resolve</Button></div>
@@ -188,7 +187,7 @@ function AddRawRecord() {
             {field("phone", "phone")}
             {field("email", "email", { className: "col-span-2" })}
             {field("dog_name", "dog_name")}
-            {field("interest_service", "interest_service", { options: ["daycare", "hotel", "grooming"] })}
+            {field("interest_service", "interest_service", { options: ["grooming", "daycare"] })}
             {field("postal_code", "postal_code")}
             {field("submitted_at", "submitted_at", { type: "datetime-local" })}
             {field("consent_given", "consent_given", { options: ["", "yes", "no"] })}

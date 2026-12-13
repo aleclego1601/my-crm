@@ -1,0 +1,22 @@
+raw_daycare_id,owner_name,phone,email,dog_name,breed,requested_at,check_in_at,check_out_at,amount_eur,channel,booking_status,postal_code,marketing_consent,consent_channel
+DC-0001,LUCIA ROMERO,+34 612-345-101, Lucia.Romero@EXAMPLE.com ,Bruno,Golden Retriever,2026-06-27 12:20,2026-08-06 08:30,2026-08-06 18:00,25,Reception,,28009,,
+DC-0002,Lucia  Romero,,lucia.romero@example.com,Nala,Cocker Spaniel,2026-09-19 19:40,2026-09-28 08:05,2026-09-28 17:45,25,WhatsApp,,28009,,
+DC-0003,javier moreno,622111202,,Rocky,Border Collie,2026-05-07 19:40,2026-05-16 08:30,2026-05-16 18:00,25,WhatsApp,,28010,,
+DC-0004,Javier Moreno,0034 622 111 202,javi.moreno@example.com,Rocky,Border Collie,2026-09-04 19:40,2026-09-13 07:55,2026-09-13 18:30,25,WhatsApp,,28010,yes,whatsapp
+DC-0005,Javier Moreno,0034 622 111 202,javi.moreno@example.com,Rocky,Border Collie,2026-09-04 19:40,2026-09-15 07:55,2026-09-15 18:30,25,WhatsApp,,28010,yes,whatsapp
+DC-0006,javier moreno,622111202,,Rocky,Border Collie,2026-11-27 19:40,2026-12-06 08:30,2026-12-06 18:00,25,WhatsApp,,28010,,
+DC-0007,Carmen Ruiz,633 400 303,carmen.ruiz@example.com,Toby,Shih Tzu,2026-05-06 19:40,2026-07-05 08:30,2026-07-05 18:00,25,Reception,,28006,no,
+DC-0008,Elena Navarro,655 600 505,elena.navarro@example.com,Coco,Toy Poodle,2026-07-19 10:12,2026-07-25 08:30,2026-07-25 18:00,25,web,,28036,yes,instagram
+DC-0009,Elena Navarro,655 600 505,elena.navarro@example.com,Coco,Toy Poodle,2026-09-04 19:40,2026-09-13 08:30,2026-09-13 18:00,25,web,,28036,yes,instagram
+DC-0010,Elena Navarro,655 600 505,elena.navarro@example.com,Coco,Toy Poodle,2026-10-29 00:15,2026-11-07 08:30,2026-11-07 18:00,25,web,,28036,yes,instagram
+DC-0011,Elena Navarro,655 600 505,elena.navarro@example.com,Coco,Toy Poodle,2026-12-07 19:40,2026-12-27 08:30,2026-12-27 18:00,25,web,cancelled,28036,yes,instagram
+DC-0012,Raúl Ortega,688 900 808,,Max,Labrador,2026-01-07 07:12,2026-01-16 08:30,2026-01-16 18:00,25,WhatsApp,,28016,yes,whatsapp
+DC-0013,Nuria Vidal,611 010 909,nuria.vidal@example.com,Simba,Golden Retriever,2026-11-06 13:30,2026-11-19 08:30,2026-11-19 18:00,25,web,,28033,yes,email
+DC-0014,Diego Prieto,622 020 910,diego.prieto@example.com,Luna,Beagle,2026-10-02 19:40,2026-10-11 09:10,2026-10-11 19:15,25,Reception,,28033,yes,email
+DC-0015,Irene Campos,633 030 911,irene.campos@example.com,Milo,Jack Russell,2026-10-19 19:40,2026-11-01 08:30,2026-11-01 18:00,25,WhatsApp,,28001,yes,whatsapp
+DC-0016,Irene Campos,633 030 911,irene.campos@example.com,Milo,Jack Russell,2026-12-02 20:20,2026-12-26 08:30,2026-12-26 18:00,25,WhatsApp,scheduled,28001,yes,whatsapp
+DC-0017,Sofía Marín,644 040 912,sofia.marin@example.com,Nala,Border Collie,2026-09-19 19:40,2026-09-30 08:30,2026-09-30 18:00,25,Reception,,28007,yes,email
+DC-0018,Andrés León,655 050 913,andres.leon@example.com,Pipa,Mixed breed,2026-11-21 19:40,2026-11-30 08:30,2026-11-30 18:00,25,web,,28100,yes,email
+DC-0019,Hugo Santos,666 060 914,hugo.santos@example.com,Kai,Siberian Husky,2026-10-30 19:40,2026-11-12 08:30,2026-11-12 18:00,25,Reception,,28108,yes,email
+DC-0020,Hugo Santos,666 060 914,hugo.santos@example.com,Kai,Siberian Husky,2026-11-17 18:50,2026-12-24 08:30,2026-12-24 18:00,25,Reception,scheduled,28108,yes,email
+DC-0021,Laura Méndez,677 070 915,laura.mendez@example.com,Duna,Galgo,2026-11-02 19:40,2026-11-14 08:30,2026-11-14 18:00,25,WhatsApp,,28223,no,

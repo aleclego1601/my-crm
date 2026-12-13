@@ -36,16 +36,12 @@ const nowLocal = () => new Date().toLocaleString("sv-SE", { timeZone: "Europe/Ma
 export async function addInteraction(f: FormData) {
   const personId = str(f, "person_id")!;
   const back = `/contacts/${personId}#timeline`;
-  const type = str(f, "type") as "grooming" | "daycare" | "hotel" | "lead";
+  const type = str(f, "type") as "grooming" | "daycare" | "lead";
   const occurred = normalizeDate(str(f, "occurred_at"));
   if (!occurred) go(back, "The service date is required.");
   const ended = normalizeDate(str(f, "ended_at"));
   const booked = normalizeDate(str(f, "booked_at")) ?? nowLocal();
-  let duration: number | null = null;
-  if (ended && (type === "hotel" || type === "daycare")) {
-    const d = (Date.parse(ended) - Date.parse(occurred!)) / 86_400_000;
-    duration = type === "hotel" ? Math.max(1, Math.round(d)) : Math.max(1, Math.floor(d) + 1);
-  }
+  const duration: number | null = type === "daycare" ? 1 : null; // a daycare visit is one day
   const amount = normalizeAmount(str(f, "amount_eur"));
   const sb = supabaseAdmin();
   const { error } = await sb.from("interaction").insert({
@@ -74,7 +70,7 @@ export async function setInteractionStatus(f: FormData) {
   const id = str(f, "interaction_id");
   const { error } = await supabaseAdmin().from("interaction").update({ status }).eq("interaction_id", id);
   if (error) go(back, error.message);
-  go(back, `${id} is now ${status}.${status === "completed" ? " If it was a first daycare/hotel stay, the journey trigger starts counting 21 days." : ""}`);
+  go(back, `${id} is now ${status}.${status === "completed" ? " If it was a first daycare day, the journey trigger starts counting 21 days." : ""}`);
 }
 
 // ------------------------------------------------------------------ raw records (go through the identity rule)
@@ -85,7 +81,7 @@ export async function addRawRecord(f: FormData) {
   if (!def) go(back, "Unknown source.");
   const d = db();
   const existing = await d.select(source, def.idColumn);
-  const prefix = { source_grooming: "G", source_daycare_hotel: "S", source_web_lead: "W" }[source];
+  const prefix = { source_grooming: "G", source_daycare: "DC", source_web_lead: "W" }[source];
   const next = 1 + Math.max(0, ...existing.map((r) => Number(String(r[def.idColumn]).replace(/\D/g, "")) || 0));
   const rowId = `${prefix}-${String(next).padStart(4, "0")}`;
   const raw: Record<string, string | null> = {};

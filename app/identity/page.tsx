@@ -280,7 +280,7 @@ function MergeTool({ persons, a, b, dogs, merges }: { persons: Person[]; a: stri
         ["phone_norm", A.phone_norm, B.phone_norm, phone],
         ["dogs", A.dogs_count, B.dogs_count, `${dogNames.length} (${dogNames.join(", ")}) — same-name dogs become one`],
         ["grooming_count", A.grooming_count, B.grooming_count, A.grooming_count + B.grooming_count],
-        ["daycare_hotel_count", A.daycare_hotel_count, B.daycare_hotel_count, A.daycare_hotel_count + B.daycare_hotel_count],
+        ["daycare_count", A.daycare_count, B.daycare_count, A.daycare_count + B.daycare_count],
         ["total_visits", A.total_visits, B.total_visits, A.total_visits + B.total_visits],
         ["total_spend_eur", eur(A.total_spend_eur), eur(B.total_spend_eur), eur(A.total_spend_eur + B.total_spend_eur)],
         ["recency_days", A.recency_days ?? "—", B.recency_days ?? "—", recency.length ? Math.min(...recency) : "—"],

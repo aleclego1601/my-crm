@@ -1,5 +1,5 @@
 -- =====================================================================
--- Barkwell CRM v2: dog grooming, daycare and hotel
+-- Barkwell CRM v2: two business lines, dog grooming and dog daycare
 -- Supabase / PostgreSQL schema. Run the whole file in SQL Editor > Run.
 -- Re-running it DROPS EVERYTHING and recreates it; reload with `npm run ingest`.
 --
@@ -24,7 +24,7 @@ drop function if exists merge_persons(text, text, text) cascade;
 drop function if exists move_source_row(text, text, text, text, text, text) cascade;
 drop function if exists unmerge_person(text) cascade;
 drop table if exists campaign_message, campaign, segment, merge_log, suppression, consent_event, interaction, person_source_link, dog,
-  person_core, postal_area, crm_settings, source_grooming, source_daycare_hotel, source_web_lead cascade;
+  person_core, postal_area, crm_settings, source_grooming, source_daycare, source_daycare_hotel, source_web_lead cascade;
 drop sequence if exists person_seq, dog_seq, interaction_seq, link_seq;
 
 -- ---------------------------------------------------------------------
@@ -68,17 +68,16 @@ create table source_grooming (            -- grooming booking system
   loaded_at         timestamptz default now()
 );
 
-create table source_daycare_hotel (       -- daycare & hotel stays (reception / WhatsApp)
-  raw_stay_id       text primary key,
+create table source_daycare (            -- daycare days: drop-off and pick-up the same day (reception / WhatsApp)
+  raw_daycare_id       text primary key,
   owner_name        text,
   phone             text,
   email             text,
   dog_name          text,
   breed             text,
-  stay_mode         text,     -- daycare | hotel
   requested_at      text,
-  check_in_at       text,
-  check_out_at      text,
+  check_in_at       text,     -- drop-off
+  check_out_at      text,     -- pick-up (same day)
   amount_eur        text,
   channel           text,
   booking_status    text,
@@ -145,7 +144,7 @@ create index on dog (person_id);
 create table person_source_link (
   link_id             text primary key default 'L-' || lpad(nextval('link_seq')::text, 4, '0'),
   person_id           text not null references person_core(person_id),
-  source_name         text not null check (source_name in ('source_grooming', 'source_daycare_hotel', 'source_web_lead')),
+  source_name         text not null check (source_name in ('source_grooming', 'source_daycare', 'source_web_lead')),
   source_row_id       text not null,
   match_method        text not null check (match_method in ('exact_email', 'exact_phone', 'probable_name_dog', 'cross_check_review', 'new_person')),
   review_status       text not null check (review_status in ('auto_linked', 'needs_review', 'confirmed_match', 'separated_cross_data')),
@@ -166,7 +165,7 @@ create table interaction (
   person_id       text not null references person_core(person_id),
   original_person_id text not null references person_core(person_id),  -- owner before any merge (used to undo it)
   dog_id          text references dog(dog_id),
-  type            text not null check (type in ('lead', 'grooming', 'daycare', 'hotel')),
+  type            text not null check (type in ('lead', 'grooming', 'daycare')),
   booked_at       timestamptz,
   occurred_at     timestamptz not null,
   ended_at        timestamptz,
@@ -227,11 +226,11 @@ create table segment (
   created_at   timestamptz not null default now()
 );
 insert into segment (name, description, action, criteria, is_preset) values
-('Champions', 'Frequent groomers who also use daycare or the hotel, seen in the last 6 months.',
- 'Priority booking and early access to key dates (Christmas, summer). No discount.',
- '{"groomingCountGt":3,"daycareHotelCountGte":1,"recencyDaysLte":180}', true),
-('Loyals', 'Repeat customers of ONE service line, seen in the last 6 months: 2+ grooming visits and never daycare or the hotel, or 2+ daycare/hotel visits and never grooming.',
- 'Cross-sell the other line: groomers get a first daycare day or hotel night; daycare and hotel customers get a first grooming session.',
+('Champions', 'Use BOTH lines: frequent groomers who also come to daycare, seen in the last 6 months.',
+ 'Priority booking for the busiest daycare weeks and the pre-holiday grooms (Christmas, summer). No discount.',
+ '{"groomingCountGt":3,"daycareCountGte":1,"recencyDaysLte":180}', true),
+('Loyals', 'Repeat customers of ONE line, seen in the last 6 months: 2+ grooming visits and never daycare, or 2+ daycare days and never grooming.',
+ 'Cross-sell the other line: groomers get a first daycare day; daycare customers get a first grooming session.',
  '{"oneServiceVisitsGte":2,"recencyDaysLte":180}', true),
 ('At Risk', 'One single visit, more than 9 months ago, nothing booked.',
  'Reactivation after a one-off first visit.',
@@ -400,7 +399,7 @@ with ref as (select reference_date from crm_settings where id = 1),
 agg as (
   select p.person_id,
     count(i.*) filter (where i.status = 'completed' and i.type = 'grooming')                  as grooming_count,
-    count(i.*) filter (where i.status = 'completed' and i.type in ('daycare', 'hotel'))        as daycare_hotel_count,
+    count(i.*) filter (where i.status = 'completed' and i.type = 'daycare')        as daycare_count,
     count(i.*) filter (where i.status = 'completed' and i.type <> 'lead')                     as total_visits,
     coalesce(sum(i.amount_eur) filter (where i.status = 'completed' and i.type <> 'lead'), 0) as total_spend_eur,
     max(coalesce(i.ended_at, i.occurred_at)) filter (where i.status = 'completed' and i.type <> 'lead') as last_visit_at,
@@ -442,7 +441,7 @@ select
           else false
         end)                            as is_reachable,
   a.grooming_count,
-  a.daycare_hotel_count,
+  a.daycare_count,
   a.total_visits,
   a.total_spend_eur,
   ((select reference_date from ref) - a.last_visit_at::date) as recency_days,
@@ -472,7 +471,7 @@ from person_source_link group by match_method, review_status order by match_meth
 -- The six data quality numbers (technical guide, phase 9), each with its denominator.
 create view dq_summary with (security_invoker = true) as
 with p as (select * from person where merged_into_person_id is null),
-src as (select (select count(*) from source_grooming) + (select count(*) from source_daycare_hotel)
+src as (select (select count(*) from source_grooming) + (select count(*) from source_daycare)
              + (select count(*) from source_web_lead) as n)
 select
   (select count(*) from p)                                                   as active_persons,
@@ -496,7 +495,7 @@ select
 do $$
 declare t text;
 begin
-  foreach t in array array['crm_settings','postal_area','source_grooming','source_daycare_hotel','source_web_lead',
+  foreach t in array array['crm_settings','postal_area','source_grooming','source_daycare','source_web_lead',
     'person_core','dog','person_source_link','interaction','consent_event','suppression','merge_log','segment','campaign','campaign_message']
   loop
     execute format('alter table %I enable row level security', t);

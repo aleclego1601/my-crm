@@ -16,7 +16,7 @@ export interface Person {
   suppression_reason: string | null;
   is_reachable: boolean;
   grooming_count: number;
-  daycare_hotel_count: number;
+  daycare_count: number;
   total_visits: number;
   total_spend_eur: number;
   recency_days: number | null;
@@ -48,7 +48,7 @@ export interface Interaction {
   interaction_id: string;
   person_id: string;
   dog_id: string | null;
-  type: "lead" | "grooming" | "daycare" | "hotel";
+  type: "lead" | "grooming" | "daycare";
   booked_at: string | null;
   occurred_at: string;
   ended_at: string | null;

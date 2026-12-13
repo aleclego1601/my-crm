@@ -1,4 +1,4 @@
-# Barkwell CRM: dog daycare, grooming & hotel
+# Barkwell CRM: dog grooming & dog daycare
 
 **Live CRM:** `https://YOUR-PROJECT.vercel.app` (replace after deploying) · **Stack:** Next.js + Tailwind CSS + Supabase (Postgres) on Vercel · no login
 
@@ -6,16 +6,16 @@
 
 ## Why a single source of truth
 
-A dog daycare, grooming salon and dog hotel needs a single source of truth because the same family books one-off baths, single daycare days and multi-night stays through different channels (reception/POS, the web form or WhatsApp/bookings), typing their name or phone number differently each time. Without it, the business believes it has more customers than it really has, cannot see which grooming customers have never tried the hotel or daycare, sends communications without being clear about consent or the valid channel, and loses key context about the dog (such as vaccines, allergies, reactivity or grooming preferences) when the dog changes service or staff member.
+A dog grooming salon and dog daycare (two separate business lines, two different needs) needs a single source of truth because the same family books one-off baths and single daycare days through different channels (reception/POS, the web form or WhatsApp/bookings), typing their name or phone number differently each time. Without it, the business believes it has more customers than it really has, cannot see which grooming customers have never tried daycare (or which daycare customers have never had a groom), sends communications without being clear about consent or the valid channel, and loses key context about the dog (such as vaccines, allergies, reactivity or grooming preferences) when the dog changes service or staff member.
 
 ## Architecture
 
 ```
  source_grooming ───────┐   (raw, untouched)
- source_daycare_hotel ──┼──▶ person_source_link ──▶ person_core (person_id P-001, merged_into_person_id)
+ source_daycare ──┼──▶ person_source_link ──▶ person_core (person_id P-001, merged_into_person_id)
  source_web_lead ───────┘    match_method +              │
                              review_status               ├──▶ dog          (dog_id D-001 → person_id)
-                                                         ├──▶ interaction  (lead / grooming / daycare / hotel)
+                                                         ├──▶ interaction  (lead / grooming / daycare)
                                                          ├──▶ consent_event (every answer, latest wins)
                                                          ├──▶ suppression, merge_log
                                                          └──▶ campaign_message (what we sent, or held_out)
@@ -46,7 +46,7 @@ The app has exactly five tabs: **Overview**, **Contacts & Dogs**, **Identity & S
 
 Merges never delete: the merged id keeps `merged_into_person_id`. Every merge and review decision can be undone in the app.
 
-Result on the synthetic data: **49 raw rows (25 grooming, 20 daycare/hotel, 4 web leads) → 19 person_ids** (25 exact_email, 4 exact_phone, 18 new_person, 1 probable_name_dog, 1 cross_check_review).
+Result on the synthetic data: **49 raw rows (25 grooming, 21 daycare days, 4 web leads) → 19 person_ids** (25 exact_email, 4 exact_phone, 18 new_person, 1 probable_name_dog, 1 cross_check_review).
 
 ## Consent and reachability
 
@@ -56,12 +56,12 @@ Result on the synthetic data: **49 raw rows (25 grooming, 20 daycare/hotel, 4 we
 
 | Segment | Rule (always plus `is_reachable`) | Action |
 |---|---|---|
-| Champions | grooming_count > 3, daycare_hotel_count ≥ 1, recency_days ≤ 180 | Priority booking / early access, no discount |
-| Loyals | (grooming_count ≥ 2 AND daycare_hotel_count = 0) OR (daycare_hotel_count ≥ 2 AND grooming_count = 0), recency_days ≤ 180 | Cross-sell the other line: groomers get daycare / hotel, daycare & hotel customers get grooming |
+| Champions | grooming_count > 3, daycare_count ≥ 1, recency_days ≤ 180 | Priority booking / early access, no discount |
+| Loyals | (grooming_count ≥ 2 AND daycare_count = 0) OR (daycare_count ≥ 2 AND grooming_count = 0), recency_days ≤ 180 | Cross-sell the other line: groomers get a first daycare day, daycare customers get a first grooming session |
 | At Risk | total_visits = 1, recency_days > 270, no future booking | Reactivation |
 | New Leads | lifecycle_stage = prospect, web lead in the last 30 days, no future booking, no open identity review | Welcome email with a first-visit offer for the service they asked about. Success = % who complete a first visit within 30 days |
 
-**Trigger: post first stay or daycare with no second booking (day 21).** Event: a daycare/hotel interaction becomes completed. Entry on day 21 if reachable, exactly 1 completed stay, no second booking, no future booking. Excluded: unreachable, merged, already booked again. Control: 20 % (person_id number divisible by 5). Success: second-booking rate within 30 days, activated vs control. Full plan: [`docs/ACTIVATION_PLAN.md`](docs/ACTIVATION_PLAN.md).
+**Trigger: after a first daycare day with no second booking (day 21).** Event: a daycare day becomes completed. Entry on day 21 if reachable, exactly 1 completed daycare day, no second booking, no future booking. Excluded: unreachable, merged, already booked again. Control: 20 % (person_id number divisible by 5). Success: second-booking rate within 30 days, activated vs control. Full plan: [`docs/ACTIVATION_PLAN.md`](docs/ACTIVATION_PLAN.md).
 
 ## Sending messages from the CRM
 

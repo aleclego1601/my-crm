@@ -7,7 +7,7 @@ import { leadConversion } from "@/lib/leads";
 import { awaitingMessage, evaluateTrigger, triggerSummary, TRIGGER, type TriggerRow } from "@/lib/trigger";
 import type { Person } from "@/lib/types";
 import { Badge, Button, Card, ErrorBox, Flash, LifecycleBadge, Loading, PageHeader, Table, Td } from "@/components/ui";
-import { units, CONSENT_CHANNEL_LABEL, date, dateTime, LIFECYCLE_LABEL, LIFECYCLE_ORDER, pct, TYPE_LABEL } from "@/lib/format";
+import { CONSENT_CHANNEL_LABEL, date, dateTime, LIFECYCLE_LABEL, LIFECYCLE_ORDER, pct, TYPE_LABEL } from "@/lib/format";
 import { deleteSegment, saveSegment } from "../actions";
 
 export default function SegmentsPage(props: PageProps<"/segments">) {
@@ -27,10 +27,10 @@ export default function SegmentsPage(props: PageProps<"/segments">) {
 
 function HowItWorks() {
   const steps = [
-    ["1", "The CRM finds the people", "Each segment is a rule (for example \"groomed more than 3 times and used the hotel\"). Nobody is added by hand: the lists update by themselves every time a booking, consent or merge changes."],
+    ["1", "The CRM finds the people", "Each segment is a rule (for example \"groomed more than 3 times and also came to daycare\"). Nobody is added by hand: the lists update by themselves every time a booking, consent or merge changes."],
     ["2", "Only people you may contact", "A person appears in an audience only if they said yes to marketing, are not unsubscribed and we have a valid email or phone for their channel. The others still show, in red, with the reason."],
     ["3", "You send the message from here", "Press \"Write & send\": the CRM proposes a text that matches the segment's goal, personalises it with each customer's and dog's name, and records who got it. You can also open it in Outlook or WhatsApp."],
-    ["4", "The journey measures itself", "The trigger below picks first-time daycare/hotel customers on day 21. 80 % get the message, 20 % get nothing (control). Comparing how many of each group book again tells you if the message works."],
+    ["4", "The journey measures itself", "The trigger below picks first-time daycare customers on day 21. 80 % get the message, 20 % get nothing (control). Comparing how many of each group book again tells you if the message works."],
   ];
   return (
     <Card title="How this page works" className="mb-6">
@@ -150,14 +150,14 @@ function PeopleTable({ title, people }: { title: string; people: Person[] }) {
     <div>
       <h3 className="mb-1 text-xs font-semibold uppercase text-slate-500">{title}</h3>
       {people.length ? (
-        <Table head={["person_id", "Name", "Stage", "Grooming visits", "Daycare / hotel", "Last visit", "Channel"]} dense>
+        <Table head={["person_id", "Name", "Stage", "Grooming visits", "Daycare days", "Last visit", "Channel"]} dense>
           {people.map((p) => (
             <tr key={p.person_id}>
               <Td><Link href={`/contacts/${p.person_id}`} className="link font-mono">{p.person_id}</Link></Td>
               <Td>{p.full_name}</Td>
               <Td><LifecycleBadge stage={p.lifecycle_stage} /></Td>
               <Td className="tabular-nums">{p.grooming_count}</Td>
-              <Td className="tabular-nums">{p.daycare_hotel_count}</Td>
+              <Td className="tabular-nums">{p.daycare_count}</Td>
               <Td className="tabular-nums">{p.recency_days == null ? "never" : `${p.recency_days} days ago`}</Td>
               <Td>{CONSENT_CHANNEL_LABEL[p.consent_channel]}</Td>
             </tr>
@@ -191,12 +191,12 @@ function TriggerCard({ rows, refDate, campaigns, messages }: { rows: TriggerRow[
     >
       <h3 className="text-lg font-semibold text-slate-900">{TRIGGER.name}</h3>
       <p className="mt-1 text-sm text-slate-600">
-        <strong>Goal:</strong> turn a first-time daycare or hotel customer into a repeat one. Many people try us once and forget to book again; a friendly message three weeks
+        <strong>Goal:</strong> turn a first-time daycare customer into a regular one. Many people try us once and forget to book again; a friendly message three weeks
         later reminds them. Nobody has to build the list: the CRM checks every customer each time this page opens.
       </p>
       <div className="mt-3 grid gap-3 text-sm md:grid-cols-2 lg:grid-cols-5">
-        <Spec title="1 · What starts it">A customer&apos;s <strong>first</strong> daycare day or hotel stay is marked <em>completed</em>.</Spec>
-        <Spec title="2 · Who gets in">On <strong>day {TRIGGER.waitDays}</strong> after check-out, if they can be contacted, have exactly one stay, and have not booked anything else.</Spec>
+        <Spec title="1 · What starts it">A customer&apos;s <strong>first</strong> daycare day is marked <em>completed</em>.</Spec>
+        <Spec title="2 · Who gets in">On <strong>day {TRIGGER.waitDays}</strong> after that day, if they can be contacted, have exactly one daycare day, and have not booked anything else.</Spec>
         <Spec title="3 · Who is left out">People we may not contact, merged duplicates, and anyone who already booked again (they do not need a reminder).</Spec>
         <Spec title="4 · Activated vs control">Of those who get in, <strong>80 % receive the message</strong> and <strong>20 % receive nothing</strong> (control). The split is fixed by the person_id number, so nobody changes group.</Spec>
         <Spec title="5 · How we know it works">We count who books a second time in the <strong>{TRIGGER.windowDays} days</strong> after day 21. If the activated group books more than the control group, the message works.</Spec>
@@ -216,7 +216,7 @@ function TriggerCard({ rows, refDate, campaigns, messages }: { rows: TriggerRow[
       <details className="mt-4 rounded border border-slate-200 p-3 text-xs text-slate-600" open>
         <summary className="cursor-pointer font-semibold text-slate-700">How to read the table</summary>
         <ul className="mt-2 grid gap-1 md:grid-cols-2">
-          <li><strong>First stay / Ended:</strong> the stay that started the journey and its check-out date.</li>
+          <li><strong>First daycare day:</strong> the visit that started the journey.</li>
           <li><strong>Day 21:</strong> the date the customer enters (or entered) the journey.</li>
           <li><strong>State:</strong> <Badge tone="blue">waiting</Badge> not yet day 21 · <Badge tone="green">entered</Badge> got in · <Badge tone="red">excluded</Badge> left out (see Why).</li>
           <li><strong>Group:</strong> <Badge tone="amber">activated</Badge> gets the message · <Badge>control</Badge> gets nothing, on purpose.</li>
@@ -226,17 +226,16 @@ function TriggerCard({ rows, refDate, campaigns, messages }: { rows: TriggerRow[
         </ul>
       </details>
 
-      <Table head={["person_id", "Name", "First stay", "Ended", "Day 21", "State", "Group", "Message", "Second booking", "Result", "Why"]} dense>
+      <Table head={["person_id", "Name", "First daycare day", "Day 21", "State", "Group", "Message", "Second booking", "Result", "Why"]} dense>
         {rows.map((r) => {
           const m = jm.get(r.person.person_id);
           return (
             <tr key={r.person.person_id}>
               <Td><Link href={`/contacts/${r.person.person_id}`} className="link font-mono">{r.person.person_id}</Link></Td>
               <Td>{r.person.full_name}</Td>
-              <Td>{TYPE_LABEL[r.stay.type]} · {units(r.stay.type, r.stay.duration_units)}</Td>
-              <Td className="whitespace-nowrap">{date(r.stayEnd)}</Td>
+              <Td className="whitespace-nowrap">{date(r.visitDate)}</Td>
               <Td className="whitespace-nowrap">{date(r.entryDate)}</Td>
-              <Td><Badge tone={r.state === "entered" ? "green" : r.state === "waiting" ? "blue" : "red"}>{r.state}{r.state === "waiting" ? ` (day ${r.daysSinceStay})` : ""}</Badge></Td>
+              <Td><Badge tone={r.state === "entered" ? "green" : r.state === "waiting" ? "blue" : "red"}>{r.state}{r.state === "waiting" ? ` (day ${r.daysSinceVisit})` : ""}</Badge></Td>
               <Td>{r.group ? <Badge tone={r.group === "control" ? "slate" : "amber"}>{r.group}</Badge> : "—"}</Td>
               <Td className="whitespace-nowrap text-xs">
                 {m ? (m.status === "held_out" ? "held out" : <Link href={`/segments/campaigns/${m.campaign_id}`} className="link">sent {date(m.sent_at)}</Link>) : r.state === "entered" ? (r.converted === null ? <span className="text-amber-700">to send</span> : <span className="text-slate-400">before CRM sending</span>) : "—"}
@@ -249,8 +248,8 @@ function TriggerCard({ rows, refDate, campaigns, messages }: { rows: TriggerRow[
         })}
       </Table>
       <p className="mt-2 text-xs text-slate-500">
-        Shows first stays that ended in the {TRIGGER.lookbackDays} days before the reference date ({date(refDate)}). To see the trigger fire, open a customer, add a daycare or
-        hotel booking and press Complete. With a handful of invented customers the percentages only show how it works; a real test needs a few hundred people per group.
+        Shows first daycare days in the {TRIGGER.lookbackDays} days before the reference date ({date(refDate)}). To see the trigger fire, open a customer, add a daycare
+        day and press Complete. With a handful of invented customers the percentages only show how it works; a real test needs a few hundred people per group.
       </p>
     </Card>
   );
@@ -295,7 +294,7 @@ function Builder() {
       <p className="mb-3 text-sm text-slate-600">Fill only the conditions you need; empty fields are ignored. &quot;Can be contacted&quot; is always added, so you can never target someone without consent.</p>
       <form action={saveSegment} className="grid gap-3 md:grid-cols-4">
         <label className="md:col-span-2"><span className="label">Name</span><input name="name" required className="input w-full" placeholder="Big spenders in Retiro" /></label>
-        <label className="md:col-span-2"><span className="label">What to do with them</span><input name="action" className="input w-full" placeholder="Invite them to the summer hotel pre-sale" /></label>
+        <label className="md:col-span-2"><span className="label">What to do with them</span><input name="action" className="input w-full" placeholder="Invite them to the summer daycare camp" /></label>
         <label className="md:col-span-4"><span className="label">Who they are (one sentence)</span><input name="description" className="input w-full" /></label>
         {CRITERIA_FIELDS.map((f) => (
           <label key={f.key}>

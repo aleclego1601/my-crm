@@ -23,7 +23,7 @@ export interface Template {
   body: string;
 }
 
-const SIGNATURE = "\n\nThe Barkwell team\nDog daycare · grooming · hotel";
+const SIGNATURE = "\n\nThe Barkwell team\nDog grooming · Dog daycare";
 const FOOTER = "\n\n—\nYou receive this because you agreed to hear from Barkwell. Reply \"unsubscribe\" and we will not write again.";
 
 /** A ready-to-send text per segment, matching the segment's action. Placeholders: {first_name}, {dog_name}, {service}, {usual_service}, {other_service}. */
@@ -32,7 +32,7 @@ export function defaultTemplate(segmentName: string | "journey"): Template {
     case "Champions":
       return {
         subject: "Priority booking for {dog_name}: Christmas and summer dates",
-        body: "Hi {first_name},\n\nThank you for trusting us with {dog_name} so often. Before we open the busiest dates to everyone, you can book them first: Christmas, Easter and summer hotel stays, and grooming the week before.\n\nJust reply with the dates you want and we will hold them for you." + SIGNATURE,
+        body: "Hi {first_name},\n\nThank you for trusting us with {dog_name} so often. Before we open the busiest dates to everyone, you can book them first: daycare during the Christmas and summer holidays, and the pre-holiday grooms.\n\nJust reply with the dates you want and we will hold them for you." + SIGNATURE,
       };
     case "Loyals":
       return {
@@ -51,21 +51,21 @@ export function defaultTemplate(segmentName: string | "journey"): Template {
       };
     case "journey":
       return {
-        subject: "How did {dog_name} enjoy the stay?",
-        body: "Hi {first_name},\n\nThree weeks ago {dog_name} spent time with us for the first time. We hope you both enjoyed it! If you are planning the next trip or a busy week, reply and we will save {dog_name} a spot at daycare or the hotel." + SIGNATURE,
+        subject: "How did {dog_name} enjoy daycare?",
+        body: "Hi {first_name},\n\nThree weeks ago {dog_name} spent a first day with us at daycare. We hope you both enjoyed it! Dogs settle in faster when the second visit comes soon: reply with a day that suits you and we will save {dog_name} a spot in the play group." + SIGNATURE,
       };
     default:
       return { subject: "News from Barkwell for {dog_name}", body: "Hi {first_name},\n\n" + SIGNATURE };
   }
 }
 
-const SERVICE_TEXT: Record<string, string> = { grooming: "a grooming session", daycare: "a day at daycare", hotel: "a night at our dog hotel" };
+const SERVICE_TEXT: Record<string, string> = { grooming: "a grooming session", daycare: "a day at daycare" };
 
 /** Loyals cross-sell: the line they use and the one they have not tried. */
-export function serviceLines(p: Pick<Person, "grooming_count" | "daycare_hotel_count">): { usual: string; other: string } {
-  const g = Number(p.grooming_count), dh = Number(p.daycare_hotel_count);
-  if (g > 0 && dh === 0) return { usual: "grooming salon", other: "a day at daycare or a night at our dog hotel" };
-  if (dh > 0 && g === 0) return { usual: "daycare and hotel", other: "a first grooming session (bath, cut and nails)" };
+export function serviceLines(p: Pick<Person, "grooming_count" | "daycare_count">): { usual: string; other: string } {
+  const g = Number(p.grooming_count), dh = Number(p.daycare_count);
+  if (g > 0 && dh === 0) return { usual: "grooming salon", other: "a first day at daycare (supervised play groups, 08:00 to 19:00)" };
+  if (dh > 0 && g === 0) return { usual: "daycare", other: "a first grooming session (bath, cut and nails)" };
   return { usual: "centre", other: "the service you have not tried yet" };
 }
 
@@ -93,7 +93,7 @@ export function toRecipients(persons: Person[], dogs: Dog[]): Recipient[] {
         address: channel === "email" ? p.email_norm : channel === "whatsapp_sms" ? p.phone_norm : null,
         firstName: (p.full_name ?? "there").split(" ")[0],
         dogName: dog?.dog_name ?? "your dog",
-        service: SERVICE_TEXT[p.lead_interest ?? ""] ?? "grooming, daycare or the hotel",
+        service: SERVICE_TEXT[p.lead_interest ?? ""] ?? "grooming or daycare",
         usualService: serviceLines(p).usual,
         otherService: serviceLines(p).other,
       };

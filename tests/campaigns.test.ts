@@ -6,7 +6,7 @@ import type { Dog, Person } from "../lib/types";
 
 const base = {
   merged_into_person_id: null, name_norm: null, postal_code: null, district_or_city: null, lifecycle_stage: "repeat", consent_updated_at: null,
-  suppressed_flag: false, suppression_reason: null, grooming_count: 4, daycare_hotel_count: 1, total_visits: 5, total_spend_eur: 200, recency_days: 10,
+  suppressed_flag: false, suppression_reason: null, grooming_count: 4, daycare_count: 1, total_visits: 5, total_spend_eur: 200, recency_days: 10,
   has_future_booking: false, last_visit_at: null, first_visit_at: null, source_count: 1, dogs_count: 1, open_reviews: 0,
 } as const;
 const P = (o: Partial<Person>): Person => ({ ...base, person_id: "P-001", full_name: "Lucía Romero", email_norm: "lucia@example.com", phone_norm: "+34612345101", consent_marketing: true, consent_channel: "email", is_reachable: true, ...o } as Person);

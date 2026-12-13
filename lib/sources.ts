@@ -13,12 +13,12 @@ import {
   normalizeYesNo,
 } from "./normalize";
 
-export type SourceName = "source_grooming" | "source_daycare_hotel" | "source_web_lead";
+export type SourceName = "source_grooming" | "source_daycare" | "source_web_lead";
 export type RawRow = Record<string, string | null>;
 
 export const SOURCES: { name: SourceName; idColumn: string; file: string; label: string; nameColumn: string }[] = [
   { name: "source_grooming", idColumn: "raw_grooming_id", file: "source_grooming.csv", label: "Grooming bookings", nameColumn: "client_name" },
-  { name: "source_daycare_hotel", idColumn: "raw_stay_id", file: "source_daycare_hotel.csv", label: "Daycare & hotel stays", nameColumn: "owner_name" },
+  { name: "source_daycare", idColumn: "raw_daycare_id", file: "source_daycare.csv", label: "Daycare days", nameColumn: "owner_name" },
   { name: "source_web_lead", idColumn: "raw_lead_id", file: "source_web_lead.csv", label: "Website leads", nameColumn: "contact_name" },
 ];
 export const SOURCE_BY_NAME = Object.fromEntries(SOURCES.map((s) => [s.name, s])) as Record<SourceName, (typeof SOURCES)[number]>;
@@ -26,11 +26,11 @@ export const SOURCE_BY_NAME = Object.fromEntries(SOURCES.map((s) => [s.name, s])
 /** Raw columns per source, in the order the spec lists them (plus our small additions at the end). */
 export const RAW_COLUMNS: Record<SourceName, string[]> = {
   source_grooming: ["raw_grooming_id", "client_name", "phone", "email", "dog_name", "breed", "service_detail", "requested_at", "appointment_at", "amount_eur", "channel", "booking_status", "postal_code", "marketing_consent", "consent_channel"],
-  source_daycare_hotel: ["raw_stay_id", "owner_name", "phone", "email", "dog_name", "breed", "stay_mode", "requested_at", "check_in_at", "check_out_at", "amount_eur", "channel", "booking_status", "postal_code", "marketing_consent", "consent_channel"],
+  source_daycare: ["raw_daycare_id", "owner_name", "phone", "email", "dog_name", "breed", "requested_at", "check_in_at", "check_out_at", "amount_eur", "channel", "booking_status", "postal_code", "marketing_consent", "consent_channel"],
   source_web_lead: ["raw_lead_id", "contact_name", "phone", "email", "dog_name", "interest_service", "postal_code", "submitted_at", "consent_given", "consent_channel"],
 };
 
-export type InteractionType = "lead" | "grooming" | "daycare" | "hotel";
+export type InteractionType = "lead" | "grooming" | "daycare";
 export type InteractionStatus = "completed" | "scheduled" | "cancelled" | "no_show";
 export type Channel = "web_form" | "reception_tpv" | "phone_whatsapp";
 export type ConsentChannel = "email" | "whatsapp_sms" | "social_ads" | "none";
@@ -93,17 +93,6 @@ export function normalizeStatus(raw: string | null | undefined): InteractionStat
   return null;
 }
 
-const DAY = 86_400_000;
-
-/** Whole days between two instants (rounded), minimum 1. Hotel = nights, daycare = days. */
-function durationUnits(mode: "daycare" | "hotel", start: string, end: string | null): number | null {
-  if (!end) return mode === "daycare" ? 1 : null;
-  const diff = (Date.parse(end) - Date.parse(start)) / DAY;
-  if (mode === "hotel") return Math.max(1, Math.round(diff));
-  // daycare: days attended (08:00 to 18:00 the same day = 1 day)
-  return Math.max(1, Math.floor(diff) + 1);
-}
-
 /** If a booking has no status, infer it from its date against the reference date. */
 function inferStatus(raw: string | null, occurredAt: string, referenceDate: string): InteractionStatus {
   return normalizeStatus(raw) ?? (occurredAt.slice(0, 10) > referenceDate ? "scheduled" : "completed");
@@ -156,25 +145,24 @@ export function toNormRow(source: SourceName, r: RawRow, referenceDate: string):
     };
   }
 
-  if (source === "source_daycare_hotel") {
+  if (source === "source_daycare") {
     const booked = normalizeDate(r.requested_at);
     const start = normalizeDate(r.check_in_at);
     const end = normalizeDate(r.check_out_at);
-    const mode = clean(r.stay_mode)?.toLowerCase() === "hotel" ? "hotel" : "daycare";
     return {
       ...base,
       seenAt: booked ?? start,
       interaction: start
         ? {
-            type: mode,
+            type: "daycare",
             booked_at: booked,
             occurred_at: start,
             ended_at: end,
-            duration_units: durationUnits(mode, start, end),
+            duration_units: 1, // a daycare visit is one day: drop-off and pick-up the same day
             status: inferStatus(r.booking_status, end ?? start, referenceDate),
             amount_eur: normalizeAmount(r.amount_eur),
             channel: normalizeChannel(r.channel),
-            detail: mode === "hotel" ? "Hotel stay" : "Daycare",
+            detail: "Daycare day",
           }
         : null,
       consent: consentFrom(r.marketing_consent, r.consent_channel, booked ?? start),

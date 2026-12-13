@@ -7,7 +7,7 @@ All tables live in `supabase/schema.sql`. Raw sources are text, exactly as recei
 | Table | Fields from the spec | Added (why) |
 |---|---|---|
 | `source_grooming` | raw_grooming_id, client_name, phone, email, dog_name, breed, service_detail, requested_at, appointment_at, amount_eur, channel | booking_status (to know completed vs scheduled/cancelled/no-show), postal_code (location), marketing_consent + consent_channel (consent asked at reception) |
-| `source_daycare_hotel` | raw_stay_id, owner_name, phone, email, dog_name, breed, stay_mode, requested_at, check_in_at, check_out_at, amount_eur, channel | same four |
+| `source_daycare` | raw_daycare_id, owner_name, phone, email, dog_name, breed, requested_at, check_in_at (drop-off), check_out_at (pick-up, same day), amount_eur, channel | same four |
 | `source_web_lead` | raw_lead_id, contact_name, phone, email, dog_name, interest_service, postal_code, submitted_at, consent_given | consent_channel |
 
 If booking_status is empty it is inferred from the date against the reference date (future = scheduled, past = completed).
@@ -19,7 +19,7 @@ If booking_status is empty it is inferred from the date against the reference da
 | `person_core` | `person_id` (P-001, minted) | golden record: full_name, name_norm, email_norm, phone_norm, postal_code, `merged_into_person_id` |
 | `dog` | `dog_id` (D-001) → person_id | dog_name, dog_name_norm, breed, size_or_age, care_notes, grooming_notes, vaccine_status, `original_person_id` (for undo) |
 | `person_source_link` | `link_id` (L-0001) | person_id, source_name, source_row_id (unique), match_method, review_status, resolved_at; plus candidate_person_id (step 2), original_person_id, review_note, decided_at |
-| `interaction` | `interaction_id` (I-0001) | person_id, dog_id, type, booked_at, occurred_at, ended_at, duration_units (days for daycare, nights for hotel), status, amount_eur, channel; plus source_name/source_row_id (`manual` when added in the app) |
+| `interaction` | `interaction_id` (I-0001) | person_id, dog_id, type, booked_at, occurred_at, ended_at, duration_units (always 1 for a daycare day), status, amount_eur, channel; plus source_name/source_row_id (`manual` when added in the app) |
 | `consent_event` | serial | every answer with date and source; the latest one is the current consent |
 | `suppression` | serial | by person, email or phone; lifted_at keeps history |
 | `merge_log` | serial | survivor, merged id, reason, survivor's record before the merge, undone_at |
@@ -31,7 +31,7 @@ If booking_status is empty it is inferred from the date against the reference da
 
 ## The `person` view (spec fields)
 
-person_id, merged_into_person_id, full_name, name_norm, email_norm, phone_norm, postal_code, district_or_city, lifecycle_stage, consent_marketing, consent_channel, consent_updated_at, suppressed_flag, suppression_reason, is_reachable, grooming_count, daycare_hotel_count, total_visits, total_spend_eur, recency_days, has_future_booking, last_lead_at, lead_recency_days (days since the latest web lead), lead_interest (grooming / daycare / hotel, from the latest lead).
+person_id, merged_into_person_id, full_name, name_norm, email_norm, phone_norm, postal_code, district_or_city, lifecycle_stage, consent_marketing, consent_channel, consent_updated_at, suppressed_flag, suppression_reason, is_reachable, grooming_count, daycare_count, total_visits, total_spend_eur, recency_days, has_future_booking, last_lead_at, lead_recency_days (days since the latest web lead), lead_interest (grooming / daycare, from the latest lead).
 
 - Counts, spend and recency use **completed** interactions only; leads are not visits.
 - `lifecycle_stage`: prospect (0 visits), lapsed (last visit > 365 days), first_time (1 visit), repeat (2+).
@@ -42,3 +42,6 @@ person_id, merged_into_person_id, full_name, name_norm, email_norm, phone_norm, 
 - `merge_persons(survivor, loser, reason)`: same-name dogs become one, every row moves, gaps in the golden record are filled, loser keeps `merged_into_person_id`.
 - `unmerge_person(loser)`: moves back everything whose `original_person_id` is the loser and restores the survivor's record.
 - `move_source_row(...)`: moves one raw row (link, interaction, consent, dog) to another person: used to separate crossed data.
+
+## Two business lines
+Barkwell has two lines that answer two different needs: **grooming** (hygiene and looks, every 4 to 8 weeks) and **daycare** (exercise and company while the owner works, often weekly). The hotel was dropped on purpose: daycare is more frequent, so it produces more data per customer, and the day-21 journey fits a habit that repeats. Every attribute and segment keeps the two lines apart: `grooming_count` and `daycare_count`.

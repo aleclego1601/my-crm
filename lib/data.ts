@@ -9,7 +9,7 @@ export async function loadPersons(): Promise<Person[]> {
   return rows.map((p) => ({
     ...p,
     grooming_count: Number(p.grooming_count),
-    daycare_hotel_count: Number(p.daycare_hotel_count),
+    daycare_count: Number(p.daycare_count),
     total_visits: Number(p.total_visits),
     total_spend_eur: Number(p.total_spend_eur),
     recency_days: p.recency_days == null ? null : Number(p.recency_days),

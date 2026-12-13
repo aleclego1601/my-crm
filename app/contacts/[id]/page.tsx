@@ -139,7 +139,7 @@ async function PersonDetail({ params, searchParams }: { params: PageProps<"/cont
           <dl className="grid grid-cols-2 gap-3 text-sm">
             {[
               ["grooming_count", p.grooming_count],
-              ["daycare_hotel_count", p.daycare_hotel_count],
+              ["daycare_count", p.daycare_count],
               ["total_visits", p.total_visits],
               ["total_spend_eur", eur(p.total_spend_eur)],
               ["recency_days", p.recency_days == null ? "—" : num(p.recency_days)],
@@ -274,12 +274,12 @@ async function PersonDetail({ params, searchParams }: { params: PageProps<"/cont
           <input type="hidden" name="person_id" value={p.person_id} />
           <div className="col-span-2 text-sm font-semibold md:col-span-6">Add an interaction</div>
           <label><span className="label">type</span>
-            <select name="type" className="input w-full"><option>grooming</option><option>daycare</option><option>hotel</option><option>lead</option></select></label>
+            <select name="type" className="input w-full"><option>grooming</option><option>daycare</option><option>lead</option></select></label>
           <label><span className="label">dog</span>
             <select name="dog_id" className="input w-full">{dogs.map((d) => <option key={d.dog_id} value={d.dog_id}>{d.dog_name}</option>)}<option value="">—</option></select></label>
           <label><span className="label">booked_at</span><input type="datetime-local" name="booked_at" className="input w-full" /></label>
           <label><span className="label">occurred_at</span><input type="datetime-local" name="occurred_at" required className="input w-full" /></label>
-          <label><span className="label">ended_at</span><input type="datetime-local" name="ended_at" className="input w-full" /></label>
+          <label><span className="label">ended_at (daycare pick-up)</span><input type="datetime-local" name="ended_at" className="input w-full" /></label>
           <label><span className="label">status</span>
             <select name="status" className="input w-full"><option>completed</option><option>scheduled</option><option>cancelled</option><option>no_show</option></select></label>
           <label><span className="label">amount_eur</span><input name="amount_eur" placeholder="45" className="input w-full" /></label>

@@ -41,7 +41,7 @@ async function SendData({ searchParams }: { searchParams: PageProps<"/segments/s
     targets = due.activated.map((r) => r.person);
     heldOut = due.control.length;
     title = `Journey message: ${TRIGGER.name}`;
-    why = "These customers reached day 21 after their first daycare day or hotel stay, have not booked again, and are still inside the 30-day measuring window. Only the activated group (80 %) gets the message; the control group (20 %) is recorded but receives nothing, so you can see whether the message really brings second bookings.";
+    why = "These customers reached day 21 after their first daycare day, have not booked again, and are still inside the 30-day measuring window. Only the activated group (80 %) gets the message; the control group (20 %) is recorded but receives nothing, so you can see whether the message really brings second bookings.";
     template = defaultTemplate("journey");
   } else {
     const seg = segments.find((s) => String(s.segment_id) === segmentId);
