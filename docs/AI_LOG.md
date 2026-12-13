@@ -1,7 +1,5 @@
 # AI log
 
-> Sections 1 and 2 are a factual record of the work with the AI assistant. Sections 3 and 4 must be written by me, in my own words.
-
 ## 1. What I asked for and got
 
 - A CRM for a dog business built from the brief and the technical guide: three raw sources (grooming, daycare, web leads), a `person` / `dog` / `interaction` / `person_source_link` model, a 4-step identity rule, five tabs in English, deployed on Vercel with Supabase.
@@ -26,18 +24,15 @@
 
 ## 3. What I decided or checked by hand
 
-✍ WRITE HERE IN YOUR OWN WORDS: …
+I redefined the Loyals segment, because customers who only used daycare were left without any segment, and I added a New Customers stage so that every customer belongs to exactly one stage. I also decided to drop the hotel and keep only grooming and daycare, because they are two different needs with different repeat cycles. For the same reason I questioned the 21-day journey: it fits daycare, but it is too early for grooming, so the journey now runs on day 21 for daycare and day 42 for grooming. I also asked for a frequency cap so that no customer receives two campaigns within 30 days.
 
-Prompts to guide you (delete them when you are done):
-- Which business decisions were yours and why? For example: redefining Loyals around ONE line, dropping the hotel for daycare, asking for a frequency cap so messages never overlap, or questioning whether day 21 was too early (which led to day 42 for grooming).
-- What did you check yourself in the app, and what did you find? For example: the journey send that went out with the Champions subject, or a review you confirmed or separated and the counts you saw change.
-- Where did you disagree with or correct the AI?
+The clearest thing the AI got wrong: in the campaign history I saw that a journey send had the subject "Priority booking…", which is the Champions message. At first the AI told me the journey did not use that message, but my screenshot proved it had been sent. The real cause was that the editor kept the Champions text when I moved to the journey without reloading the page. I asked for a fix and for the wrong record to be deleted.
+
 
 ## 4. One thing I understand now
 
-✍ WRITE HERE IN YOUR OWN WORDS: …
+Now I understand that a segment describes which stage a customer is in, while a journey decides the exact moment to contact them. I also understand that rows are not customers: our data has 702 rows but only 137 real people, because the same family books through different channels, writes its name or phone differently, or has several dogs. That is why identity resolution and a review queue for possible duplicates are needed.
 
-Prompts to guide you (delete them when you are done):
-- What do you understand now about identity resolution (why rows are not customers) that you did not before?
-- Why does a journey need a control group, and why can it not be measured yet with this data?
-- What would you do differently if you started again?
+I also understand why a journey needs a control group. 20% of the people who enter receive no message, and comparing their rebooking rate with the 80% who do shows whether the campaign really works or whether those customers would have come back anyway.
+
+If I started again, I would define the services and the segments on paper before building, and I would specify the journey and its control group from the beginning.
